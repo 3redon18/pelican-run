@@ -154,8 +154,15 @@ import {makeFinale,finaleArt} from './finale.js';
 import {RING,useRoad,LANE,LENGTH,MAP,mapAt,at,bend,plain,shore,glade,coast,village,LAMPS,lampAt,NIGHT,FOG,loadSheets,smallSheets,buildWorld,pxArt,Sheet} from './world.js';
 
 // ---------- settings you may want to tune ----------
-const SPEED=[8.8,12.2,14.6];          // metres a second at the start, middle and end of the road
-const GAP=[1.6,1.18,1.0];            // seconds between things in the road, at the same three points
+// each delivery is a little harder than the last, until the beach. Endless rides have their own rules (PACE and ROOM)
+// speed: metres a second at the start, middle and end of the road. gap: seconds between things in the road, at the same three points.
+// two: how often there are two things side by side by the end of the road, from 0 to 1
+const HARD={speed:[8.8,12.2,14.6],gap:[1.6,1.18,1.0],two:.97},EASE={
+  bears:{speed:[8.2,10.0,11.4],gap:[1.95,1.60,1.40],two:.50},
+  lions:{speed:[8.5,10.9,12.6],gap:[1.80,1.42,1.22],two:.68},
+  penguins:{speed:[8.7,11.5,13.5],gap:[1.70,1.30,1.11],two:.82},
+  monkeys:{speed:[8.8,11.9,14.1],gap:[1.64,1.23,1.04],two:.92}},level=()=>!endless&&EASE[trail]||HARD;
+const STUCK=2;                       // after this many lost rides in a row on one trail, the next one starts with an extra heart
 const JUMP_HEIGHT=1.45,JUMP_TIME=.76,HEARTS=3;
 const $=i=>document.getElementById(i),PI=Math.PI,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rand=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],mix=(a,b,t)=>a+(b-a)*t,clamp=(t,a=0,b=1)=>Math.max(a,Math.min(b,t)),V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -198,10 +205,10 @@ $('sound').onclick=()=>{quiet=!quiet;showSound();try{localStorage.setItem('pelic
 
 
 // ---------- game state ----------
-const test=location.hash==='#test';let trail='bears',endless=false,shown=-1,state='load',dist=6,time=0,speed=0,lane=1,lat=0,fish=0,hearts=HEARTS,safe=0,slow=0,shake=0,fallen=0,air=-1,high=0,queued=0,dip=0,ph=0,clock=0,wait=0,things=[],bits=[],hearty=[],chute=null,sheets,small,live={},world,blob;
+const test=location.hash==='#test';let trail='bears',endless=false,shown=-1,state='load',dist=6,time=0,speed=0,lane=1,lat=0,fish=0,full=HEARTS,hearts=HEARTS,safe=0,slow=0,shake=0,fallen=0,air=-1,high=0,queued=0,dip=0,ph=0,clock=0,wait=0,things=[],bits=[],hearty=[],chute=null,sheets,small,live={},world,blob;
 // a save is only trusted after a check, so one that got damaged can never stop the game from opening
 const tidy=s=>{const O=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:null,L=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'):undefined,W=(v,n=10)=>typeof v==='string'?[...v].slice(0,n).join('').trim():'',N=v=>Number.isFinite(+v)&&+v>0?Math.min(1e7,Math.floor(+v)):0,M=(o,f)=>O(o)?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,f(v)]).filter(([,v])=>v)):undefined;if(!O(s))return null;
-  const o={...s,names:M(s.names,v=>Array.isArray(v)?[W(v[0]),W(v[1])]:W(v))||{},shout:W(s.shout,18),log:L(s.log)?.filter(t=>['bears','lions','penguins','monkeys','turtles','owls'].includes(t)),cards:L(s.cards),owned:L(s.owned),wear:M(s.wear,v=>typeof v==='string'&&v),babies:M(s.babies,v=>W(v)),sexes:M(s.sexes,v=>(v==='m'||v==='f')&&v),star:M(s.star,N),stars:N(s.stars),fish:N(s.fish),far:N(s.far)};for(const k in o)if(o[k]===undefined)delete o[k];return o};
+  const o={...s,names:M(s.names,v=>Array.isArray(v)?[W(v[0]),W(v[1])]:W(v))||{},shout:W(s.shout,18),log:L(s.log)?.filter(t=>['bears','lions','penguins','monkeys','turtles','owls'].includes(t)),cards:L(s.cards),owned:L(s.owned),wear:M(s.wear,v=>typeof v==='string'&&v),babies:M(s.babies,v=>W(v)),sexes:M(s.sexes,v=>(v==='m'||v==='f')&&v),star:M(s.star,N),fails:M(s.fails,N),stars:N(s.stars),fish:N(s.fish),far:N(s.far)};for(const k in o)if(o[k]===undefined)delete o[k];return o};
 let story=null;try{story=tidy(JSON.parse(localStorage.getItem('pelican-story')))}catch{}
 const bird=()=>story?.names?.pelican||'Pelican',shout=()=>story?.shout||'Special delivery!',FAM={bears:'bear',lions:'lion',penguins:'penguin',monkeys:'monkey',turtles:'turtle',owls:'owl'},parents=(t=trail)=>{const k=FAM[t],n=story?.names?.[k]||[];return[n[0]||'Papa '+k,n[1]||'Mama '+k]};
 
@@ -313,13 +320,13 @@ const CAST={bears:{first:['hogs','squirrel','mole','dog','frog','cheese','ducks'
 let gen=null;
 function populate(){things=[];gen={s:52,free:1,same:0,was:'',seen:new Set()};grow(endless?160:LENGTH-34)}
 function grow(until){let{s,free,same,was,seen}=gen;const{first,singles,pairs,all:ACROSS}=CAST[trail],lanes=[0,1,2];
-  while(s<until){const u=endless?Math.min(1,s/1400):s/LENGTH,v=endless?PACE(s):curve(SPEED,u);let gap=v*(endless?ROOM(s):curve(GAP,u));const next=first.find(k=>!seen.has(k)),fresh=next&&s>52+first.indexOf(next)*52;let f=Math.random()<(same?.1:.28)?free:pick(lanes.filter(l=>l!==free));same=f===free?same+1:0;free=f;let blocked=[];
+  while(s<until){const u=endless?Math.min(1,s/1400):s/LENGTH,v=endless?PACE(s):curve(level().speed,u);let gap=v*(endless?ROOM(s):curve(level().gap,u));const next=first.find(k=>!seen.has(k)),fresh=next&&s>52+first.indexOf(next)*52;let f=Math.random()<(same?.1:.28)?free:pick(lanes.filter(l=>l!==free));same=f===free?same+1:0;free=f;let blocked=[];
     const add=(kind,l,o={})=>{const K=KIND[kind];things.push({kind,s,lane:l,dir:pick([-1,1]),dir2:0,d0:0,hit:false,...o});blocked.push(l);seen.add(kind);was=kind};
     const wet=trail==='turtles'&&coast(s)&&coast(s)===coast(s-14)&&(endless||s<LENGTH-42);const pair=k=>{if(k==='flops'&&!wet)k=pick(['crabs','stars']);if(k==='narwhal'){f=free=shore(s)>0?0:2;blocked=f===0?[1,2]:[0,1];const D=-shore(s);add(k,D>0?blocked[1]:blocked[0],{dir:D});blocked=f===0?[1,2]:[0,1];return}if(f===1)f=free=pick([0,2]);if(k==='snake'){blocked=f===0?[1,2]:[0,1];const D=f===0?-1:1,q=blocked;add(k,D>0?q[1]:q[0],{dir:D});blocked=f===0?[1,2]:[0,1];return}const[a,b]=f===0?[1,2]:[0,1],l=k==='elephant'||k==='polar'||k==='gorillas'?(f===0?b:a):pick([a,b]);add(k,l,{dir:l===b?1:-1});blocked=[a,b]};
     const lone=k=>{if(k==='sloth'&&glade(s))k='mosslog';if(k==='flop'&&!wet)k=pick(['starfish','bball','castle'].filter(q=>q!==was));const l=pick(lanes.filter(q=>q!==f&&!blocked.includes(q)));if(l===undefined)return;add(k,l,k==='frog'?{dir2:l===0?1:l===2?-1:pick([-1,1])}:{})};
     const kind=fresh&&!(next==='sloth'&&glade(s))&&!(/^flop/.test(next)&&!wet)?next:trail==='lions'&&!plain(s)&&!plain(s-10)&&was!=='cheetah'&&(!seen.has('cheetah')||Math.random()<.2)?'cheetah':trail==='penguins'&&shore(s)&&shore(s)===shore(s-14)&&shore(s)===shore(s+8)&&(endless||s<LENGTH-40)&&was!=='narwhal'&&(!seen.has('narwhal')||Math.random()<.42)?'narwhal':trail==='monkeys'&&s>150&&!glade(s)&&!glade(s-10)&&was!=='jaguar'&&(!seen.has('jaguar')||Math.random()<.16)?'jaguar':Math.random()<.13&&was!==ACROSS&&u>.2?ACROSS:Math.random()<.30?pick(pairs):pick(singles.filter(k=>k!==was));
     if(kind===ACROSS){add(ACROSS,1);blocked=[];for(let i=-2;i<=2;i++)things.push({kind:'fish',s:s+i*v*JUMP_TIME*.2,x:laneX(f),lift:JUMP_HEIGHT*(1-i*i*.16)});gap+=v*.3}
-    else{KIND[kind].pair?pair(kind):lone(kind);if(!KIND[kind].pair&&!fresh&&Math.random()<mix(.35,.97,u))lone(pick(singles.filter(k=>(k!==kind||k==='snowman')&&k!=='frog')));
+    else{KIND[kind].pair?pair(kind):lone(kind);if(!KIND[kind].pair&&!fresh&&Math.random()<mix(.35,level().two,u))lone(pick(singles.filter(k=>(k!==kind||k==='snowman')&&k!=='frog')));
       if(Math.random()<.7){const n=3+(Math.random()*3|0);for(let i=0;i<n;i++)things.push({kind:'fish',s:s-(n-1)*.8+i*1.6,x:laneX(f),lift:0})}}
     s+=gap}
   gen={s,free,same,was,seen}}
@@ -380,7 +387,7 @@ const flies=Array.from({length:46},(_,i)=>({s:10+i*20+rand(-6,6),x:rand(-4,4),y:
 const FISHY=[['....kkkk...k','..kkbbbbk.kk','.kbbbbbbbkbk','kbkbwwbbbbbk','.kwwwwwwbkbk','..kkwwwk..kk','....kkk....k'],{k:'#23152e',b:'#8fd0e8',w:'#f0fbff'}];
 const pic=(rows,cols,k)=>{const c=pxArt(rows,cols);c.style.width=c.width*k+'px';c.style.height=c.height*k+'px';return c};
 const HEART=['.kk...kk.','krrk.krrk','krwrkrrrk','krrrrrrrk','krrrrrrrk','.krrrrrk.','..krrrk..','...krk...','....k....'],STAR=['.....k.....','....kyk....','....kyk....','kkkkyyykkkk','kywyyyyyyyk','.kyyyyyyyk.','..kyyyyyk..','.kyyyyyyyk.','.kyykkkyyk.','kyk.....kyk','kk.......kk'];
-const drawHearts=()=>{$('hearts').replaceChildren(...Array.from({length:HEARTS},(_,i)=>pic(HEART,{k:'#23152e',r:i<hearts?'#e8453c':'#5a4a58',w:i<hearts?'#ffd8c8':'#76667a'},3)));$('hearts').setAttribute('aria-label',hearts+' hearts')};
+const drawHearts=()=>{$('hearts').replaceChildren(...Array.from({length:full},(_,i)=>pic(HEART,{k:'#23152e',r:i<hearts?'#e8453c':'#5a4a58',w:i<hearts?'#ffd8c8':'#76667a'},3)));$('hearts').setAttribute('aria-label',hearts+' hearts')};
 $('fic').append(pic(...FISHY,3));
 $('pause').append(pic(['.kkkkkkkkkkk.','kbbbbbbbbbbbk','kbbwwwbwwwbbk','kbbwwwbwwwbbk','kbbwwwbwwwbbk','kbbwwwbwwwbbk','kbbwwwbwwwbbk','kbbbbbbbbbbbk','kdddddddddddk','.kkkkkkkkkkk.'],{k:'#23152e',b:'#4a6fb4',w:'#fff6dc',d:'#34518c'},3));
 showSound();
@@ -440,7 +447,8 @@ $('mapb').onclick=$('map').onclick=toggleMap;
 
 const NEST={lions:'cubextra',penguins:'chickextra',monkeys:'monkeyextra',turtles:'turtleextra',owls:'owlextra'},EXTRA=Object.values(NEST);
 // ---------- playing ----------
-function reset(s){for(const f of savanna)met.delete(f);since=-99;$('hip').hidden=true;$('pitch').hidden=true;offered=null;dist=s;lat=0;lane=1;time=0;speed=0;fish=0;hearts=HEARTS;safe=slow=shake=fallen=high=queued=dip=0;air=-1;chute=null;bits=[];hearty=[];lean.rotation.set(0,0,0);lean.position.y=0;drawHearts();$('fishn').textContent=0}
+const lost=(t=trail)=>+story?.fails?.[t]||0;
+function reset(s){for(const f of savanna)met.delete(f);since=-99;$('hip').hidden=true;$('pitch').hidden=true;offered=null;dist=s;lat=0;lane=1;time=0;speed=0;fish=0;hearts=full=HEARTS+(!endless&&lost()>=STUCK?1:0);safe=slow=shake=fallen=high=queued=dip=0;air=-1;chute=null;bits=[];hearty=[];lean.rotation.set(0,0,0);lean.position.y=0;drawHearts();$('fishn').textContent=0}
 // story rides carry a baby home; endless rides are just him, his bike and the open road
 let worlds={};
 function setMode(e,t=trail){endless=e;trail=t;{const n=t==='owls';moon.intensity=n?1.55:2.5;moon.color.set(n?0x9fb0ff:0xfffaf0);moon.groundColor.set(n?0x4a4a86:0xa89880);keyL.intensity=n?1.25:2.3;fillL.intensity=n?.9:.8;fillL.color.set(n?0x8fa8ff:0xdfe8ff)}friends=TOWNS[t];const k=t+(e?'-ring':'');if(!worlds[k])worlds[k]=buildWorld(scene,packs[t],small,e,t);useRoad(t,e);world=worlds[k];for(const n in worlds)if(n!==k)worlds[n].show(false);world.show(true);if(paperFor!==t)drawPaper();dressBaby(t);for(const n of[...BABY,...EXTRA])if(part[n]){const own=part[NEST[t]];part[n].visible=!e&&(['cub','cubface','cubdark'].includes(n)?!own:n.endsWith('extra')?part[n]===own:true)}$('side').hidden=e;$('metres').hidden=!e;shown=-1}
@@ -463,7 +471,7 @@ let asked=0;const hold_=on=>{$('hold').hidden=!on};
 async function play(e,t=trail){if(!packs[t]){const me=++asked,late=setTimeout(()=>hold_(true),250);let ok=true;try{await pack(t)}catch{ok=false}clearTimeout(late);if(me!==asked)return;hold_(false);if(!ok){toMenu();$('mPurse').textContent='No connection. Try again.';return}}if(story?.taught||(t==='bears'&&!e)){setMode(e,t);start();snap=true;return}trail=t;
   closeMenu();sign('How to ride','Swipe sideways to change paths. Swipe up to jump the little ones. Steer around the big ones!',"Let's go");state='teach';$('replay').textContent='Menu';next=e}
 let next=false;
-function start(){ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume?.();reset(6);populate();lessons();state='ready';wait=0;$('sign').hidden=true;$('stats').hidden=false;$('side').hidden=endless||!!todo.length;if(todo.length){if(open)toggleMap()}else if(!endless&&!open)toggleMap();$('go').blur();closeMenu();bubAt=headAt;bubble(shout());for(const t of[0,.12,.24])tone(1570,1480,.32,'triangle',.07,t)}
+function start(){ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume?.();reset(6);populate();lessons();state='ready';snap=true;wait=0;$('sign').hidden=true;$('stats').hidden=false;$('side').hidden=endless||!!todo.length;if(todo.length){if(open)toggleMap()}else if(!endless&&!open)toggleMap();$('go').blur();closeMenu();bubAt=headAt;bubble(shout());for(const t of[0,.12,.24])tone(1570,1480,.32,'triangle',.07,t)}
 // ---------- the hippo: while he is in sight his button pops up. Press it and the ride waits while he talks ----------
 const WATER=45,met=new WeakSet();let seller=null,offered=null,typing=0,since=-99;
 const hippoPic=k=>{const c=document.createElement('canvas');c.width=60;c.height=52;c.style.cssText=`width:${60*k}px;height:${52*k}px`;const i=new Image();i.onload=()=>c.getContext('2d').drawImage(i,8,0,60,52,0,0,60,52);i.src='world/hippo.png';return c};
@@ -471,15 +479,15 @@ function spot(h,d){if(d<46&&d>1.5&&!met.has(h)&&(!seller||d<seller.d))seller={h,
 function offer(){const show=state==='run'&&seller&&(offered===seller.h||clock-since>5);if(show){if(offered!==seller.h){offered=seller.h;const b=$('hip');b.querySelector('canvas')||b.prepend(hippoPic(1.7));b.classList.toggle('go',!calm);b.hidden=false;tone(420,640,.09,'square',.05);tone(640,860,.10,'square',.05,.10)}since=clock}else if(!$('hip').hidden){$('hip').hidden=true;offered=null}}
 const wealth=()=>purse()+fish;
 function hear(){if(state!=='run'||!offered)return;met.add(offered);offered=null;$('hip').hidden=true;$('pause').hidden=true;state='water';const P=$('pitch');P.querySelector('canvas')||P.prepend(hippoPic(2.5));
-  const full=hearts>=HEARTS,poor=wealth()<WATER,say=[[$('pLoud'),"WATER! I'VE GOT WATER FOR SAL..."],[$('pSoft'),`oh hey, do you want to buy some water? It's ${WATER} fish, and you'll get 1 heart back.`]];
-  $('pHave').textContent=full?'Your hearts are already full.':poor?`You only have ${wealth()} fish.`:`You have ${wealth()} fish.`;const B=$('pBuy');B.disabled=full||poor;B.replaceChildren('Buy water',pic(...FISHY,3),String(WATER));
+  const topped=hearts>=full,poor=wealth()<WATER,say=[[$('pLoud'),"WATER! I'VE GOT WATER FOR SAL..."],[$('pSoft'),`oh hey, do you want to buy some water? It's ${WATER} fish, and you'll get 1 heart back.`]];
+  $('pHave').textContent=topped?'Your hearts are already full.':poor?`You only have ${wealth()} fish.`:`You have ${wealth()} fish.`;const B=$('pBuy');B.disabled=topped||poor;B.replaceChildren('Buy water',pic(...FISHY,3),String(WATER));
   let n=calm?999:0,t=0;const draw=()=>{let left=n;for(const[p,w]of say){const k=Math.max(0,Math.min(w.length,left)),e=document.createElement('span');e.className='wait';e.textContent=w.slice(k);p.replaceChildren(w.slice(0,k),e);left-=w.length}},all=say[0][1].length+say[1][1].length;draw();clearInterval(typing);
   typing=setInterval(()=>{if(n===say[0][1].length&&t++<14)return;n++;if(n%3===0&&n<all)tone(n<say[0][1].length?190:150,n<say[0][1].length?170:140,.05,'square',.03);draw();if(n>=all)clearInterval(typing)},30);P.onclick=e=>{if(e.target.tagName!=='BUTTON'){n=all;draw()}};
   P.hidden=false;(B.disabled?$('pNo'):B).focus({preventScroll:true})}
 // back on the bike, with a moment's grace to find your feet
 function onward(){clearInterval(typing);$('pitch').hidden=true;$('pause').hidden=false;document.activeElement?.blur();state='run';safe=Math.max(safe,1.2);since=clock}
 $('hip').onclick=hear;$('pNo').onclick=onward;
-$('pBuy').onclick=()=>{if(state!=='water'||hearts>=HEARTS||wealth()<WATER)return;const a=Math.min(fish,WATER);fish-=a;if(a<WATER)keep({fish:purse()-(WATER-a)});$('fishn').textContent=fish;hearts++;drawHearts();$('hearts').classList.remove('gulp');void $('hearts').offsetWidth;$('hearts').classList.add('gulp');for(const t of[0,.16,.32])tone(260,150,.11,'sine',.18,t);[659,784,1047].forEach((f,i)=>tone(f,f,.22,'triangle',.08,.5+i*.1));$('live').textContent=`One heart back. ${hearts} hearts.`;onward()};
+$('pBuy').onclick=()=>{if(state!=='water'||hearts>=full||wealth()<WATER)return;const a=Math.min(fish,WATER);fish-=a;if(a<WATER)keep({fish:purse()-(WATER-a)});$('fishn').textContent=fish;hearts++;drawHearts();$('hearts').classList.remove('gulp');void $('hearts').offsetWidth;$('hearts').classList.add('gulp');for(const t of[0,.16,.32])tone(260,150,.11,'sine',.18,t);[659,784,1047].forEach((f,i)=>tone(f,f,.22,'triangle',.08,.5+i*.1));$('live').textContent=`One heart back. ${hearts} hearts.`;onward()};
 function pause(){if(state!=='run')return;$('hip').hidden=true;offered=null;state='pause';sign('Paused',`${bird()} is catching his breath.`,'Keep riding')}
 $('go').onclick=()=>{if(state==='pause'){state='run';$('sign').hidden=true;$('pause').hidden=false;$('go').blur()}else if(state==='teach'){keep({taught:true});play(next)}else if(state==='done'&&owed())playEnding();else if(state==='done'&&$('go').dataset.ride)play(false);else if(state==='done'&&upNext()!==trail)depart(upNext());else if(state==='done'&&mail())depart(trail,true);else if(['menu','over','done'].includes(state))start()};
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();ac?.suspend?.()}else ac?.resume?.()});addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume?.()},true);
@@ -490,7 +498,7 @@ function burst(n){const p=rider.position;for(let i=0;i<n;i++)bits.push({x:p.x+ra
 function bump(t){t.hit=true;if(test)(window.bumps??=[]).push(t.kind+t.lane+'>'+lane);hearts--;drawHearts();shake=calm?0:1;burst(14);tone(190,60,.3,'square',.12);whoosh(.3,.5,420);navigator.vibrate?.(50);
   if(hearts>0){safe=1.9;slow=1;}
   else{state='fall';fallen=0;if(open)toggleMap();$('pause').hidden=true;const p=at(dist,lat);if(!endless)chute={x:p.x,z:p.z,y:1.4,t:0};tone(620,240,.45,'sawtooth',.05,.1)}}
-function over(){state='over';const m=Math.max(0,dist-6|0);$('metres').textContent=m+' m';const old=+story?.far||0;keep({fish:purse()+fish,...(endless?{far:Math.max(old,m)}:{})});
+function over(){state='over';const m=Math.max(0,dist-6|0);$('metres').textContent=m+' m';const old=+story?.far||0;keep({fish:purse()+fish,...(endless?{far:Math.max(old,m)}:{fails:{...story?.fails,[trail]:lost()+1}})});
   if(endless){sign(m>old?'New best!':'Good ride!',`${bird()} rode ${m} meters and caught ${fish} fish.${m>old?'':` The best so far is ${old} meters.`}`,'Ride again');$('live').textContent=`Ride over at ${m} meters.`}
   else{sign('Oh no!',"The baby floated down safely. Have another go!",'Try again');$('live').textContent='Out of hearts. The baby is safe.'}}
 function arrive(){state='home';wait=0;bubble();if(open)toggleMap();$('pause').hidden=true;[523,659,784,1047].forEach((f,i)=>tone(f,f,.3,'triangle',.09,i*.13));for(let i=0;i<16;i++)hearty.push({x:rand(-1.6,1.6),y:rand(1.4,2.4),t:-i*.13,o:rand(6)})}
@@ -565,7 +573,7 @@ $('devClose').onclick=()=>{$('dev').hidden=true};
 $('dev').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')$('dev').hidden=true})}
 $('mPurse').onclick=()=>devTap(()=>$('mPurse').replaceChildren(pic(...FISHY,2),document.createTextNode(purse()+' fish')));
 const LOCK=[['..kkkk..','.kwwwwk.','.kwkkwk.','kkkkkkkk','kyyyyyyk','kyykkyyk','kyykkyyk','kyyyyyyk','kkkkkkkk'],{k:'#23152e',w:'#fff6dc',y:'#f6bd2e'}];
-function finish(){state='done';if(READY.every(q=>q===trail||log().includes(q)))finaleArt().catch(()=>{});const[a,b]=parents(),best=Math.max(hearts,starsOf(trail));setTimeout(()=>pack(upNext()).catch(()=>{}),900);keep({log:[...log(),trail],...(trail==='bears'?{stars:best}:{star:{...story?.star,[trail]:best}}),fish:purse()+fish});sign('Delivered!','',upNext()!==trail?'Next Delivery':mail()?"You've got mail!":owed()?'Continue':'Ride again',hearts);purseIn($('purse'));$('purse').lastChild.textContent='+'+fish;$('purse').hidden=false;if(mail())$('cards').hidden=true;$('live').textContent=`Delivered with ${hearts} hearts and ${fish} fish.`}
+function finish(){state='done';if(READY.every(q=>q===trail||log().includes(q)))finaleArt().catch(()=>{});const[a,b]=parents(),won=clamp(3-(full-hearts),1,3),best=Math.max(won,starsOf(trail));setTimeout(()=>pack(upNext()).catch(()=>{}),900);keep({fails:{...story?.fails,[trail]:0},log:[...log(),trail],...(trail==='bears'?{stars:best}:{star:{...story?.star,[trail]:best}}),fish:purse()+fish});sign('Delivered!','',upNext()!==trail?'Next Delivery':mail()?"You've got mail!":owed()?'Continue':'Ride again',won);purseIn($('purse'));$('purse').lastChild.textContent='+'+fish;$('purse').hidden=false;if(mail())$('cards').hidden=true;$('live').textContent=`Delivered with ${hearts} hearts and ${fish} fish.`}
 
 // ---------- the first ride teaches itself: just before each thing in the road the world stops, says what to do, and waits as long as it takes ----------
 let todo=[],lesson=null,arrowT=0,toastT=0;const mouse=matchMedia('(pointer:fine)').matches;
@@ -603,7 +611,7 @@ const camP=V(0,0,0),camL=V(0,0,0);let snap=true;
 function update(dt){
   clock+=dt;const run=state==='run',u=clamp(dist/LENGTH);
   if(state==='ready'){wait+=dt;speed=wait>1.7?(wait-1.7)*7:0;if(wait>1.55)bubble();if(wait>2.5){state='run';$('pause').hidden=false}}
-  else if(run){if(todo.length&&teach())return;time+=dt;slow=Math.max(0,slow-dt*.8);safe=Math.max(0,safe-dt);const want=(endless?PACE(dist):curve(SPEED,u))*(1-.55*slow),left=endless?1e9:LENGTH-1.5-dist;if(endless){if(gen.s<dist+150){things=things.filter(t=>t.s>dist-14);grow(dist+170)}const m=dist-6|0;if(m!==shown){shown=m;$('metres').textContent=m+' m'}}speed+=(want-speed)*Math.min(1,dt*2.6);if(left<16){if(lane!==1)lane=1;speed=Math.min(speed,Math.max(1.2,left*.95))}if(left<.25)arrive()}
+  else if(run){if(todo.length&&teach())return;time+=dt;slow=Math.max(0,slow-dt*.8);safe=Math.max(0,safe-dt);const want=(endless?PACE(dist):curve(level().speed,u))*(1-.55*slow),left=endless?1e9:LENGTH-1.5-dist;if(endless){if(gen.s<dist+150){things=things.filter(t=>t.s>dist-14);grow(dist+170)}const m=dist-6|0;if(m!==shown){shown=m;$('metres').textContent=m+' m'}}speed+=(want-speed)*Math.min(1,dt*2.6);if(left<16){if(lane!==1)lane=1;speed=Math.min(speed,Math.max(1.2,left*.95))}if(left<.25)arrive()}
   else if(state==='fall'){speed*=Math.exp(-dt*5);fallen+=dt;if(fallen>2.6)over()} else if(state==='home'){speed*=Math.exp(-dt*6);wait+=dt;if(wait>3.2)finish()} else speed=0;
   dist+=speed*dt;ph+=dt*Math.min(10.5,speed*.72);
   // steering and jumping
