@@ -4,7 +4,8 @@ export const LANE=1.9, LENGTH=900;
 // ---------- the road. These points are also the line drawn on the map, so the two always agree ----------
 const MAPS={bears:[[10,55],[20,57.5],[33,54.5],[41,46.5],[36,37.5],[25,32],[18.5,24],[26,14.5],[41,14.5],[52,23],[60,35],[72,40.5],[83,34],[82,18]],
   lions:[[10,13],[21,10],[34,11.5],[42,20],[37,30],[25,35],[18,44],[25,54],[40,55],[51,47],[56,34],[65,24],[77,25],[84,35],[83,46]],
-  penguins:[[86,54],[74,57],[62,53],[55,43],[61,32],[70,23],[64,12],[50,9],[38,15],[34,28],[38,41],[30,52],[18,50],[12,38],[14,24]]};
+  penguins:[[86,54],[74,57],[62,53],[55,43],[61,32],[70,23],[64,12],[50,9],[38,15],[34,28],[38,41],[30,52],[18,50],[12,38],[14,24]],
+  monkeys:[[9,55],[20,58],[30,51],[28,40],[16,34],[11,22],[21,11],[36,11],[45,21],[43,35],[48,48],[62,56],[76,51],[78,39],[66,32],[60,20],[69,12],[83,17]]};
 const spline=(P,n)=>{const Q=[[2*P[0][0]-P[1][0],2*P[0][1]-P[1][1]],...P,[2*P.at(-1)[0]-P.at(-2)[0],2*P.at(-1)[1]-P.at(-2)[1]]],o=[];for(let q=0;q<n;q++){const t=q/(n-1)*(P.length-1-1e-6),i=t|0,f=t-i,[a,b,c,d]=[Q[i],Q[i+1],Q[i+2],Q[i+3]];o.push([0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*f+(2*a[k]-5*b[k]+4*c[k]-d[k])*f*f+(3*b[k]-a[k]-3*c[k]+d[k])*f*f*f)))}return o};
 // one sample a metre, with straight run-ups at both ends, then smoothed so bends are wide and gentle
 const PAD=60;
@@ -37,6 +38,8 @@ export const FOG=new THREE.Color('#f1ddb0');
 export const plain=s=>((s+PAD)%150+150)%150>78;
 // the tundra goes between snowfields and the seashore: 0 is all snow, 1 has the sea on the right, -1 on the left
 export const shore=s=>{const q=((s+PAD)%360+360)%360,k=q%180;return k>92&&k<172?(q<180?1:-1):0};
+// the jungle is deep and dark under the leaves, then opens into a sunny clearing with a stream: 1 has it on the right, -1 on the left
+export const glade=s=>{const q=((s+PAD)%320+320)%320,k=q%160;return k>100?(q<160?1:-1):0};
 const canvas=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
 function crisp(t,mip=true){t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.NearestFilter;t.minFilter=mip?THREE.LinearMipmapLinearFilter:THREE.NearestFilter;t.generateMipmaps=mip;return t}
 
@@ -60,7 +63,8 @@ export class Sheet{
 const META=/*META*/{"badger":[62,96,6,40],"bush":[92,62,1,40],"cart":[108,90,1,40],"cheese":[46,78,6,40],"cottage":[212,184,1,34],"dog":[280,54,4,40],"duck":[62,66,6,40],"duckling":[30,34,6,40],"fish":[44,26,1,40],"frog":[50,62,6,40],"hog":[66,48,6,40],"hoglet":[40,28,6,40],"lamp":[66,108,1,40],"mole":[58,54,6,40],"mush":[56,48,1,40],"post":[40,66,1,40],"rabbit":[46,76,6,40],"sign":[58,78,1,40],"squirrel":[82,64,6,40],"stump":[72,48,1,40],"tree0":[200,244,1,28],"tree1":[200,244,1,28],"tree2":[200,244,1,28],"tree3":[200,244,1,28]};
 const SAVANNA=/*SAV*/{"acacia0":[216,150,1,28],"acacia1":[216,150,1,28],"baobab":[166,150,1,28],"boulder":[72,46,1,40],"calf":[96,66,6,40],"cheetah":[112,64,6,40],"dead0":[180,190,1,28],"dead1":[180,190,1,28],"den":[212,146,1,34],"elephant":[184,122,6,40],"gazelle":[88,102,6,40],"giraffe":[108,176,6,40],"hippo":[76,104,6,40],"log":[280,44,1,40],"meerkat":[54,58,6,40],"ostrich":[60,102,6,40],"piglet":[50,38,6,40],"tall0":[100,92,1,40],"tall1":[114,104,1,40],"tall2":[74,64,1,40],"termite":[62,84,1,40],"warthog":[88,64,6,40]};
 const TUNDRA=/*TUN*/{"berg0":[172,132,1,28],"berg1":[172,100,1,28],"drift":[144,30,1,40],"flag":[50,100,1,40],"fox":[104,62,6,40],"harbor":[232,132,1,34],"iceblock":[66,48,1,40],"igloo":[130,62,1,34],"kit":[62,38,6,40],"longseal":[280,48,4,40],"narwhal":[176,118,6,40],"polarbear":[190,88,6,40],"rocks":[96,50,1,40],"seal":[58,64,6,40],"slider":[62,50,6,40],"snowman":[80,92,6,40],"spikes":[100,84,1,40],"walrus":[72,90,6,40]};
-const PACKS={bears:['bear',()=>META],lions:['lion',()=>SAVANNA],penguins:['penguin',()=>TUNDRA]};
+const JUNGLE=/*JUN*/{"bigsnake":[328,60,6,40],"bough":[340,60,1,40],"canopy0":[286,92,1,28],"canopy1":[286,92,1,28],"capy":[68,86,6,40],"dart":[38,40,15,40],"fern":[108,56,1,40],"gorilla":[136,112,6,40],"gorkid":[74,52,6,40],"heli":[82,94,1,40],"jaguar":[120,64,6,40],"kapok0":[212,342,1,28],"kapok1":[212,342,1,28],"leafy0":[134,100,1,40],"leafy1":[118,90,1,40],"lemur":[74,90,6,40],"lemurkid":[46,54,6,40],"macaw0":[92,78,6,40],"macaw1":[92,78,6,40],"mosslog":[76,50,1,40],"mossrock":[96,50,1,40],"palm":[150,174,1,28],"sign2":[50,72,1,40],"sloth":[66,216,6,40],"snake":[172,50,6,40],"toucan":[74,60,6,40],"treehouse":[284,254,1,34]};
+const PACKS={bears:['bear',()=>META],lions:['lion',()=>SAVANNA],penguins:['penguin',()=>TUNDRA],monkeys:['monkey',()=>JUNGLE]};
 export async function loadSheets(trail='bears'){const[who,list]=PACKS[trail],L=new THREE.TextureLoader(),o={},one=async(k,url,w,h,f,p,s)=>{o[k]=new Sheet(crisp(await L.loadAsync(url)),w,h,f,p,s)};
   await Promise.all([...Object.entries(list()).map(([k,[w,h,f,p]])=>one(k,`world/${k}.png`,w,h,f,p)),...[0,1].map(i=>one(who+i,`animals/${who+i}.png`,104,140,10,56,.1))]);return o}
 
@@ -72,8 +76,10 @@ const G=['#567a2a','#6b9334','#86ab42','#a6c257'];
 export function smallSheets(){const S=(c,f,p)=>new Sheet(crisp(new THREE.CanvasTexture(c)),c.width/f,c.height,f,p,.03);
   const flower=c=>canvas(12,16,x=>{x.fillStyle='#567a2a';x.fillRect(5,7,2,9);x.fillRect(3,11,2,1);x.fillRect(7,12,2,1);x.fillStyle=c;x.fillRect(3,1,6,6);x.fillRect(2,2,8,4);x.fillStyle='#f0a02c';x.fillRect(5,3,2,2)});
   const fly=px(['kk...kk....k...k.','kok.kok...kok.kok'.slice(0,17),'kookook...kookook'.slice(0,17),'.kokok.....kokok.','..kkk.......kkk..'].map(r=>r.padEnd(20,'.')),{k:'#23152e',o:'#f28a3c'});
+  // a blue morpho: wings open, wings half shut
+  const half=[['kkkk....','kbbbkk..','kblbbbk.','kbllbbbk','.kblllbk','..kbbbbk','.kbllbk.','.kbbbk..','..kkk...'],['....kk..','....kbk.','....klbk','....klbk','....klbk','....kbbk','....kbk.','....kbk.','.....k..']],morpho=px(half[0].map((_,j)=>half.map(h=>h[j]+'k'+[...h[j]].reverse().join('')).join('')),{k:'#101a3c',b:'#1c6cf0',l:'#74d4ff'});
   const Y=['#a87a2c','#c8983a','#deb552','#f0d27a'];
-  return{y0:S(tuft(Y,11),1,34),y1:S(tuft(Y,8),1,38),y2:S(tuft(Y,14),1,28),g0:S(tuft(G,11),1,38),g1:S(tuft(G,8),1,38),g2:S(tuft(G,14),1,34),f0:S(flower('#fff4e0'),1,36),f1:S(flower('#f29ab0'),1,36),f2:S(flower('#ffd257'),1,36),fly:S(fly,2,30),
+  return{y0:S(tuft(Y,11),1,34),y1:S(tuft(Y,8),1,38),y2:S(tuft(Y,14),1,28),g0:S(tuft(G,11),1,38),g1:S(tuft(G,8),1,38),g2:S(tuft(G,14),1,34),f0:S(flower('#fff4e0'),1,36),f1:S(flower('#f29ab0'),1,36),f2:S(flower('#ffd257'),1,36),fly:S(fly,2,30),morpho:S(morpho,2,26),j0:S(tuft(['#2a6a34','#3f8a3c','#5aa844','#86c654'],12),1,34),j1:S(tuft(['#2a6a34','#3f8a3c','#5aa844','#86c654'],16),1,26),
     feather:S(px(['..kk..','.kwwk.','kwwwk.','kwwk..','kwk...','.k....'],{k:'#23152e',w:'#fffaf0'}),1,24),
     heart:S(px(['.kk.kk.','krrkrrk','krrrrrk','krrrrrk','.krrrk.','..krk..','...k...'],{k:'#23152e',r:'#e8453c'}),1,18),
     n0:S(canvas(26,10,x=>{x.fillStyle='#c3d3ee';x.fillRect(2,5,22,5);x.fillRect(5,3,15,3);x.fillStyle='#ffffff';x.fillRect(3,4,17,4);x.fillRect(6,2,11,3)}),1,34),
@@ -89,7 +95,8 @@ export function smallSheets(){const S=(c,f,p)=>new Sheet(crisp(new THREE.CanvasT
 // ---------- ground, sky and everything that stands still ----------
 const LOOK={bears:{fog:'#f1ddb0',road:['#dcae74','#d5a469','#cd9a5f','#96663a'],verge:['#9db552','#8fa948','#829d41'],ground:['#93ad4b','#8aa545','#809b3f'],sky:[[127,185,207],[169,210,208],[243,217,174],[250,230,189]],cloud:['#f6dfc0','#fff8e8']},
   lions:{fog:'#f7d596',road:['#e0a272','#d99867','#d08d5c','#96532f'],verge:['#e0bd62','#d6b156','#c9a34a'],ground:['#dfba5e','#d4ae53','#c8a149'],sky:[[104,182,206],[158,208,200],[250,212,140],[255,226,158]],cloud:['#f8d8a4','#fff4da']},
-  penguins:{fog:'#c9cdee',road:['#a9c4ec','#9db9e6','#91aede','#5878b8'],verge:['#f4f8ff','#e8f0fd','#dbe6f8'],ground:['#f0f5ff','#e6eefc','#dae5f7'],sky:[[34,50,112],[62,92,160],[158,150,206],[236,196,206]],cloud:['#8f94cc','#b9b6e0']}};
+  penguins:{fog:'#c9cdee',road:['#a9c4ec','#9db9e6','#91aede','#5878b8'],verge:['#f4f8ff','#e8f0fd','#dbe6f8'],ground:['#f0f5ff','#e6eefc','#dae5f7'],sky:[[34,50,112],[62,92,160],[158,150,206],[236,196,206]],cloud:['#8f94cc','#b9b6e0']},
+  monkeys:{fog:'#b9dba0',road:['#c98a58','#c07f4e','#b67445','#6e4526'],verge:['#5f9c3e','#548f38','#498232'],ground:['#4f8b38','#468033','#3d742e'],sky:[[142,204,176],[178,222,176],[214,236,176],[236,242,190]],cloud:['#d4ecc0','#eef8d8']}};
 const shades={};let shared;
 export function buildWorld(scene,S,sm,endless=false,trail='bears'){useRoad(trail,endless);const K=LOOK[trail],lions=trail==='lions',scale=onMap.scale;shared=shades[trail];const home=new THREE.Group();scene.add(home);const S0=endless?0:-PAD+1,S1=endless?RING+.1:LENGTH+4;
   const fogged=(map,o={})=>new THREE.MeshBasicMaterial({map,...o});scene.fog=new THREE.Fog(FOG,20,95);
@@ -105,13 +112,13 @@ export function buildWorld(scene,S,sm,endless=false,trail='bears'){useRoad(trail
   // sky, clouds and far hills on a drum that travels with you, so they swing past as the road turns
   const SW=1536,SH=220,sky=canvas(SW,SH,x=>{const st=[0,.42,.70,1].map((q,i)=>[q,K.sky[i]]);for(let j=0;j<SH;j+=4){const t=Math.round(j/SH*40)/40;let i=0;while(i<2&&t>st[i+1][0])i++;const u=(t-st[i][0])/(st[i+1][0]-st[i][0]);x.fillStyle=`rgb(${st[i][1].map((v,k)=>v+(st[i+1][1][k]-v)*u|0)})`;x.fillRect(0,j,SW,4)}
     for(let c=0;c<17;c++){const X0=c*92+sr(0,40),Y0=sr(26,110),z=sr(.5,1.2);x.fillStyle=K.cloud[0];x.fillRect(X0-22*z,Y0+4*z,46*z,3);x.fillStyle=K.cloud[1];for(const[a,b,r]of[[-14,2,7],[-5,-3,10],[7,-1,9],[16,3,6]])for(let j=-r*z;j<Math.min(r*z,5*z-b*z);j++){const q=Math.sqrt(Math.max(0,(r*z)**2-j*j));x.fillRect(X0+a*z-q|0,Y0+b*z+j|0,q*2|0,1)}}
-    const w=k=>k*2*Math.PI/SW;if(lions){plains(x,SW,SH,w);return}if(trail==='penguins'){farIce(x,SW,SH,w);return}for(let i=0;i<SW;i++){const a=Math.sin(w(i)*5)*9+Math.sin(w(i)*11+2)*5,b=Math.sin(w(i)*7+1)*7+Math.sin(w(i)*17)*3;x.fillStyle='#dcd79f';x.fillRect(i,SH-44+a|0,1,60);x.fillStyle='#c3cc86';x.fillRect(i,SH-26+b|0,1,60);const u=((i*1.0)%13)/13-.5,h=(9+7*Math.abs(Math.sin((i/13|0)*12.9)))*Math.max(0,1-Math.abs(u)*2.2);x.fillStyle='#a5b772';x.fillRect(i,SH-15+b*.4-h|0,1,60)}});
+    const w=k=>k*2*Math.PI/SW;if(lions){plains(x,SW,SH,w);return}if(trail==='penguins'){farIce(x,SW,SH,w);return}if(trail==='monkeys'){farJungle(x,SW,SH,w);return}for(let i=0;i<SW;i++){const a=Math.sin(w(i)*5)*9+Math.sin(w(i)*11+2)*5,b=Math.sin(w(i)*7+1)*7+Math.sin(w(i)*17)*3;x.fillStyle='#dcd79f';x.fillRect(i,SH-44+a|0,1,60);x.fillStyle='#c3cc86';x.fillRect(i,SH-26+b|0,1,60);const u=((i*1.0)%13)/13-.5,h=(9+7*Math.abs(Math.sin((i/13|0)*12.9)))*Math.max(0,1-Math.abs(u)*2.2);x.fillStyle='#a5b772';x.fillRect(i,SH-15+b*.4-h|0,1,60)}});
   const dt=crisp(new THREE.CanvasTexture(sky),false);dt.wrapS=THREE.RepeatWrapping;const drum=new THREE.Mesh(new THREE.CylinderGeometry(120,120,118,48,1,true),new THREE.MeshBasicMaterial({map:dt,side:THREE.BackSide,fog:false,depthWrite:false}));drum.renderOrder=-5;drum.position.y=50;scene.add(drum);shared=shades[trail]={rt,drum,gp}}
   const drum=shared.drum;
   // scenery in blocks of 40 metres, shown only when near
-  const blocks=[],put=(s,name,x,z,size=1,flip=1,f=0)=>{const k=endless?Math.floor(((s%RING)+RING)%RING/40):Math.max(0,Math.floor((s+PAD)/40)),b=blocks[k]??={};(b[name]??=[]).push([x,z,size,flip,f])};
+  const blocks=[],put=(s,name,x,z,size=1,flip=1,f=0,y=0)=>{const k=endless?Math.floor(((s%RING)+RING)%RING/40):Math.max(0,Math.floor((s+PAD)/40)),b=blocks[k]??={};(b[name]??=[]).push([x,z,size,flip,f,y])};
   const side=(s,lat,name,size,r=0)=>{const p=at(s,lat);if(r&&!clear(p.x,p.z,r))return;put(s,name,p.x,p.z,size,sr()<.5?-1:1)};
-  if(lions)savanna({side,put,endless});else if(trail==='penguins')tundra({side,put,endless,home,S0,S1});else{
+  if(lions)savanna({side,put,endless});else if(trail==='penguins')tundra({side,put,endless,home,S0,S1});else if(trail==='monkeys')jungle({side,put,endless,home,S0,S1});else{
   const trees=['tree0','tree3','tree1','tree0','tree2','tree3'];
   const a0=q=>endless?0:q,a1=q=>endless?RING:LENGTH+q;
   for(let s=a0(-34);s<a1(46);s+=5.4)for(const e of[-1,1]){const end=!endless&&s>LENGTH-6;side(s+sr(-1.3,1.3),e*(sr(4.7,6.2)+(end?3:0)),pick(trees),sr(.86,1.1),4.2);side(s+sr(-2,2),e*sr(9.5,13),pick(trees),sr(.9,1.25),7);if(sr()<.75)side(s+sr(-2,2),e*sr(16,24),pick(trees),sr(1,1.4),11)}
@@ -119,8 +126,8 @@ export function buildWorld(scene,S,sm,endless=false,trail='bears'){useRoad(trail
   for(let s=8;s<a1(0);s+=27)side(s+sr(-3,3),(s/27|0)%2?3.15:-3.15,'lamp',1.05);
   for(let s=a0(-24);s<a1(6);s+=.42){const k=sr(),e=sr()<.5?-1:1;side(s,k<.5?e*(LANE/2+sr(-.10,.10)):e*sr(2.75,4.3),pick(['g0','g1','g2']),sr(.7,1.25));if(sr()<.10)side(s,e*sr(2.85,4.4),pick(['f0','f1','f2']),sr(.8,1.2))}
   }
-  if(!endless){const p=at(LENGTH+8.5,0);put(LENGTH+8,{lions:'den',penguins:'harbor'}[trail]||'cottage',p.x,p.z,1.12)}
-  const all={...S,...sm};blocks.forEach((b,k)=>{const gr=new THREE.Group();for(const[name,L]of Object.entries(b)){const sh=all[name],m=sh.mesh(L.length);L.forEach(([x,z,size,flip,f],i)=>{m.geometry.attributes.aPos.setXYZ(i,x,-sh.sink*size,z);m.geometry.attributes.aData.setXYZW(i,f,flip,size,0)});gr.add(m)}gr.userData.k=k;home.add(gr);blocks[k]=gr});
+  if(!endless){const p=at(LENGTH+8.5,0);put(LENGTH+8,{lions:'den',penguins:'harbor',monkeys:'treehouse'}[trail]||'cottage',p.x,p.z,1.12)}
+  const all={...S,...sm};blocks.forEach((b,k)=>{const gr=new THREE.Group();for(const[name,L]of Object.entries(b)){const sh=all[name],m=sh.mesh(L.length);L.forEach(([x,z,size,flip,f,y],i)=>{m.geometry.attributes.aPos.setXYZ(i,x,y-sh.sink*size,z);m.geometry.attributes.aData.setXYZW(i,f,flip,size,0)});gr.add(m)}gr.userData.k=k;home.add(gr);blocks[k]=gr});
   const nb=RING/40;return{home,trail,show(on){home.visible=on;if(on)for(const k in shades){const v=k===trail;shades[k].drum.visible=shades[k].gp.visible=v;if(v){FOG.set(K.fog);scene.fog.color.set(K.fog)}}},see(s,cam){const k=endless?(((s%RING)+RING)%RING)/40:(s+PAD)/40;for(const b of blocks)if(b){let d=b.userData.k-k;if(endless)d=((d+2)%nb+nb)%nb-2;b.visible=d>-1.4&&d<2.4}drum.position.x=cam.x;drum.position.z=cam.z}}}
 
 // far away on the savanna: a snowy mountain, flat red hills, and a line of umbrella trees
@@ -161,3 +168,31 @@ function tundra({side,put,endless,home,S0,S1}){const a0=q=>endless?0:q,a1=q=>end
     if(sr()<.42)side(s+sr(-2,2),e*sr(14,34),pick(['berg0','berg1','berg0']),sr(.8,1.35),12);if(sr()<.4)side(s+sr(-2,2),e*sr(9,18),pick(['drift','spikes']),sr(1,1.6),7)}
   for(let s=10;s<a1(0);s+=24)land(s,(s/24|0)%2?3.3:-3.3,'flag',.95);
   for(let s=a0(-24);s<a1(6);s+=.8){const k=sr(),e=sr()<.5?-1:1;land(s,k<.4?e*(LANE/2+sr(-.10,.10)):e*sr(2.8,4.4),k<.75?'n0':'n1',sr(.6,1.2))}}
+
+// far away in the jungle: layer on layer of treetops in the mist, sunbeams, and a couple of waterfalls
+function farJungle(x,SW,SH,w){const R=(a,b,c,d,f)=>{x.fillStyle=f;x.fillRect(a|0,b|0,c,d)};
+  const tops=(base,amp,size,cols,seed)=>{for(let i=0;i<SW;i++)R(i,SH-base+amp*.4,1,200,cols[1]);for(let c=0,X=0;X<SW;X+=size*.62,c++){const h=base+Math.sin(w(X)*5+seed)*amp+sr(-amp,amp)*.5,z=size*sr(.75,1.25);for(const o of[-SW,0,SW])for(let j=-z*.62;j<0;j++){const q=Math.sqrt(Math.max(0,z*z-(j/.62)**2));R(X+o-q,SH-h+j,q*2,1,j<-z*.34?cols[0]:cols[1]);if(j>-z*.2&&(j+c|0)%3===0)R(X+o-q*.6,SH-h+j,q*1.1,1,cols[2])}}};
+  tops(66,9,34,['#a9d2a0','#9cc896','#92c08e'],0);
+  tops(50,9,26,['#86ba78','#78ae6c','#6ea464'],2);
+  for(const cx of[330,1130]){for(let i=-46;i<46;i++){const t=1-Math.abs(i)/46,h=30+52*Math.min(1,t*2.2)+Math.sin(i*.4)*2;R(cx+i,SH-h,1,h,i%9<2?'#90b090':'#9cbc9a');if(t>.05)R(cx+i,SH-h,1,6,'#7fb870')}for(let i=-11;i<11;i++){R(cx+i,SH-81,1,81,i%4===0?'#cfeef4':'#f4fdff')}for(let i=0;i<60;i++)R(cx+sr(-24,24),SH-sr(46,58),3,2,'#ffffff')}
+  for(let c=0;c<60;c++){const X=c*26+sr(0,14),h=sr(40,74);R(X,SH-h,sr()<.4?3:2,h,'#7a9c68')}
+  tops(28,7,19,['#66a358','#58964c','#4e8a44'],4);
+  x.globalCompositeOperation='lighter';for(let c=0;c<16;c++){const X=c*96+sr(0,60),l=sr(8,22);for(let j=0;j<SH;j+=2){x.fillStyle=`rgba(255,246,190,${(.15*(1-j/SH)).toFixed(3)})`;x.fillRect(X-j*.45,j,l,2)}}x.globalCompositeOperation='source-over'}
+// dressing the jungle: walls of big leaves, giants standing over them, and a roof of branches. Then a clearing, and a stream
+let brook;
+function jungle({side,put,endless,home,S0,S1}){const a0=q=>endless?0:q,a1=q=>endless?RING:LENGTH+q,near=s=>!endless&&s>LENGTH-16,g=s=>endless||s<LENGTH-34?glade(s):0;
+  brook??=(()=>{const t=crisp(new THREE.CanvasTexture(canvas(128,128,x=>{x.fillStyle='#3f9c98';x.fillRect(0,0,128,128);for(let i=0;i<70;i++){const X=sr(0,128),Y=sr(0,128),l=sr(6,22);x.fillStyle=pick(['#4cb0a8','#35908c','#6ac8bc']);for(const o of[0,-128]){x.fillRect((X+o)|0,Y|0,l|0,2);x.fillRect((X+4+o)|0,(Y+2)|0,l*.6|0,1)}}})));t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
+  const strip=(f,mat,y)=>{const P=[],U=[],I=[];let on=false;for(let s=S0;s<=S1;s+=1.5){const e=g(s),v=e?f(s,e):null;if(!v){on=false;continue}const p=at(s,e*v[0]),q=at(s,e*v[1]),n=P.length/3;P.push(p.x,y,p.z,q.x,y,q.z);U.push(p.x/9,p.z/9,q.x/9,q.z/9);if(on)I.push(n-2,n-1,n,n-1,n+1,n);on=true}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);const m=new THREE.Mesh(G,new THREE.MeshBasicMaterial({side:2,...mat}));m.frustumCulled=false;home.add(m)};
+  const shape=s=>{const k=((s+PAD)%160+160)%160,q=Math.min(k-100,160-k),w=2.9*Math.min(1,q/9)*(1+.12*Math.sin(s*.5)),mid=9.4+.8*Math.sin(s*.21);return w>.3?[mid-w,mid+w]:null},wider=o=>s=>{const v=shape(s);return v&&[v[0]-o,v[1]+o]};
+  strip(wider(.75),{color:'#d8c088'},.003);strip(wider(.22),{color:'#c8f0e4'},.008);strip(shape,{map:brook},.013);
+  const big=['kapok0','kapok1','kapok0'],bank=(s,e,x)=>{const v=g(s)===e&&shape(s);return v&&x>v[0]-1.4&&x<v[1]+1.4};
+  const set=(s,e,x,...a)=>{if(!bank(s,e,x))side(s,e*x,...a)};
+  for(let s=a0(-34);s<a1(44);s+=1.9)for(const e of[-1,1]){if(near(s)&&s<LENGTH+12)continue;const open=glade(s)&&!near(s);
+    if(!open){const k=sr();set(s+sr(-.6,.6),e,sr(4.0,4.6),k<.46?'fern':k<.80?'leafy0':k<.93?'leafy1':'heli',sr(.62,.86),3.5);set(s+sr(-.6,.6),e,sr(5.2,7.4),pick(['leafy1','leafy0','leafy1','fern']),sr(1.0,1.5),4.6);if(sr()<.6)set(s+sr(-.6,.6),e,sr(8.5,13),pick(['leafy1','leafy0']),sr(1.4,2.1),7.5)}
+    else{const k=sr();if(k<.34)set(s,e,sr(4.2,6.2),k<.10?'heli':k<.24?'fern':'mossrock',sr(.6,.95),3.6);if(sr()<.5)set(s+sr(-.6,.6),e,sr(13.6,18),pick(['leafy1','leafy0','heli']),sr(1.2,1.9),9)}}
+  for(let s=a0(-30);s<a1(50);s+=7.2)for(const e of[-1,1]){if(near(s)&&s<LENGTH+15)continue;const open=glade(s)&&!near(s);
+    if(!open){side(s+sr(-2,2),e*sr(6.4,8.4),pick(big),sr(.82,1.05),5.8);if(sr()<.8)side(s+sr(-3,3),e*sr(12,19),pick(big),sr(.95,1.25),10)}
+    else{if(sr()<.42)set(s+sr(-2,2),e,sr(5.6,7),'palm',sr(.9,1.15),5);side(s+sr(-2,2),e*sr(17,24),pick(big),sr(1,1.25),13)}}
+  for(let s=a0(-20);s<a1(-20);s+=8.5){const k=((s+PAD)%160+160)%160;if(!endless&&s>LENGTH-22||k>97&&k<158)continue;const p=at(s,sr(-1.2,1.2));put(s,pick(['canopy0','canopy0','canopy1']),p.x,p.z,sr(1.15,1.4),sr()<.5?-1:1,0,sr(5.5,6.5))}
+  for(let s=14;s<a1(-20);s+=46)side(s,(s/46|0)%2?3.35:-3.35,'sign2',.95);
+  for(let s=a0(-24);s<a1(6);s+=.55){const k=sr(),e=sr()<.5?-1:1;side(s,k<.42?e*(LANE/2+sr(-.10,.10)):e*sr(2.8,4.1),pick(['j0','j1','j0']),sr(.6,1.15));if(sr()<.07)side(s,e*sr(2.9,4),pick(['f1','f2','f0']),sr(.8,1.1))}}

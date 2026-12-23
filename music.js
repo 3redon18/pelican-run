@@ -68,6 +68,24 @@ async function tundra(sr){const beat=60/126,o=new Float32Array(Math.round(192*be
       if(sec===3){const w=c.map(x=>x%12);let h=m-3;while(!w.includes(h%12))h--;whistle(o,sr,t+.014,h,len,.048)}}
     if(q%2)await pause()}
   room(o,sr,1.05);finish(o,.66);return o}
+// the jungle: an easy sway in the shade. Nylon guitar, marimba and shakers, then the flute comes in over the top
+async function jungle(sr){const beat=60/116,o=new Float32Array(Math.round(128*beat*sr)),
+  C=[48,55,60,64],A=[45,57,60,64],D=[50,57,62,65],G=[43,55,59,65],F=[41,57,60,65],Fm=[41,56,60,65],D7=[50,57,60,66],
+  a=[[79,0,76,79,0,81,0,79],[76,0,72,76,0,0,0,74],[77,0,74,77,0,81,0,77],[79,0,0,74,0,0,0,0],[79,0,76,79,0,84,0,83],[81,0,76,81,0,0,0,79],[77,0,81,77,0,74,0,71]],
+  b=[[81,0,84,81,0,77,0,0],[80,0,84,80,0,77,0,0],[79,0,84,79,0,76,0,0],[81,0,76,0,72,0,0,0],[81,0,84,81,0,77,0,81],[78,0,81,78,0,74,0,78],[79,0,0,83,0,86,0,0],[83,0,79,77,74,0,71,74]],
+  ca=[C,A,D,G,C,A,[D,G],C],tune=[...a,[72,0,0,0,0,0,0,0],...a,[72,0,0,0,0,76,77,79],...b,...a,[72,0,0,0,0,0,0,0]],ch=[...ca,...ca,F,Fm,C,A,F,D7,G,G,...ca];
+  for(let q=0;q<32;q++){const at=steps(q,beat,.5),two=Array.isArray(ch[q][0])?ch[q]:[ch[q],ch[q]],sec=q>>3,L=tune[q],odd=q%2,low=m=>m>47?m-5:m+7;
+    for(const[i,k]of[[0,0],[3,1],[4,1],[7,0]]){const c=two[i>>2];pluck(o,sr,at(i),k?low(c[0]):c[0],i%4===3?beat*.45:beat*1.3,i%4===3?.26:.56,.11,.996)}                      // the bass leans forward
+    for(const i of odd?[1,2,5,6]:[0,2,3,6])two[i>>2].slice(1).forEach((m,k)=>pluck(o,sr,at(i)+k*.007,m,beat*.8,i===0||i===6?.17:.13,.26,.995));                              // guitar, off the beat
+    for(let h=0;h<2;h++)if(!h||two[0]!==two[1])for(const m of two[h].slice(1))pad(o,sr,at(h*4),m,beat*(two[0]===two[1]?4.5:2.4),sec?.016:.008);
+    for(let i=0;i<8;i++)shake(o,sr,at(i),i%2?.026:i%4===2?.060:.036,i%4===2?.04:.026);
+    for(const i of odd?[2,4]:[0,3,6])tock(o,sr,at(i),sec===2?1180:980,.040);                                                                                               // woodblock
+    if(sec){drum(o,sr,at(0),88,.16);drum(o,sr,at(3),190,.07);drum(o,sr,at(6),190,.09);drum(o,sr,at(7),150,.08)}
+    for(let i=0;i<8;i++){const m=L[i];if(!m)continue;let n=1;while(i+n<8&&!L[i+n])n++;const t=at(i),len=Math.min(n,4)*beat/2*.92;
+      if(sec!==2)marimba(o,sr,t,m,sec===1?.13:.24);else bell(o,sr,t,m+12,.9,.035);if(sec)whistle(o,sr,t,m,len,sec===2?.125:.10);
+      if(sec===3){const c=two[i>>2].map(x=>x%12);let h=m-3;while(!c.includes(h%12))h--;marimba(o,sr,t+.012,h,.12)}}
+    if(q%2)await pause()}
+  room(o,sr,.85);finish(o,.66);return o}
 async function mailroom(sr){const beat=60/84,o=new Float32Array(Math.round(64*beat*sr)),ch=[...cA,...cB],mel=[...A,[77,0,0,0,0,0,0,0],...B];
   for(let b=0;b<16;b++){const at=steps(b,beat,.56),two=Array.isArray(ch[b][0])?ch[b]:[ch[b],ch[b]];
     pluck(o,sr,at(0),two[0][0],beat*3,.6,.12,.997);pluck(o,sr,at(4),two[1][0]+(two[0]===two[1]?12:0),beat*2,.38,.12,.997);
@@ -76,7 +94,7 @@ async function mailroom(sr){const beat=60/84,o=new Float32Array(Math.round(64*be
     for(let i=0;i<8;i++)if(mel[b][i])bell(o,sr,at(i),mel[b][i]+12,1.6,i%2?.05:.085);
     await pause()}
   room(o,sr,.9);finish(o,.62);return o}
-export const SONGS={ride,savanna,tundra,mailroom};
+export const SONGS={ride,savanna,tundra,jungle,mailroom};
 // The notes are worked out on a second thread where the browser allows it, so the ride never stutters.
 const worker=typeof document==='undefined'&&typeof self!=='undefined'&&typeof self.postMessage==='function'&&typeof window==='undefined';
 if(worker)self.onmessage=async e=>{const d=await SONGS[e.data.name](e.data.rate);self.postMessage(d,[d.buffer])};
