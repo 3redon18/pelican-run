@@ -88,7 +88,7 @@ body.title #hud,body.title #side{visibility:hidden}
 #tNote{margin:0;min-height:62px;max-width:310px;text-align:center;color:#b9b4cc;text-wrap:balance}#tNote canvas{display:inline-block;margin:0 2px 4px}
 @media(max-height:680px){#dev form{padding:12px 16px;gap:10px}#dev .mb{min-height:46px}}
 @media(max-height:560px){#menu{gap:12px;padding:10px 12px}#mList{flex-direction:row!important;flex-wrap:wrap;justify-content:center;max-width:560px}#trails{padding:12px;gap:12px;justify-content:flex-start}#trailGrid{grid-template-columns:repeat(6,96px)}#tList{flex-direction:row!important}#tNote{min-height:0;max-width:none}}
-@media(max-width:560px) and (max-height:690px){#menu{gap:16px;padding:44px 12px 50px}#mList{gap:8px}#menu .pill{min-height:42px}#menu .corner{bottom:4px}#menu .logo canvas{zoom:.86}}@media(max-width:560px) and (max-height:600px){#menu{gap:8px;padding:8px 12px 46px}#mList{gap:6px}#menu .logo canvas{zoom:.72}}
+@media(max-width:560px) and (max-height:690px){#menu{gap:16px;padding:44px 12px 50px}#mList{gap:8px}#menu .pill{min-height:42px}#menu .corner{bottom:4px}#menu .logo canvas{zoom:.86}}@media(max-width:560px) and (max-height:690px){#mList:has(#mMorning:not([hidden])){gap:6px}#mList:has(#mMorning:not([hidden])) .pill{min-height:40px}#menu:has(#mMorning:not([hidden])){gap:12px;padding-top:12px}}@media(max-width:560px) and (max-height:600px){#menu{gap:8px;padding:8px 12px 46px}#mList{gap:6px}#menu .logo canvas{zoom:.72}}
 @media(min-width:561px) and (max-height:560px){#menu .logo canvas{zoom:.75}}
 @media(max-height:680px) and (min-height:561px){#trails{padding-top:18px;gap:14px}#trailGrid{gap:8px 12px}#tNote{min-height:0}}
 #dev{position:fixed;inset:0;z-index:12;background:#12111ad9;display:grid;place-items:center;padding:14px;overflow:auto}#dev form{width:min(330px,100%);padding:18px;display:flex;flex-direction:column;gap:14px;letter-spacing:0}
@@ -127,7 +127,7 @@ body.tipHearts #hearts{animation:beat .8s steps(5) infinite;transform-origin:0 5
   <nav><button id="go" class="pill on">Start riding</button><button id="replay" class="pill" hidden>Menu</button></nav><button id="cards" hidden></button>
 </div>
 <div id="menu" class="dark" hidden><h1 class="logo" id="logo" aria-label="Pelican Run"></h1>
-  <nav id="mList"><button id="mPlay" class="pill" data-i="star">Play Story</button><button id="mTrails" class="pill" data-i="map">Trail Select</button><button id="mPelican" class="pill" data-i="cap">Pelican</button><button id="mCards" class="pill" data-i="mail"><span id="mCardsT">Postcards</span></button><button id="mIntro" class="pill" data-i="ask">Watch Intro</button><button id="mEnd" class="pill" data-i="star" hidden>Watch Ending</button></nav>
+  <nav id="mList"><button id="mPlay" class="pill" data-i="star">Play Story</button><button id="mMorning" class="pill" data-i="dawn" hidden>Morning Mail</button><button id="mTrails" class="pill" data-i="map">Trail Select</button><button id="mPelican" class="pill" data-i="cap">Pelican</button><button id="mCards" class="pill" data-i="mail"><span id="mCardsT">Postcards</span></button><button id="mIntro" class="pill" data-i="ask">Watch Intro</button><button id="mEnd" class="pill" data-i="star" hidden>Watch Ending</button></nav>
   <div class="corner" id="mPurse"></div></div>
 <div id="trails" class="dark" role="dialog" aria-label="Trail Select" hidden><h2 id="tTitle" aria-label="Trail Select"></h2><div id="trailGrid"></div>
   <nav id="tList"><button id="tGoStory" class="pill" data-i="star">Story</button><button id="tGoEndless" class="pill" data-i="loop">Endless</button><button id="tBack" class="pill" data-i="back">Back</button></nav><p id="tNote" aria-live="polite"></p></div>
@@ -135,7 +135,7 @@ body.tipHearts #hearts{animation:beat .8s steps(5) infinite;transform-origin:0 5
 <div id="hold" role="status" style="position:fixed;inset:0;z-index:11;display:grid;place-items:center;background:#12111a;color:#fdf9ee;letter-spacing:0" hidden>Getting the trail ready...</div>
 <div id="dev" role="dialog" aria-label="Dev mode" hidden><form class="box"><h2>Dev mode</h2><label for="devFish">Fish</label><input id="devFish" type="number" inputmode="numeric" min="0" max="999999" step="1">
   <div class="quick"><button type="button" data-add="100">+100</button><button type="button" data-add="1000">+1000</button><button type="button" data-add="0">Zero</button></div>
-  <button class="mb or" type="submit">Save</button><button class="mb" id="devAll" type="button">Buy everything</button><button class="mb" id="devReturn" type="button">Un-buy everything</button><button class="mb" id="devTrails" type="button">Open every trail</button><button class="mb" id="devNew" type="button">Play as a new player</button><button class="mb" id="devEnd" type="button">Watch the ending</button><button id="devClose" type="button">Close</button><p id="devNote" role="status"></p></form></div>
+  <button class="mb or" type="submit">Save</button><button class="mb" id="devAll" type="button">Buy everything</button><button class="mb" id="devReturn" type="button">Un-buy everything</button><button class="mb" id="devTrails" type="button">Open every trail</button><button class="mb" id="devPost" type="button">Next morning mail</button><button class="mb" id="devNew" type="button">Play as a new player</button><button class="mb" id="devEnd" type="button">Watch the ending</button><button id="devClose" type="button">Close</button><p id="devNote" role="status"></p></form></div>
 <div id="live" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 
 <script>
@@ -144,7 +144,8 @@ addEventListener('error',e=>{if(!window.pelicanReady&&e.target?.tagName!=='LINK'
 <script type="module">
 import * as THREE from 'three';
 import {runIntro,lettering} from './intro.js';
-import {openCard,openBoard,due} from './mail.js';
+import {openCard,openBoard,due,shell} from './mail.js';
+import {LETTERS,letterOf,thing,SEAT,picture,openPage,pinned} from './letters.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {makeDresser,FIRST,BABY,SLOTS} from './outfits.js';
 import {makeRoom} from './wardrobe.js';
@@ -205,10 +206,10 @@ $('sound').onclick=()=>{quiet=!quiet;showSound();try{localStorage.setItem('pelic
 
 
 // ---------- game state ----------
-const test=location.hash==='#test';let trail='bears',endless=false,shown=-1,state='load',dist=6,time=0,speed=0,lane=1,lat=0,fish=0,full=HEARTS,hearts=HEARTS,safe=0,slow=0,shake=0,fallen=0,air=-1,high=0,queued=0,dip=0,ph=0,clock=0,wait=0,things=[],bits=[],hearty=[],chute=null,sheets,small,live={},world,blob;
+const test=location.hash==='#test';let trail='bears',endless=false,daily=null,shown=-1,state='load',dist=6,time=0,speed=0,lane=1,lat=0,fish=0,full=HEARTS,hearts=HEARTS,safe=0,slow=0,shake=0,fallen=0,air=-1,high=0,queued=0,dip=0,ph=0,clock=0,wait=0,things=[],bits=[],hearty=[],chute=null,sheets,small,live={},world,blob;
 // a save is only trusted after a check, so one that got damaged can never stop the game from opening
 const tidy=s=>{const O=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:null,L=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'):undefined,W=(v,n=10)=>typeof v==='string'?[...v].slice(0,n).join('').trim():'',N=v=>Number.isFinite(+v)&&+v>0?Math.min(1e7,Math.floor(+v)):0,M=(o,f)=>O(o)?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,f(v)]).filter(([,v])=>v)):undefined;if(!O(s))return null;
-  const o={...s,names:M(s.names,v=>Array.isArray(v)?[W(v[0]),W(v[1])]:W(v))||{},shout:W(s.shout,18),log:L(s.log)?.filter(t=>['bears','lions','penguins','monkeys','turtles','owls'].includes(t)),cards:L(s.cards),owned:L(s.owned),wear:M(s.wear,v=>typeof v==='string'&&v),babies:M(s.babies,v=>W(v)),sexes:M(s.sexes,v=>(v==='m'||v==='f')&&v),star:M(s.star,N),fails:M(s.fails,N),stars:N(s.stars),fish:N(s.fish),far:N(s.far)};for(const k in o)if(o[k]===undefined)delete o[k];return o};
+  const o={...s,names:M(s.names,v=>Array.isArray(v)?[W(v[0]),W(v[1])]:W(v))||{},shout:W(s.shout,18),log:L(s.log)?.filter(t=>['bears','lions','penguins','monkeys','turtles','owls'].includes(t)),cards:L(s.cards),owned:L(s.owned),wear:M(s.wear,v=>typeof v==='string'&&v),babies:M(s.babies,v=>W(v)),sexes:M(s.sexes,v=>(v==='m'||v==='f')&&v),post:O(s.post)?{done:(L(s.post.done)||[]).filter(letterOf),last:W(s.post.last),...(letterOf(s.post.unread)?{unread:s.post.unread}:{}),...(letterOf(s.post.owe)?{owe:s.post.owe}:{})}:undefined,star:M(s.star,N),fails:M(s.fails,N),stars:N(s.stars),fish:N(s.fish),far:N(s.far)};for(const k in o)if(o[k]===undefined)delete o[k];return o};
 let story=null;try{story=tidy(JSON.parse(localStorage.getItem('pelican-story')))}catch{}
 const bird=()=>story?.names?.pelican||'Pelican',shout=()=>story?.shout||'Special delivery!',FAM={bears:'bear',lions:'lion',penguins:'penguin',monkeys:'monkey',turtles:'turtle',owls:'owl'},parents=(t=trail)=>{const k=FAM[t],n=story?.names?.[k]||[];return[n[0]||'Papa '+k,n[1]||'Mama '+k]};
 
@@ -447,11 +448,11 @@ $('mapb').onclick=$('map').onclick=toggleMap;
 
 const NEST={lions:'cubextra',penguins:'chickextra',monkeys:'monkeyextra',turtles:'turtleextra',owls:'owlextra'},EXTRA=Object.values(NEST);
 // ---------- playing ----------
-const lost=(t=trail)=>+story?.fails?.[t]||0;
+const lost=(t=daily?'mail':trail)=>+story?.fails?.[t]||0;
 function reset(s){for(const f of savanna)met.delete(f);since=-99;$('hip').hidden=true;$('pitch').hidden=true;offered=null;dist=s;lat=0;lane=1;time=0;speed=0;fish=0;hearts=full=HEARTS+(!endless&&lost()>=STUCK?1:0);safe=slow=shake=fallen=high=queued=dip=0;air=-1;chute=null;bits=[];hearty=[];lean.rotation.set(0,0,0);lean.position.y=0;drawHearts();$('fishn').textContent=0}
 // story rides carry a baby home; endless rides are just him, his bike and the open road
 let worlds={};
-function setMode(e,t=trail){endless=e;trail=t;{const n=t==='owls';moon.intensity=n?1.55:2.5;moon.color.set(n?0x9fb0ff:0xfffaf0);moon.groundColor.set(n?0x4a4a86:0xa89880);keyL.intensity=n?1.25:2.3;fillL.intensity=n?.9:.8;fillL.color.set(n?0x8fa8ff:0xdfe8ff)}friends=TOWNS[t];const k=t+(e?'-ring':'');if(!worlds[k])worlds[k]=buildWorld(scene,packs[t],small,e,t);useRoad(t,e);world=worlds[k];for(const n in worlds)if(n!==k)worlds[n].show(false);world.show(true);if(paperFor!==t)drawPaper();dressBaby(t);for(const n of[...BABY,...EXTRA])if(part[n]){const own=part[NEST[t]];part[n].visible=!e&&(['cub','cubface','cubdark'].includes(n)?!own:n.endsWith('extra')?part[n]===own:true)}$('side').hidden=e;$('metres').hidden=!e;shown=-1}
+function setMode(e,t=trail,L=null){endless=e;trail=t;daily=L;{const n=t==='owls';moon.intensity=n?1.55:2.5;moon.color.set(n?0x9fb0ff:0xfffaf0);moon.groundColor.set(n?0x4a4a86:0xa89880);keyL.intensity=n?1.25:2.3;fillL.intensity=n?.9:.8;fillL.color.set(n?0x8fa8ff:0xdfe8ff)}friends=TOWNS[t];const k=t+(e?'-ring':'');if(!worlds[k])worlds[k]=buildWorld(scene,packs[t],small,e,t);useRoad(t,e);world=worlds[k];for(const n in worlds)if(n!==k)worlds[n].show(false);world.show(true);if(paperFor!==t)drawPaper();dressBaby(t);for(const n of[...BABY,...EXTRA])if(part[n]){const own=part[NEST[t]];part[n].visible=!e&&(['cub','cubface','cubdark'].includes(n)?!own:n.endsWith('extra')?part[n]===own:true)}parcel();$('side').hidden=e;$('metres').hidden=!e;shown=-1}
 // each trail's pictures are fetched once, the first time they are wanted
 const packs={},fetching={};
 const pack=t=>fetching[t]??=Promise.all([loadSheets(t),t==='bears'||litter?0:import('./babies.js').then(m=>{litter=m.default})]).then(([o])=>{for(const n in o)if(MOVES.has(n))live[n]??=o[n].live(scene,n==='kit'||n==='dart'||n==='starfish'||n==='crabkid'||n==='lanhoglet'||n==='lemurkid'||n==='capy'||n==='slider'||n==='piglet'||n==='gazelle'||n==='hoglet'||n==='duckling'?70:n==='fish'?60:36);packs[t]=o;return o}).catch(e=>{delete fetching[t];throw e});
@@ -468,10 +469,10 @@ function nest(t){const n=NEST[t],d=litter?.[{lions:'lion',penguins:'chick',monke
   o.name=n;part[n]=o;part.cub.parent.add(o)}
 function dressBaby(t){if(!part.cub)return;nest(t);babyIs=t;const own=part[NEST[t]];for(const n of['cub','cubface','cubdark'])if(part[n])part[n].visible=!own;for(const n of EXTRA)if(part[n])part[n].visible=part[n]===own}
 let asked=0;const hold_=on=>{$('hold').hidden=!on};
-async function play(e,t=trail){if(!packs[t]){const me=++asked,late=setTimeout(()=>hold_(true),250);let ok=true;try{await pack(t)}catch{ok=false}clearTimeout(late);if(me!==asked)return;hold_(false);if(!ok){toMenu();$('mPurse').textContent='No connection. Try again.';return}}if(story?.taught||(t==='bears'&&!e)){setMode(e,t);start();snap=true;return}trail=t;
+async function play(e,t=trail,L=null){if(!packs[t]){const me=++asked,late=setTimeout(()=>hold_(true),250);let ok=true;try{await pack(t)}catch{ok=false}clearTimeout(late);if(me!==asked)return;hold_(false);if(!ok){toMenu();$('mPurse').textContent='No connection. Try again.';return}}if(L||story?.taught||(t==='bears'&&!e)){setMode(e,t,L);start();snap=true;return}trail=t;
   closeMenu();sign('How to ride','Swipe sideways to change paths. Swipe up to jump the little ones. Steer around the big ones!',"Let's go");state='teach';$('replay').textContent='Menu';next=e}
 let next=false;
-function start(){ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume?.();reset(6);populate();lessons();state='ready';snap=true;wait=0;$('sign').hidden=true;$('stats').hidden=false;$('side').hidden=endless||!!todo.length;if(todo.length){if(open)toggleMap()}else if(!endless&&!open)toggleMap();$('go').blur();closeMenu();bubAt=headAt;bubble(shout());for(const t of[0,.12,.24])tone(1570,1480,.32,'triangle',.07,t)}
+function start(){ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume?.();const from=daily?LENGTH-SHORT:6;reset(from);populate();if(daily)things=things.filter(t=>t.s>from+44);lessons();state='ready';snap=true;wait=0;$('sign').hidden=true;$('stats').hidden=false;$('side').hidden=endless||!!todo.length;if(todo.length){if(open)toggleMap()}else if(!endless&&!open)toggleMap();$('go').blur();closeMenu();bubAt=headAt;bubble(shout());for(const t of[0,.12,.24])tone(1570,1480,.32,'triangle',.07,t)}
 // ---------- the hippo: while he is in sight his button pops up. Press it and the ride waits while he talks ----------
 const WATER=45,met=new WeakSet();let seller=null,offered=null,typing=0,since=-99;
 const hippoPic=k=>{const c=document.createElement('canvas');c.width=60;c.height=52;c.style.cssText=`width:${60*k}px;height:${52*k}px`;const i=new Image();i.onload=()=>c.getContext('2d').drawImage(i,8,0,60,52,0,0,60,52);i.src='world/hippo.png';return c};
@@ -489,7 +490,7 @@ function onward(){clearInterval(typing);$('pitch').hidden=true;$('pause').hidden
 $('hip').onclick=hear;$('pNo').onclick=onward;
 $('pBuy').onclick=()=>{if(state!=='water'||hearts>=full||wealth()<WATER)return;const a=Math.min(fish,WATER);fish-=a;if(a<WATER)keep({fish:purse()-(WATER-a)});$('fishn').textContent=fish;hearts++;drawHearts();$('hearts').classList.remove('gulp');void $('hearts').offsetWidth;$('hearts').classList.add('gulp');for(const t of[0,.16,.32])tone(260,150,.11,'sine',.18,t);[659,784,1047].forEach((f,i)=>tone(f,f,.22,'triangle',.08,.5+i*.1));$('live').textContent=`One heart back. ${hearts} hearts.`;onward()};
 function pause(){if(state!=='run')return;$('hip').hidden=true;offered=null;state='pause';sign('Paused',`${bird()} is catching his breath.`,'Keep riding')}
-$('go').onclick=()=>{if(state==='pause'){state='run';$('sign').hidden=true;$('pause').hidden=false;$('go').blur()}else if(state==='teach'){keep({taught:true});play(next)}else if(state==='done'&&owed())playEnding();else if(state==='done'&&$('go').dataset.ride)play(false);else if(state==='done'&&upNext()!==trail)depart(upNext());else if(state==='done'&&mail())depart(trail,true);else if(['menu','over','done'].includes(state))start()};
+$('go').onclick=()=>{if(state==='done'&&daily)thanks();else if(state==='pause'){state='run';$('sign').hidden=true;$('pause').hidden=false;$('go').blur()}else if(state==='teach'){keep({taught:true});play(next)}else if(state==='done'&&owed())playEnding();else if(state==='done'&&$('go').dataset.ride)play(false);else if(state==='done'&&upNext()!==trail)depart(upNext());else if(state==='done'&&mail())depart(trail,true);else if(['menu','over','done'].includes(state))start()};
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();ac?.suspend?.()}else ac?.resume?.()});addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume?.()},true);
 function go(l){if(state==='coach')return answer(l>lane?'right':l<lane?'left':'tap');if(state!=='run')return;l=clamp(l,0,2);if(l!==lane){lane=l;whoosh(.16,.22,1500)}}
 function jump(){if(state==='coach')return answer('up');if(state!=='run')return;if(air>=0){queued=.18;return}air=0;queued=0;tone(300,620,.2,'sine',.1);whoosh(.22,.2,900)}
@@ -498,8 +499,9 @@ function burst(n){const p=rider.position;for(let i=0;i<n;i++)bits.push({x:p.x+ra
 function bump(t){t.hit=true;if(test)(window.bumps??=[]).push(t.kind+t.lane+'>'+lane);hearts--;drawHearts();shake=calm?0:1;burst(14);tone(190,60,.3,'square',.12);whoosh(.3,.5,420);navigator.vibrate?.(50);
   if(hearts>0){safe=1.9;slow=1;}
   else{state='fall';fallen=0;if(open)toggleMap();$('pause').hidden=true;const p=at(dist,lat);if(!endless)chute={x:p.x,z:p.z,y:1.4,t:0};tone(620,240,.45,'sawtooth',.05,.1)}}
-function over(){state='over';const m=Math.max(0,dist-6|0);$('metres').textContent=m+' m';const old=+story?.far||0;keep({fish:purse()+fish,...(endless?{far:Math.max(old,m)}:{fails:{...story?.fails,[trail]:lost()+1}})});
+function over(){state='over';const m=Math.max(0,dist-6|0);$('metres').textContent=m+' m';const old=+story?.far||0;keep({fish:purse()+fish,...(endless?{far:Math.max(old,m)}:{fails:{...story?.fails,[daily?'mail':trail]:lost()+1}})});
   if(endless){sign(m>old?'New best!':'Good ride!',`${bird()} rode ${m} meters and caught ${fish} fish.${m>old?'':` The best so far is ${old} meters.`}`,'Ride again');$('live').textContent=`Ride over at ${m} meters.`}
+  else if(daily){sign('Oh no!',daily.oops+' Have another go!','Try again');$('live').textContent='Out of hearts. '+daily.oops}
   else{sign('Oh no!',"The baby floated down safely. Have another go!",'Try again');$('live').textContent='Out of hearts. The baby is safe.'}}
 function arrive(){state='home';wait=0;bubble();if(open)toggleMap();$('pause').hidden=true;[523,659,784,1047].forEach((f,i)=>tone(f,f,.3,'triangle',.09,i*.13));for(let i=0;i<16;i++)hearty.push({x:rand(-1.6,1.6),y:rand(1.4,2.4),t:-i*.13,o:rand(6)})}
 // ---------- post from the Stork: one card per delivery, pinned to a board ----------
@@ -515,7 +517,7 @@ let reading=false;
 // the end of the round, once there is nobody left to deliver
 function bedtime(){READY.every(t=>log().includes(t))&&trail==='owls'?sign('Good night!',`Every last baby is home. ${bird()} can finally go back to bed. Unless you fancy another ride?`,'Ride again'):sign('All done!','The mail is read. Fancy another ride?','Ride again')}
 async function readMail(){if(reading)return;reading=true;const back=state;$('sign').hidden=true;closeMenu();const n={...story?.names,sexes:story?.sexes};
-  const q=waiting();for(const c of q){await openCard(c,n,FX);keep({cards:[...myCards(),c]})}await openBoard(myCards(),n,FX,q);
+  const q=waiting();for(const c of q){await openCard(c,n,FX);keep({cards:[...myCards(),c]})}await openBoard(myCards(),n,FX,q,pins());
   reading=false;if(owed())return playEnding();if(back==='menu')openMenu($('mCards'));else{const n=upNext();n!==trail?sign('All done!',`The ${trail} are tucked in and the mail is read. The ${PLACE[n].toLowerCase()} is next!`,'To the '+PLACE[n].toLowerCase()):READY.every(t=>log().includes(t))&&trail==='owls'?sign('Good night!',`Every last baby is home. ${bird()} can finally go back to bed. Unless you fancy another ride?`,'Ride again'):sign('All done!',`The ${trail} are tucked in and the mail is read. Fancy another ride?`,'Ride again')}}
 const purseIn=(p,t='')=>p.replaceChildren(pic(...FISHY,3),document.createTextNode(purse()+t));
 function links(){const m=mail();$('cards').hidden=true;$('purse').hidden=!purse()||!['done','over'].includes(state);purseIn($('purse'),' saved')}
@@ -529,6 +531,7 @@ const ICON={star:['.....k.....','.....k.....','....kkk....','....kkk....','kkkkk
   cap:['...........','....kkkk...','..kkkkkkk..','.kkkkkkkkk.','.kkkkkkkkk.','.k.......k.','.kkkkkkkkk.','.kkkkkkkkkk','.......kkkk','...........','...........'],
   mail:['...........','kkkkkkkkkkk','kk.......kk','k.k.....k.k','k..k...k..k','k...kkk...k','k....k....k','k.........k','kkkkkkkkkkk','...........','...........'],
   ask:['...kkkkk...','..kkkkkkk..','.kkk...kkk.','.kk.....kk.','.......kkk.','.....kkkk..','....kkk....','....kk.....','...........','....kk.....','....kk.....'],
+  dawn:['.....k.....','.k...k...k.','..k.....k..','....kkk....','...kkkkk...','k.kkkkkkk.k','..kkkkkkk..','...........','kkkkkkkkkkk','...........','..kkkkkkk..'],
   loop:['...........','..kkk.kkk..','.kk.kkk.kk.','kk...kk..kk','k....k....k','k....k....k','kk..kk...kk','.kk.kkk.kk.','..kkk.kkk..','...........','...........'],
   back:['...........','...k.......','..kk.......','.kkkkkkkk..','kkkkkkkkkk.','.kkkkkkkkkk','..kk.....kk','...k.....kk','........kkk','.....kkkkk.','.....kkkk..']};
 document.querySelectorAll('.pill[data-i]').forEach(b=>b.prepend(pic(ICON[b.dataset.i],{k:'#15131c'},2)));
@@ -536,8 +539,8 @@ document.querySelectorAll('.pill[data-i]').forEach(b=>b.prepend(pic(ICON[b.datas
 WING=[['.kk...............','kwwk..............','kwwwk.............','.kwwwkkk..........','..kwwwwwkkk.......','..kwwwwwwwwkk.....','.kwwwwwwwwwwwk....','.kwwkwwwwwwwwwk...','..kkkwwwwwwwwwwkkk','...kwwwwwwwwwwwbbk','...kwwkwwwwwwwbbbk','....kkkwwwwwwbbbbk','......kwwkwwbbbbk.','.......kkkwbbbbbk.','..........kkbbbk..','............kkk...'],{k:'#15131c',w:'#fffaf0',b:'#3a6cc0'},3];$('wing').append(pic(...WING));
 let menuAt=null;
 function point(b){if(!b)return;menuAt=b;b.parentElement.querySelectorAll('.pill').forEach(q=>q.classList.toggle('on',q===b));const r=b.getBoundingClientRect(),w=$('wing');w.hidden=false;w.style.transform=`translate(${Math.round(Math.min(innerWidth-50,r.right-30))}px,${Math.round(r.top+r.height*.62)}px)`;if(b.id==='tGoStory'||b.id==='tGoEndless'||b.id==='tBack')note(b.id)}
-const labels=n=>[...n.querySelectorAll('.pill')];
-for(const n of[$('mList'),$('tList')])labels(n).forEach(b=>{b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')point(b)});b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))point(b)})});
+const labels=n=>[...n.querySelectorAll('.pill:not([hidden])')];
+for(const n of[$('mList'),$('tList')])n.querySelectorAll('.pill').forEach(b=>{b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')point(b)});b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))point(b)})});
 let going=false;const pressed=(id,f)=>$(id).onclick=()=>{if(going)return;going=true;point($(id));tone(620,930,.09,'square',.04);setTimeout(()=>{going=false;f()},test?0:170)};
 addEventListener('resize',()=>{if(!$('menu').hidden)$('logo').replaceChildren(logo());if(!$('sign').hidden&&signed)$('title').replaceChildren(titled(signed));if(menuAt&&!$('wing').hidden)requestAnimationFrame(()=>point(menuAt))});
 addEventListener('keydown',e=>{const n=!$('menu').hidden?$('mList'):!$('trails').hidden?$('tList'):null;if(!n)return;const L=labels(n),i=L.indexOf(menuAt),d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();point(L[(i+d+L.length)%L.length]);tone(520,560,.05,'square',.03)}else if((e.key==='Enter'||e.key===' ')&&!document.activeElement?.classList.contains('pill')){e.preventDefault();menuAt.click()}else if(e.key==='Escape'&&n===$('tList'))$('tBack').click()});
@@ -548,14 +551,33 @@ function logo(){const W=172,H=112,k=innerHeight<=560?1:innerWidth>700&&innerHeig
   const im=x.getImageData(0,0,W,H),d=im.data,on=new Uint8Array(W*H);for(let i=0;i<W*H;i++)on[i]=d[i*4+3]>110?1:0;const near=(i,j)=>{for(let b=-4;b<=4;b++)for(let a=-4;a<=4;a++)if(a*a+b*b<=17&&i+a>=0&&j+b>=0&&i+a<W&&j+b<H&&on[(j+b)*W+i+a])return true};
   for(let j=0;j<H;j++)for(let i=0;i<W;i++)d.set(on[j*W+i]?[255,253,246,255]:near(i,j)?[0,0,0,255]:[0,0,0,0],(j*W+i)*4);x.putImageData(im,0,0);{const q=Math.min(k,(innerWidth-12)/W);c.style.width=W*q+'px';c.style.height=H*q+'px'}return c}
 function openMenu(at){closeMenu();$('logo').replaceChildren(logo());const m=mail();$('mCardsT').textContent=m?"You've got mail!":'Postcards';$('mCards').querySelector('.dot')?.remove();if(m){const d=document.createElement('i');d.className='dot';$('mCards').append(d)}
-  $('mEnd').hidden=!story?.ended&&!owed();$('mPurse').replaceChildren(pic(...FISHY,2),document.createTextNode(purse()+' fish'));$('menu').hidden=false;requestAnimationFrame(()=>{if(!$('menu').hidden)point(at||$(m?'mCards':'mPlay'))})}
-pressed('mPlay',()=>owed()?playEnding():home_()&&mail()&&!story?.ended?depart(trail,true):depart(upNext()));pressed('mCards',()=>readMail());pressed('mIntro',()=>{closeMenu();playIntro()});pressed('mEnd',()=>playEnding());
+  $('mEnd').hidden=!story?.ended&&!owed();{const b=$('mMorning');b.hidden=!posted()||m;b.querySelector('.dot')||b.append(Object.assign(document.createElement('i'),{className:'dot'}))}$('mPurse').replaceChildren(pic(...FISHY,2),document.createTextNode(purse()+' fish'));$('menu').hidden=false;requestAnimationFrame(()=>{if(!$('menu').hidden)point(at||$(m?'mCards':posted()?'mMorning':'mPlay'))})}
+pressed('mPlay',()=>owed()?playEnding():home_()&&mail()&&!story?.ended?depart(trail,true):depart(upNext()));pressed('mMorning',()=>morning());pressed('mCards',()=>readMail());pressed('mIntro',()=>{closeMenu();playIntro()});pressed('mEnd',()=>playEnding());
 function note(id){const n=$('tNote'),[a,b]=parents(),best=starsOf(trail);if(id==='tGoStory')n.replaceChildren(...[0,1,2].map(i=>pic(STAR,{k:'#12111a',y:i<best?'#ffc93c':'#3a3650',w:i<best?'#fff3c0':'#4a4562'},2)),document.createElement('br'),`${PLACE[trail]}: take the baby to ${a} and ${b}.`);else if(id==='tGoEndless')n.textContent=story?.far?`No end, always harder. Your best: ${story.far} m`:'No end in sight, and always harder.';else n.textContent='More trails are on the way.'}
 pressed('mTrails',()=>{closeMenu();$('tTitle').replaceChildren(lettering('Trail Select',26,2,170,'#fffdf6',null));if(!opened(trail))trail='bears';$('trailGrid').replaceChildren(...TRAILS.map(([id,nm,who])=>{const open=opened(id),b=document.createElement(open?'button':'div'),t=document.createElement('span'),c=document.createElement('canvas');b.className='trail'+(open?' open':'')+(id===trail?' sel':'');c.width=92;c.height=80;const i=new Image();i.onload=()=>c.getContext('2d').drawImage(i,6,6,92,80,0,0,92,80);i.src=`animals/${who}.png`;t.textContent=nm;b.append(c,t);
     if(open){b.type='button';b.setAttribute('aria-pressed',id===trail);b.onclick=()=>{trail=id;tone(620,930,.09,'square',.04);$('trailGrid').querySelectorAll('.open').forEach(q=>{q.classList.toggle('sel',q===b);q.setAttribute('aria-pressed',q===b)});point($('tGoStory'))}}
     else{const l=pic(LOCK[0],LOCK[1],3);l.className='lock';b.append(l);b.setAttribute('aria-label',nm+(READY.includes(id)?', opens after the '+PLACE[READY[READY.indexOf(id)-1]].toLowerCase()+' delivery':', coming soon'))}return b}));
   $('trails').hidden=false;$('sound').hidden=true;requestAnimationFrame(()=>point($('tGoStory')))});
 pressed('tBack',()=>openMenu($('mTrails')));pressed('tGoStory',()=>depart(trail));pressed('tGoEndless',()=>play(true,trail));
+// ---------- the morning mail: one letter a day, one small thing to carry ----------
+const SHORT=470,today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')},post=()=>({done:[],last:'',...story?.post}),
+  mailed=()=>!!story?.postOpen||new Set(log()).size>=3,   // the first letter comes after three deliveries
+  letter=()=>LETTERS.find(l=>!post().done.includes(l.id)&&(story?.postOpen||log().includes(l.trail))),
+  posted=()=>{const p=post();return mailed()&&(!!p.unread||p.last!==today()&&(!!p.owe||!!letter()))},
+  who_=()=>({baby:babyName,...Object.fromEntries(READY.map(t=>[t,parents(t)]))}),
+  coins=n=>{const s=document.createElement('span');s.style.cssText='display:flex;align-items:center;gap:10px';s.append('+'+n,pic(...FISHY,3));return s},
+  page=o=>openPage({names:who_(),shell,fx:FX,renderer,...o}),
+  pins=()=>({list:post().done.filter(i=>i!==post().unread),thumb:i=>pinned(renderer,i),read:async i=>{const L=letterOf(i);await page({letter:L,note:L.back,again:true})}});
+// the thing on his back: the baby's blanket makes room for it
+let worn=null;function parcel(){worn?.removeFromParent();worn=null;if(!daily||!part.cub)return;for(const n of['blanket','dots','cub','cubface','cubdark',...EXTRA])if(part[n])part[n].visible=false;const[x,y,z]=SEAT[daily.id];worn=thing(daily.id);worn.position.set(x,y,0);worn.scale.setScalar(z);part.cub.parent.add(worn);live.chuteParcel=chuteOf(daily.id)}
+const chutes={},chuteOf=id=>{for(const n in chutes)if(n!==id&&chutes[n].m)chutes[n].m.visible=false;return chutes[id]??=under(picture(renderer,id)).live(scene,4)};
+async function morning(){const p=post();
+  if(p.unread)return thanks();
+  if(p.owe){const L=letterOf(p.owe),{owe,...q}=p;closeMenu();await page({letter:L,note:{...L.then}});keep({post:letter()?q:{...q,last:today()}});if(!letter())return showBoard()}
+  const L=letter();if(!L)return openMenu();closeMenu();if(!await page({letter:L}))return openMenu($('mMorning'));play(false,L.trail,L)}
+function handed(){state='done';const L=daily,p=post();keep({fails:{...story?.fails,mail:0},fish:purse()+fish+(L.pay||0),post:{...p,done:[...p.done.filter(i=>i!==L.id),L.id],last:today(),unread:L.id}});sign('Delivered!','',"There's a note!");purseIn($('purse'));$('purse').lastChild.textContent='+'+fish;$('purse').hidden=false;$('live').textContent='Delivered. There is a thank-you note.'}
+async function thanks(){const p=post(),L=letterOf(p.unread);if(!L)return toMenu();$('sign').hidden=true;$('stats').hidden=true;$('side').hidden=true;closeMenu();await page({letter:L,note:L.back,fish:L.pay?coins(L.pay):null});const{unread,...q}=post();keep({post:{...q,...(L.then?{owe:L.id}:{})}});await showBoard()}
+async function showBoard(){await openBoard(myCards(),{...story?.names,sexes:story?.sexes},FX,[],pins(),true);toMenu()}
 // ---------- dev mode: tap the fish counter five times (once it has been opened, one tap is enough) ----------
 const DEV=location.hash==='#dev';
 let devTaps=0,devAt=0,devDone=null;
@@ -568,16 +590,17 @@ $('devReturn').onclick=()=>{keep({owned:[],wear:{}});dresser?.wear(wearing());$(
 $('devTrails').onclick=()=>{keep({allTrails:true});$('devNote').textContent='Every finished trail is open.';READY.forEach(t=>pack(t).catch(()=>{}));devDone?.()};
 // runs the intro and the first ride with its lessons again; fish, clothes and postcards are kept
 $('devNew').onclick=()=>{keep({seen:false,taught:false,coached:false});$('dev').hidden=true;closeMenu();playIntro()};
+$('devPost').onclick=()=>{const p=post();keep({post:p.done.length>=LETTERS.length&&!p.owe&&!p.unread?{done:[],last:''}:{...p,last:''},...(mailed()?{}:{postOpen:true})});$('devNote').textContent=p.done.length>=LETTERS.length?'Starting again from the first letter.':'A new letter is waiting.';devDone?.();if(!$('menu').hidden)openMenu($('mMorning'))};
 $('devEnd').onclick=()=>{$('dev').hidden=true;playEnding()};
 $('devClose').onclick=()=>{$('dev').hidden=true};
 $('dev').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')$('dev').hidden=true})}
 $('mPurse').onclick=()=>devTap(()=>$('mPurse').replaceChildren(pic(...FISHY,2),document.createTextNode(purse()+' fish')));
 const LOCK=[['..kkkk..','.kwwwwk.','.kwkkwk.','kkkkkkkk','kyyyyyyk','kyykkyyk','kyykkyyk','kyyyyyyk','kkkkkkkk'],{k:'#23152e',w:'#fff6dc',y:'#f6bd2e'}];
-function finish(){state='done';if(READY.every(q=>q===trail||log().includes(q)))finaleArt().catch(()=>{});const[a,b]=parents(),won=clamp(3-(full-hearts),1,3),best=Math.max(won,starsOf(trail));setTimeout(()=>pack(upNext()).catch(()=>{}),900);keep({fails:{...story?.fails,[trail]:0},log:[...log(),trail],...(trail==='bears'?{stars:best}:{star:{...story?.star,[trail]:best}}),fish:purse()+fish});sign('Delivered!','',upNext()!==trail?'Next Delivery':mail()?"You've got mail!":owed()?'Continue':'Ride again',won);purseIn($('purse'));$('purse').lastChild.textContent='+'+fish;$('purse').hidden=false;if(mail())$('cards').hidden=true;$('live').textContent=`Delivered with ${hearts} hearts and ${fish} fish.`}
+function finish(){if(daily)return handed();state='done';if(READY.every(q=>q===trail||log().includes(q)))finaleArt().catch(()=>{});const[a,b]=parents(),won=clamp(3-(full-hearts),1,3),best=Math.max(won,starsOf(trail));setTimeout(()=>pack(upNext()).catch(()=>{}),900);keep({fails:{...story?.fails,[trail]:0},log:[...log(),trail],...(trail==='bears'?{stars:best}:{star:{...story?.star,[trail]:best}}),fish:purse()+fish});sign('Delivered!','',upNext()!==trail?'Next Delivery':mail()?"You've got mail!":owed()?'Continue':'Ride again',won);purseIn($('purse'));$('purse').lastChild.textContent='+'+fish;$('purse').hidden=false;if(mail())$('cards').hidden=true;$('live').textContent=`Delivered with ${hearts} hearts and ${fish} fish.`}
 
 // ---------- the first ride teaches itself: just before each thing in the road the world stops, says what to do, and waits as long as it takes ----------
 let todo=[],lesson=null,arrowT=0,toastT=0;const mouse=matchMedia('(pointer:fine)').matches;
-function lessons(){todo=[];hush();clearTimeout(toastT);if(endless||trail!=='bears'||story?.coached)return;
+function lessons(){todo=[];hush();clearTimeout(toastT);if(endless||daily||trail!=='bears'||story?.coached)return;
   things=things.filter(t=>t.s>132);const put=(kind,s,lane)=>things.push({kind,s,lane,dir:1,dir2:lane?-1:1}),fishes=(s,x,n)=>{for(let i=0;i<n;i++)things.push({kind:'fish',s:s+i*1.7,x:laneX(x),lift:0})};
   put('cart',44,1);put('stump',44,0);fishes(50,2,5);put('badger',72,2);fishes(78,1,5);put('dog',98,1);fishes(104,1,4);things.sort((a,b)=>a.s-b.s);
   todo=[{at:44,on:()=>lane!==2,want:'right',lane:2},{at:72,on:()=>lane===2,want:'left',lane:1},{at:98,on:()=>high===0,want:'up'},{at:114,want:'tap',stay:1},{at:114,want:'fold',stay:1}]}
@@ -654,10 +677,10 @@ function update(dt){
     // falling snow keeps you company
     const W=(v,m)=>((v%m)+m)%m;for(let i=0;i<110;i++){const a=W(i*7.31+Math.sin(clock*.8+i)*.6+clock*.7-p.x,22)-11,b=W(i*4.87-p.z,22)-11;if((p.x+a-camP.x)**2+(p.z+b-camP.z)**2>30)live.flake.put(p.x+a,W(9-i*.83-clock*(1.1+(i%5)*.16),7.5),p.z+b,0,1,.7+(i%4)*.22)}}
   else for(const f of flies)if(Math.abs((endless?(((f.s-dist+30)%RING)+RING)%RING-30:f.s-dist)-22)<44){const q=at(f.s+Math.sin(clock*.7+f.o)*2,f.x+Math.sin(clock*1.3+f.o)*1.2);trail==='owls'?Math.sin(clock*1.7+f.o*5)>-.2&&(q.x-camP.x)**2+(q.z-camP.z)**2>16&&live.spark.put(q.x,f.y*1.2+Math.sin(clock*1.4+f.o)*.4,q.z,(clock*3+f.o|0)%2,1,1.1):trail==='monkeys'?(q.x-camP.x)**2+(q.z-camP.z)**2>22&&live.morpho.put(q.x+Math.sin(clock*1.9+f.o*3)*.4,f.y+.1+Math.sin(clock*2.4+f.o)*.45,q.z,clock*6.5+f.o,1,.85+(f.o%1)*.45):live.fly.put(q.x,f.y+Math.sin(clock*2.4+f.o)*.35,q.z,clock*9+f.o,1,1)}
-  if(!endless&&dist>LENGTH-90){const joy=state==='home'||state==='done';for(const e of[0,1])show(FAM[trail]+e,LENGTH+3.4,(e?1:-1)*1.55,0,clock*(joy?9:4)+e*4,1,.80,joy?Math.abs(Math.sin(clock*6+e))*.28:0)}
+  if(!endless&&dist>LENGTH-90){const joy=state==='home'||state==='done';if(daily?.to)daily.to.forEach(([n,x,z,f,w],e)=>show(n,LENGTH+3.4,x,0,clock*f*(joy?1.6:1)+e*2,w,z,joy&&n!=='sloth'?Math.abs(Math.sin(clock*6+e))*.22:0));else for(const e of[0,1])show(FAM[trail]+e,LENGTH+3.4,(e?1:-1)*1.55,0,clock*(joy?9:4)+e*4,1,.80,joy?Math.abs(Math.sin(clock*6+e))*.28:0)}
   for(let i=bits.length;i--;){const b=bits[i];b.t+=dt;if(b.t>2.4){bits.splice(i,1);continue}b.vy-=dt*4;const f=Math.exp(-dt*1.6);b.vx*=f;b.vz*=f;b.x+=b.vx*dt;b.z+=b.vz*dt;b.y=Math.max(.05,b.y+b.vy*dt);live.feather.put(b.x,b.y,b.z,0,(b.t*4+b.o|0)%2?1:-1,1)}
   for(const q of hearty){q.t+=dt;if(q.t<0||q.t>1.9)continue;const a=at(LENGTH+1.6,q.x+Math.sin(q.t*3+q.o)*.25);live.heart.put(a.x,q.y+q.t*1.1,a.z,0,1,.9)}
-  if(chute){chute.t+=dt;const a=at(dist+.8,lat+Math.sin(chute.t*1.6)*.7);live[{lions:'chuteLion',penguins:'chuteChick',monkeys:'chuteMonkey',turtles:'chuteTurtle',owls:'chuteOwl'}[trail]||'chute'].put(a.x,Math.max(.1,1.6+1.7*Math.sin(Math.min(1,chute.t/2.6)*PI*.86)),a.z,0,1,1)}
+  if(chute){chute.t+=dt;const a=at(dist+.8,lat+Math.sin(chute.t*1.6)*.7);(daily?live.chuteParcel:live[{lions:'chuteLion',penguins:'chuteChick',monkeys:'chuteMonkey',turtles:'chuteTurtle',owls:'chuteOwl'}[trail]||'chute']).put(a.x,Math.max(.1,1.6+1.7*Math.sin(Math.min(1,chute.t/2.6)*PI*.86)),a.z,0,1,1)}
   offer();for(const n in live)live[n].done();blob.done();
   // camera: beside him for the hello, behind him for the ride, and it swings round the bends with the road
   shake*=Math.exp(-dt*6);const front=state==='menu'||state==='teach'||state==='load'||(state==='ready'&&wait<1.35),home=state==='home'||state==='done',tall=camera.aspect<.8;let c,l;
@@ -747,15 +770,17 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/10
 playIntro(!!story?.seen);$('boot').remove();
 // feather and cloth shades travel in the model's texture coordinates
 function tint(o){const uv=o.geometry.attributes.uv,n=o.material.name;o.material.side=2;if(uv&&['white','black','blue','khaki','cub','blanket'].includes(n)){const c=new Float32Array(uv.count*3);for(let i=0;i<uv.count;i++){const s=Math.max(.72,uv.getX(i));c[i*3]=s;c[i*3+1]=s*.99;c[i*3+2]=s*.965}o.geometry.setAttribute('color',new THREE.BufferAttribute(c,3));o.material.vertexColors=true}}
+// anything at all, hanging from a parachute
+const under=ci=>{const cc=document.createElement('canvas');cc.width=64;cc.height=104;const x=cc.getContext('2d');for(let j=0;j<30;j++)for(let i=0;i<60;i++){const a=(i-29.5)/29,b=(29-j)/28;if(a*a+b*b<=1){const e=a*a+b*b>.88;x.fillStyle=e?'#23152e':((a+1)*3|0)%2?'#e8453c':'#fff4d8';x.fillRect(i+2,j+1,1,1)}}x.fillStyle='#23152e';for(let k=0;k<26;k++)for(const q of[3,20,43,60])x.fillRect(q+(32-q)*k/26|0,30+k,1,1);x.drawImage(ci,0,0,64,64,0,40,64,64);
+    const tex=new THREE.CanvasTexture(cc);tex.colorSpace=THREE.SRGBColorSpace;tex.magFilter=tex.minFilter=THREE.NearestFilter;return new Sheet(tex,64,104,1,56,0)};
 const unpack=async d=>(await new GLTFLoader().parseAsync(Uint8Array.from(atob(d),c=>c.charCodeAt(0)).buffer,'')).scene;
 try{
   const[{default:data},s]=await Promise.all([import('./pelican-model.js'),pack('bears')]),g=await new GLTFLoader().parseAsync(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer,'');
   g.scene.traverse(o=>{part[o.name]=o;if(o.isMesh)tint(o)});
   body.add(g.scene);art3d=g.scene;sheets=s;const sm=smallSheets();small=sm;
   // the baby's parachute, for when the hearts run out
-  const under=async src=>{const ci=await new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=src}),cc=document.createElement('canvas');cc.width=64;cc.height=104;const x=cc.getContext('2d');for(let j=0;j<30;j++)for(let i=0;i<60;i++){const a=(i-29.5)/29,b=(29-j)/28;if(a*a+b*b<=1){const e=a*a+b*b>.88;x.fillStyle=e?'#23152e':((a+1)*3|0)%2?'#e8453c':'#fff4d8';x.fillRect(i+2,j+1,1,1)}}x.fillStyle='#23152e';for(let k=0;k<26;k++)for(const q of[3,20,43,60])x.fillRect(q+(32-q)*k/26|0,30+k,1,1);x.drawImage(ci,0,0,64,64,0,40,64,64);
-    const tex=new THREE.CanvasTexture(cc);tex.colorSpace=THREE.SRGBColorSpace;tex.magFilter=tex.minFilter=THREE.NearestFilter;return new Sheet(tex,64,104,1,56,0)};
-  [sm.chute,sm.chuteLion,sm.chuteChick,sm.chuteMonkey,sm.chuteTurtle,sm.chuteOwl]=await Promise.all(['bundle','bundle-lion','bundle-chick','bundle-monkey','bundle-turtle','bundle-owl'].map(n=>under(`animals/${n}.png`)));
+  const under_=async src=>{const i=new Image();await new Promise((y,n)=>{i.onload=y;i.onerror=n;i.src=src});return under(i)};
+  [sm.chute,sm.chuteLion,sm.chuteChick,sm.chuteMonkey,sm.chuteTurtle,sm.chuteOwl]=await Promise.all(['bundle','bundle-lion','bundle-chick','bundle-monkey','bundle-turtle','bundle-owl'].map(n=>under_(`animals/${n}.png`)));
   for(const n of['fly','feather','heart','chute','chuteLion','chuteChick','chuteMonkey','chuteTurtle','chuteOwl','zed','puff'])live[n]=sm[n].live(scene,40);live.spark=sm.spark.live(scene,260);for(const n of['morpho','spray','splash','ball','splat','flake'])live[n]=sm[n].live(scene,n==='flake'?120:60);live.shadow={clear(){},put(){},done(){},w:1,ppm:1};
   // pools of lamplight on the road, and the glow round each lamp: rings of flat colour, so they look painted
   {const disc=document.createElement('canvas');disc.width=disc.height=48;const c=disc.getContext('2d');for(let j=0;j<48;j++)for(let i=0;i<48;i++){const q=Math.hypot(i-23.5,j-23.5)/24,a=q<.30?.62:q<.52?.44:q<.74?.27:q<1?.13:0;c.fillStyle=`rgb(${a*255|0},${a*255|0},${a*255|0})`;c.fillRect(i,j,1,1)}const tx=new THREE.CanvasTexture(disc);tx.magFilter=THREE.NearestFilter;tx.colorSpace=THREE.SRGBColorSpace;
@@ -765,7 +790,7 @@ try{
   const bm=new THREE.InstancedMesh(new THREE.CircleGeometry(1,14).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0x4a3418,transparent:true,opacity:.36,depthWrite:false}),220),M=new THREE.Matrix4(),sv=V(1,1,1);bm.frustumCulled=false;scene.add(bm);blob={n:0,put(x,z,rx,rz,h){if(this.n<220)bm.setMatrixAt(this.n++,M.makeRotationY(h).scale(sv.set(rx,1,rz)).setPosition(x,.05,z))},done(){bm.count=this.n;bm.instanceMatrix.needsUpdate=true}};
   dresser=makeDresser(art3d);doll=dresser.add(art3d);setMode(false);$('side').hidden=true;window.pelicanReady=true;loaded();setTimeout(async()=>{wallArt().catch(()=>{});await atEase();for(const t of READY)if(opened(t))await pack(t).catch(()=>{})},test?0:2500);if(!test)requestAnimationFrame(t=>{last=t;frame(t)});
 }catch(e){console.error(e);failed(e)}
-if(test)window.game={juke,friends:()=>friends,herds,races,live,play,pack,packs,trail:()=>trail,shop:dt=>{room.update(dt);room.render()},room:()=>room.state(),turnTo:(a,w)=>room.turnTo(a,w),speedAt:PACE,update,render,go,jump,start,toggleMap,LENGTH,set:o=>{if('dist'in o)dist=o.dist;if('hearts'in o){hearts=o.hearts;drawHearts()}if('safe'in o)safe=o.safe},lesson:()=>lesson?.want,info:()=>({state,dist,speed,lane,lat,high,fish,hearts,time,calls:renderer.info.render.calls,tris:renderer.info.render.triangles}),things:()=>things.map(t=>({kind:t.kind,s:t.s,lane:t.lane,dir:t.dir,dir2:t.dir2,tall:!!KIND[t.kind]?.tall,pair:!!KIND[t.kind]?.pair,all:!!KIND[t.kind]?.all}))};
+if(test)window.game={juke,part:()=>part,friends:()=>friends,herds,races,live,play,pack,packs,trail:()=>trail,shop:dt=>{room.update(dt);room.render()},room:()=>room.state(),turnTo:(a,w)=>room.turnTo(a,w),speedAt:PACE,update,render,go,jump,start,toggleMap,LENGTH,set:o=>{if('dist'in o)dist=o.dist;if('hearts'in o){hearts=o.hearts;drawHearts()}if('safe'in o)safe=o.safe},lesson:()=>lesson?.want,info:()=>({state,dist,speed,lane,lat,high,fish,hearts,time,calls:renderer.info.render.calls,tris:renderer.info.render.triangles}),things:()=>things.map(t=>({kind:t.kind,s:t.s,lane:t.lane,dir:t.dir,dir2:t.dir2,tall:!!KIND[t.kind]?.tall,pair:!!KIND[t.kind]?.pair,all:!!KIND[t.kind]?.all}))};
 </script>
 </body>
 </html>

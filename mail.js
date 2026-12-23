@@ -50,7 +50,7 @@ const CSS=`
 #card .post{position:absolute;right:62px;top:20px;opacity:.8}
 #mail .do{min-height:56px;min-width:230px;padding:0 24px;background:#399fe6;color:#15131c;border-radius:12px;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:inset 0 0 0 2px #86caf8}
 #mail .do:active{background:#2b86c8}
-#tabs{display:flex;gap:10px}#tabs button{min-height:48px;padding:0 16px;background:#2a2840;color:#cfcbe0;border-radius:10px;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;}#tabs button[aria-pressed=true]{background:#a4d2f0;color:#15131c}
+#tabs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#tabs button{min-height:48px;padding:0 16px;background:#2a2840;color:#cfcbe0;border-radius:10px;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;}#tabs button:nth-last-child(n+3),#tabs button:nth-last-child(n+3)~button{padding:0 10px}#board+.do{position:sticky;bottom:0;z-index:1}#tabs button[aria-pressed=true]{background:#a4d2f0;color:#15131c}
 #board .photo{padding-bottom:16px!important}
 #board{--k:1;display:grid;grid-template-columns:repeat(2,auto);gap:14px 10px;padding:18px 12px;background-color:#c98f56;background-image:radial-gradient(#b77d47 2px,transparent 2.5px),radial-gradient(#dba66c 2px,transparent 2.5px);background-size:14px 14px,18px 18px;background-position:0 0,7px 5px;box-shadow:0 0 0 4px #23152e,0 0 0 12px #7a4520,0 0 0 16px #23152e,0 26px 0 #23152e77;margin:16px 0}
 @media(min-width:900px),(min-width:600px) and (max-height:560px){#board{grid-template-columns:repeat(3,auto)}}
@@ -65,7 +65,7 @@ const px=(rows,c,s)=>{const k=document.createElement('canvas');k.width=rows[0].l
 const STAMP=['w.w.w.w.w.w.w.w.w','wwwwwwwwwwwwwwwww','.wbbbbbbbbbbbbbw.','wwbbbbbgbbbbyybww','.wbbgggbgggbyybw.','wwbggbggggbgbbbww','.wbgbbgtgbbgbbbw.','wwbbbgbtbgbbbbbww','.wbbbbbtbbbbbbbw.','wwbbbbbttbbbbbbww','.wbbbbbbtbbbbbbw.','wwssssssttssssaww','.wsssssssssssaaw.','wwaaaaaaaaaaaaaww','.waaaaaaaaaaaaaw.','wwwwwwwwwwwwwwwww','w.w.w.w.w.w.w.w.w'];
 const PINE=['w.w.w.w.w.w.w.w.w','wwwwwwwwwwwwwwwww','.wbbbbbbbbbbbbbw.','wwbbbbbgbbbbbbbww','.wbbbbgggbbbbbbw.','wwbbbbgggbbrrbbww','.wbbbgggggrrrrbw.','wwbbbbgggrrrrrrww','.wbbbgggggccccbw.','wwbbgggggggctcbww','.wbbbgggggcctcbw.','wwbggggggggctcbww','.wsssstsssssssss.','wwsssstssssssssww','.wssssssssssssww.','wwwwwwwwwwwwwwwww','w.w.w.w.w.w.w.w.w'];
 function postmark(t){const k=document.createElement('canvas');k.width=46;k.height=22;const x=k.getContext('2d');x.fillStyle='#6b5a86';for(let j=0;j<22;j++)for(let i=0;i<46;i++){const r=Math.hypot(i-10.5,j-10.5);if((r>9.2&&r<10.4)||(r>5.6&&r<6.6)||(i>21&&[5,9,13,17].includes(j-Math.round(Math.sin(i*.55)*1))))x.fillRect(i,j,1,1)}k.style.cssText='width:92px;height:44px;display:block;image-rendering:pixelated';k.setAttribute('aria-hidden','true');return k}
-let css;const shell=label=>{if(!css){css=document.createElement('style');css.textContent=CSS;document.head.append(css)}const m=document.createElement('div');m.id='mail';m.setAttribute('role','dialog');m.setAttribute('aria-label',label);document.body.append(m);return m};
+let css;export const shell=label=>{if(!css){css=document.createElement('style');css.textContent=CSS;document.head.append(css)}const m=document.createElement('div');m.id='mail';m.setAttribute('role','dialog');m.setAttribute('aria-label',label);document.body.append(m);return m};
 const btn=(t,c='do')=>{const b=document.createElement('button');b.type='button';b.className=c;b.textContent=t;return b};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -84,10 +84,11 @@ export async function openCard(id,names,fx={},again=false){
     card.onclick=flip;go.onclick=async()=>{if(busy)return;if(!go.seen)return flip();busy=true;if(!again){card.classList.add('away');await wait(420)}done()};go.focus({preventScroll:true})});
   m.remove()}
 
-export async function openBoard(owned,names,fx={},fresh=[]){
-  let tab=fresh.length&&fresh.every(c=>CARDS[c].from)?1:0;
+// letters: {list, thumb(id), read(id)} adds a third tab for the notes that came with the morning mail; first opens it there
+export async function openBoard(owned,names,fx={},fresh=[],letters=null,first=false){
+  let tab=first?2:fresh.length&&fresh.every(c=>CARDS[c].from)?1:0;
   for(;;){const m=shell('Postcards'),h=document.createElement('h2'),tabs=document.createElement('div'),b=document.createElement('div'),go=btn('Done');h.textContent='Postcards';b.id='board';tabs.id='tabs';let pick;const p=new Promise(r=>pick=r);
-    const T=['Stork','Families'].map((t,i)=>{const c=btn(t,'');c.onclick=()=>{if(tab!==i){tab=i;fx.flip?.();fill()}};tabs.append(c);return c});
-    const fill=()=>{T.forEach((c,i)=>c.setAttribute('aria-pressed',i===tab));b.replaceChildren(...TRAILS.map(t=>{const id=tab?t+'-home':t;if(!owned.includes(id)||!CARDS[id]){const c=document.createElement('div');c.className='spot';c.textContent='?';return c}
+    const T=['Stork','Families',...(letters?.list.length?['Notes']:[])].map((t,i)=>{const c=btn(t,'');c.onclick=()=>{if(tab!==i){tab=i;fx.flip?.();fill()}};tabs.append(c);return c});
+    const fill=()=>{T.forEach((c,i)=>c.setAttribute('aria-pressed',i===tab));if(tab===2){const l=letters.list,n=Math.max(6,Math.ceil((l.length+1)/2)*2);b.replaceChildren(...Array.from({length:Math.min(n,10)},(_,i)=>{const id=l[i];if(!id){const c=document.createElement('div');c.className='spot';c.textContent='?';return c}const c=btn('','spot'+(first&&i===l.length-1?' fresh':''));c.setAttribute('aria-label','Read the note');c.append(letters.thumb(id));c.onclick=()=>pick('note:'+id);return c}));return}b.replaceChildren(...TRAILS.map(t=>{const id=tab?t+'-home':t;if(!owned.includes(id)||!CARDS[id]){const c=document.createElement('div');c.className='spot';c.textContent='?';return c}
       const c=btn('','spot'+(CARDS[id].from?' photo':'')+(fresh.includes(id)?' fresh':''));c.setAttribute('aria-label','Read the postcard: '+spoken(id,names).lines.join(' '));const i=new Image();i.src=CARDS[id].pic;i.alt='';c.append(i);c.onclick=()=>pick(id);return c}))};
-    fill();go.onclick=()=>pick(null);m.append(h,tabs,b,go);if(fresh.length)fx.pin?.();go.focus({preventScroll:true});const t=await p;fresh=[];m.remove();if(!t)return;await openCard(t,names,fx,true)}}
+    fill();go.onclick=()=>pick(null);m.append(h,tabs,b,go);if(fresh.length)fx.pin?.();go.focus({preventScroll:true});const t=await p;fresh=[];first=false;m.remove();if(!t)return;if(t.startsWith('note:')){await letters.read(t.slice(5));continue}await openCard(t,names,fx,true)}}
