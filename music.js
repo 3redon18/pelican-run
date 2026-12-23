@@ -104,22 +104,23 @@ async function beach(sr){const beat=60/104,o=new Float32Array(Math.round(128*bea
       if(sec===1||sec===3){const c=two[i>>2].slice(1).map(x=>x%12);let h=m-3;while(!c.includes(h%12))h--;pan(o,sr,t+.010,h,.1,.09)}if(sec===2)whistle(o,sr,t,m,Math.min(len,beat*2)*.92,.085)}
     if(q%2)await pause()}
   room(o,sr,.85);finish(o,.66);return o}
-// the night: a music box over tiptoeing strings, and somebody whistling to keep their spirits up
-async function night(sr){const beat=60/88,o=new Float32Array(Math.round(128*beat*sr)),
-  F=[41,57,60,65],D=[38,57,62,65],G=[43,58,62,67],C7=[36,58,64,67],B=[46,58,62,65],A7=[45,57,61,67],
-  a=[[77,0,81,0,84,0,81,0],[82,0,81,0,77,0,0,0],[79,0,82,0,86,0,82,0],[84,0,0,0,79,0,0,0],[77,0,81,0,84,0,89,0],[88,0,86,0,81,0,0,0],[82,0,79,0,76,0,79,0]],
-  b=[[82,0,0,86,0,0,82,0],[81,0,0,84,0,0,81,0],[79,0,0,82,0,0,79,0],[77,0,0,0,72,0,0,0],[82,0,0,86,0,0,89,0],[88,0,85,0,81,0,0,0],[86,0,0,81,0,0,77,0],[79,0,82,0,84,0,0,0]],
-  ca=[F,D,G,C7,F,D,[G,C7],F],tune=[...a,[77,0,0,0,0,0,0,0],...a,[77,0,0,0,0,0,79,81],...b,...a,[77,0,0,0,0,0,0,0]],ch=[...ca,...ca,B,F,G,F,B,A7,D,C7,...ca];
-  for(let q=0;q<32;q++){const at=steps(q,beat,.62),two=Array.isArray(ch[q][0])?ch[q]:[ch[q],ch[q]],sec=q>>3,L=tune[q];
-    for(const[i,k]of[[0,0],[4,1]]){const c=two[i>>2];pluck(o,sr,at(i),(k?c[0]+(c[0]>44?-5:7):c[0]),beat*.55,.50,.12,.994)}if(q%2)pluck(o,sr,at(7),two[1][0]+(two[1][0]>44?-2:5),beat*.35,.24,.12,.993);
-    for(const i of[2,6])two[i>>2].slice(1).forEach((m,k)=>pluck(o,sr,at(i)+k*.006,m,beat*.38,.15,.30,.990));if(sec===2)for(const i of[3,7])two[i>>2].slice(1).forEach(m=>pluck(o,sr,at(i),m,beat*.3,.07,.30,.990));
-    for(let h=0;h<2;h++)if(!h||two[0]!==two[1])for(const m of two[h].slice(1))pad(o,sr,at(h*4),m,beat*(two[0]===two[1]?4.5:2.4),sec?.017:.010);
-    for(const i of[2,3,6,7])shake(o,sr,at(i),i%2?.012:.024,.05);if(sec)for(const i of[0,4])tock(o,sr,at(i),i?640:820,.022);
-    for(let i=0;i<8;i++){const m=L[i];if(!m)continue;let n=1;while(i+n<8&&!L[i+n])n++;const t=at(i),len=Math.min(n,4)*beat/2;
-      if(sec!==2){bell(o,sr,t,m,1.5,.115);bell(o,sr,t+.004,m+12,.9,.030)}else marimba(o,sr,t,m-12,.10);if(sec===2||sec===3)whistle(o,sr,t,sec===2?m:m-12,len*.93,sec===2?.13:.07);
-      if(sec===1){const c=two[i>>2].map(x=>x%12);let h=m-3;while(!c.includes(h%12))h--;bell(o,sr,t+.010,h,1.1,.05)}}
+// the night: a lullaby by the fire. A slow fingerpicked guitar, a low flute, and strings a long way off
+async function night(sr){const beat=60/84,o=new Float32Array(Math.round(128*beat*sr)),
+  G=[43,55,59,62],E=[40,55,59,64],C=[48,55,60,64],D=[50,57,62,66],B=[47,59,62,66],A=[45,57,60,64],
+  a=[[71,0,0,74,71,0,69,0],[67,0,0,0,0,0,69,71],[72,0,0,71,67,0,64,0],[69,0,0,0,0,0,0,0],[71,0,0,74,71,0,74,0],[74,0,0,0,71,0,69,0],[72,0,71,67,69,0,66,0]],
+  b=[[76,0,0,74,71,0,67,0],[76,0,0,0,72,0,0,0],[74,0,0,71,67,0,71,0],[69,0,0,0,0,0,0,0],[76,0,0,74,71,0,74,0],[79,0,0,0,76,0,72,0],[72,0,0,71,69,0,72,0],[74,0,0,0,72,0,69,0]],
+  ca=[G,E,C,D,G,B,[C,D],G],tune=[...a,[67,0,0,0,0,0,0,0],...a,[67,0,0,0,0,0,71,74],...b,...a,[67,0,0,0,0,0,0,0]],ch=[...ca,...ca,E,C,G,D,E,C,A,D,...ca];
+  for(let q=0;q<32;q++){const at=steps(q,beat,.54),two=Array.isArray(ch[q][0])?ch[q]:[ch[q],ch[q]],same=two[0]===two[1],sec=q>>3,L=tune[q];
+    pluck(o,sr,at(0),two[0][0],same?beat*3.2:beat*1.8,.60,.09,.998);if(same)pluck(o,sr,at(5),two[0][0]+12,beat*1.3,.20,.09,.997);else pluck(o,sr,at(4),two[1][0],beat*1.8,.55,.09,.998);
+    [1,2,3,2,1,3,2,3].forEach((k,i)=>pluck(o,sr,at(i)+(i%2)*.006,two[i>>2][k],beat*1.9,i%4?.18:.23,.22,.998));                    // the guitar never hurries
+    for(let h=0;h<2;h++)if(!h||!same)for(const m of two[h].slice(1))pad(o,sr,at(h*4),m,beat*(same?4.6:2.5),sec===0?.012:.021);
+    if(sec>1){drum(o,sr,at(0),80,.12);drum(o,sr,at(4),80,.07);shake(o,sr,at(2),.018,.05);shake(o,sr,at(6),.018,.05)}
+    for(let i=0;i<8;i++){const m=L[i];if(!m)continue;let n=1;while(i+n<8&&!L[i+n])n++;const t=at(i),len=Math.min(n,6)*beat/2*.95;
+      if(sec===0||sec===3)pluck(o,sr,t,m,beat*2.4,sec?.26:.44,.20,.998);                                                       // the guitar sings it first
+      if(sec)whistle(o,sr,t,m,len,sec===1?.115:.105);
+      if(sec===3){const c=two[i>>2].map(x=>x%12);let h=m-3;while(!c.includes(h%12))h--;whistle(o,sr,t+.016,h,len,.045)}}
     if(q%2)await pause()}
-  room(o,sr,1);finish(o,.62);return o}
+  room(o,sr,1.05);finish(o,.62);return o}
 async function mailroom(sr){const beat=60/84,o=new Float32Array(Math.round(64*beat*sr)),ch=[...cA,...cB],mel=[...A,[77,0,0,0,0,0,0,0],...B];
   for(let b=0;b<16;b++){const at=steps(b,beat,.56),two=Array.isArray(ch[b][0])?ch[b]:[ch[b],ch[b]];
     pluck(o,sr,at(0),two[0][0],beat*3,.6,.12,.997);pluck(o,sr,at(4),two[1][0]+(two[0]===two[1]?12:0),beat*2,.38,.12,.997);
