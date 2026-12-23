@@ -26,7 +26,7 @@ export function filmPostman({renderer,chill,dresser,wearing,ending=false}){
     renderer.setRenderTarget(rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(set,c);renderer.readRenderTargetPixels(rt,0,0,N,N,buf);renderer.setRenderTarget(null);rt.dispose();
     const k=document.createElement('canvas');k.width=k.height=N;const x=k.getContext('2d'),im=x.createImageData(N,N),on=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&buf[((N-1-j)*N+i)*4+3]>127;
     for(let j=0;j<N;j++)for(let i=0;i<N;i++){const p=(j*N+i)*4,q=((N-1-j)*N+i)*4;if(on(i,j)){for(let n=0;n<3;n++)im.data[p+n]=Math.min(255,Math.round(255*Math.pow(buf[q+n]/255,1/2.2)/18)*18);im.data[p+3]=255}else if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1))im.data.set([35,21,46,255],p)}x.putImageData(im,0,0);
-    const s=o=>{const q=o.project(c);return[Math.round((q.x*.5+.5)*N),Math.round((.5-q.y*.5)*N)]},tip=s(hold.getWorldPosition(v())),foot=s(v(0,.02,0));return{c:k,N,tip,foot,back:Math.sin(rot)>.25}}
+    const s=o=>{const q=o.project(c);return[Math.round((q.x*.5+.5)*N),Math.round((.5-q.y*.5)*N)]},tip=s(hold.getWorldPosition(v())),foot=s(v(0,.02,0));return{c:k,N,tip,foot,neck:s(neck.getWorldPosition(v())),back:Math.sin(rot)>.25}}
   const N=184,U=78,SIDE=-.30,BACK=.92,one=(r,t,l)=>shoot(N,U,r,t,l),f={};
   if(ending){   // for the last scene: the sunset behind him, cap off, sunglasses on, a walk into the light, and a nap
     const sun=new THREE.DirectionalLight(0xff8a3c,3.4);sun.position.set(1.5,3.2,-5);set.add(sun);const w=wearing(),hats=()=>['capcrown','capband','capbadge'].map(n=>P[n]).concat(d.on.hat?.o||[]),cap=v=>hats().forEach(o=>{if(o)o.visible=v&&(!o.name.startsWith('cap')||!d.on.hat?.o)}),dress=o=>{dresser.wear({...w,...o});for(const q of['hat','extra'])if(d.on[q]?.o&&(q==='hat'||['shades','monocle'].includes(dresser.now.extra)))inner.add(d.on[q].o)};
@@ -44,6 +44,8 @@ export function filmPostman({renderer,chill,dresser,wearing,ending=false}){
     f.away=[78,68,58,49].map(u=>Array.from({length:8},(_,i)=>{stride(i/8*TAU);return shoot(Math.round(2.36*u/2)*2,u,1.02,.04)}));stand();f.gone=[shoot(116,49,1.02,.12)];
     // the suitcase alone, standing on the floor, seen from the same side
     {stand(.10);m.rotation.z=-.16;g.rotation.set(0,-.30,0);set.updateMatrixWorld(true);const h=hs();d.base.visible=false;g.add(bag);bag.position.copy(g.worldToLocal(h.clone()));bag.visible=true;const q=one(-.30,0,0);f.case=q;bag.position.set(0,0,0);bag.removeFromParent();hand.removeFromParent();d.base.visible=true}
+    // his own head for the hammock, leaning back: straw hat, sunglasses, eyes shut behind them
+    dress({hat:'straw',extra:'shades'});{const kids=d.base.children.map(o=>[o,o.visible]);kids.forEach(([o])=>o.visible=o===neck);f.nap=[0,.025].map(q=>{const a=shoot(110,55,-.10,0,.80+q,-.95,1.05);a.c.getContext('2d').clearRect(0,a.neck[1]+5,a.N,a.N);return a});kids.forEach(([o,k])=>o.visible=k)}
     set.remove(sun);dress({});cap(true);dresser.wear(w);m.rotation.z=0;neck.rotation.z=0;return f}
   f.walk=Array.from({length:8},(_,i)=>{stride(i/8*TAU);return one(SIDE,.03)});
   stand();f.stand=[one(SIDE,0)];f.turn=[.05,.40,.70].map(r=>one(r,0));f.look=[0,.10,.20,.30].map(t=>one(BACK,t));

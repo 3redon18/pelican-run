@@ -90,7 +90,7 @@ export function makeFinale({art,film,bikes,names,fx={},music}){
       // the tide, breathing on the sand
       const T=Math.sin(t*.55)*4;x.fillStyle=css(blend([255,240,220],[120,136,196],s));x.globalAlpha=.8;for(let i=0;i<w;i+=2)x.fillRect(i,y0+215+T*.4+Math.sin((i-x0)*.06+t*.5)*2|0,2,2);x.globalAlpha=1;
       const two=(a,f)=>{f(a[0]);if(night>0){x.globalAlpha=night;f(a[1]);x.globalAlpha=1}};two(art.back,i=>x.drawImage(i,x0,y0));
-      two(art.nap[Math.sin(t*1.1)>.2?1:0],i=>x.drawImage(i,x0,y0));zed(x,x0+156,y0+132,part(u,2,4));
+      const br=Math.sin(t*1.1)>.2?1:0,hd=film.nap[br],HX=x0+NECK[0]-hd.neck[0],HY=y0+NECK[1]-hd.neck[1];x.drawImage(hd.c,HX,HY);if(night>0){x.globalAlpha=night;x.drawImage(hd.n??=dye(hd.c,'#9c9cc6',1,'multiply'),HX,HY);x.globalAlpha=1}two(art.nap[br],i=>x.drawImage(i,x0,y0));zed(x,x0+158,y0+112,part(u,2,4));
       // here comes the new postman, right past the hammock
       const p=part(u,8.6,17.6);if(p>0&&p<1){const X=mix(-70,w+70,p),wob=Math.sin(t*5)*1.3+Math.sin(t*2.1)*1.2,i=(t*9|0)%8,b=bikes[i],r=art.ride[i];x.fillStyle='rgba(60,20,30,.35)';for(let j=-3;j<=3;j++){const m=Math.sqrt(1-j*j/12)*34|0;x.fillRect((X|0)-m,y0+249+j,m*2,1)}x.save();x.translate(X|0,y0+250);x.rotate(Math.round(wob*1.5)/60);x.drawImage(b,-45,-87);x.drawImage(r,-55,-98);x.restore();if((t*2|0)%2)once('ring'+(t*.5|0),()=>u<17&&fx.ring?.());if(Math.random()<.12)bits.push({k:'letter',x:X-20,y:y0+190,vx:-16,vy:-14,g:16,s:6,w:4,p:0,t:0,life:1.9})}
       if(night>0){x.save();x.globalCompositeOperation='lighter';LAMPS.forEach(([a,b],i)=>{const f=night*(.86+.14*Math.sin(t*2+i*1.7));if(night<(i+1)/10)return;for(const[r,k]of[[19,.05],[12,.09],[7,.16]]){x.fillStyle=`rgba(255,176,84,${k*f})`;disc(x,x0+a,y0+b,r)}});x.restore();for(let i=0;i<16;i++){const q=stars[i+40],X=x0+60+q.x*320+Math.sin(t*.6+q.p)*12,Y=y0+130+q.y*92+Math.cos(t*.8+q.p*2)*8,k=night*clamp(Math.sin(t*1.6+q.p*3));if(k>.1){x.globalAlpha=k;spark(x,X,Y,k>.7?1:0,'#ffe98a');x.globalAlpha=1}}}}
@@ -101,7 +101,7 @@ export function makeFinale({art,film,bikes,names,fx={},music}){
     // The End, under a big moon
     if(rise>.86){const Y=h*.42-(TOP-lift),k=part(u,54.5,56.5);x.save();x.globalCompositeOperation='lighter';for(const[r,a]of[[118,.04],[92,.06],[70,.08]]){x.fillStyle=`rgba(170,190,255,${a})`;disc(x,w/2,Y,r*(1+.02*Math.sin(t)))}x.restore();x.drawImage(moonC,w/2-52|0,Y-52|0);if(k>0){if(!endC)endC=lettering('The End',48,1,w-8,'#fff6dc','#7a5bc7');x.globalAlpha=k;x.drawImage(endC,w/2-endC.width/2|0,Y-endC.height/2+4|0);x.globalAlpha=1;once('the end',fx.end)}}
     air(x,1/30);if(u<1.6){x.fillStyle=`rgba(255,226,160,${1-ease(u/1.6)})`;x.fillRect(0,0,w,h)}}
-  const LAMPS=[[152,76],[167,88],[182,99],[202,106],[218,108],[238,107],[254,103],[270,96],[290,83]];
+  const NECK=[178,158],LAMPS=[[152,76],[167,88],[182,99],[202,106],[218,108],[238,107],[254,103],[270,96],[290,83]];
   function draw(x,w,h,dt){t+=dt;x.globalAlpha=1;for(let i=waits.length;i--;)if(t>=(MARK[waits[i][0]]??0)){waits[i][1]();waits.splice(i,1)}
     if(t<B0)cards(x,w,h);else if(t<C0)face(x,w,h);else if(t<D0){if(!said.wipe){said.wipe=1;bits.length=0}door(x,w,h,dt)}else{if(!said.sand){said.sand=1;bits.length=0;music?.()}beach(x,w,h)}
     if(t>MARK.stay&&!over){over=true;ended()}}
