@@ -187,11 +187,11 @@ export function runIntro({ready,titleOnly,sound,saved,deliver}){return new Promi
   // ---------- before a delivery: the mailroom, then the next baby comes down out of the stars
   async function delivery(){
     title.remove();fade=fadeTo=0;let D;try{D=await deliver.load()}catch(e){console.error(e);return finish()}
-    if(dead)return;if(D.stage){stage=D.stage;skip.style.cssText='background:#150f26c0;color:#fff6dc';skip.hidden=false;let cut;const early=new Promise(r=>cut=r);skip.onclick=()=>{skip.hidden=true;cut()};await Promise.race([stage.done,early]);live();stage=null}
+    if(dead)return;if(!D.stage&&D.read)await D.read();if(D.stage){stage=D.stage;skip.style.cssText='background:#150f26c0;color:#fff6dc';skip.hidden=false;let cut;const early=new Promise(r=>cut=r);skip.onclick=()=>{skip.hidden=true;cut()};await Promise.race([stage.done,early]);live();if(D.only)return finish();stage=null}if(D.only)return finish();
     skip.hidden=true;deliver.sky?.();music();veil='#05070f';fade=1;fadeTo=0;rush=1;rushTo=.55;
     const low=()=>innerWidth>innerHeight*1.25,baby=actor({frames:D.baby,fps:4,fall:2.1,x:low()?.27:.5,y:-.5,ty:-.5,glow:true,big:true});await wait(.5);dropIn(baby,low()?.48:.33);await wait(1.5);rushTo=.06;await wait(.7);
     // the card: who it is, and one button to set off
-    const el=document.createElement('div');el.id='card2';el.style.opacity=0;el.innerHTML='<p>Deliver baby</p><span class="nm"></span><p>to their parents!</p><div class="both"><button type="button" class="re">Change name</button></div><button type="button" class="nx">Next</button>';
+    const el=document.createElement('div');el.id='card2';el.style.opacity=0;el.innerHTML='<p>Deliver baby</p><span class="nm"></span><p>to their parents!</p><div class="both"><button type="button" class="re">Change name</button></div><button type="button" class="nx">Continue</button>';
     let name=D.name;const sex={now:D.sex},pickers=signs(sex.now,k=>{sex.now=k;blip()});el.querySelector('.both').prepend(pickers);const q=s=>el.querySelector(s),show=()=>{const n=q('.nm'),k=S/1.5;n.replaceChildren(nameArt(name,Math.round(62/k),k,(Math.min(innerWidth*(low()?.5:1),430)-30)/k,'#ffd76a'));n.setAttribute('role','img');n.setAttribute('aria-label',name)};show();redraw=show;root.append(el);requestAnimationFrame(()=>el.style.opacity=1);
     [74,79,83,86].forEach((m,i)=>!sound.quiet()&&note(m,1.2,.05,'sine',i*.13));
     q('.re').onclick=async()=>{el.style.opacity=0;el.style.pointerEvents='none';baby.ty=.17;blip();const[n]=await ask("What is the baby's name?",[D.kind],[D.ideas],[name],10,sex);form=null;name=n;pickers.set(sex.now);show();redraw=show;baby.ty=low()?.48:.33;el.style.opacity=1;el.style.pointerEvents=''};

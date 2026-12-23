@@ -45,7 +45,9 @@ const loadImg=src=>new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.o
 let wall,near;export const wallArt=async()=>{[wall,near]=await Promise.all([wall||loadImg('world/mapwall.png'),near||loadImg('world/mapwall-near.png')])};
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 // trails: [{id, paper, path(u) -> [x,y], home:[x,y]}] in order. goal is the index of the next one; done lists the ones delivered
-export function makeWall({film,trails,goal,done,fx={}}){
+// post: {pinned:[{row,i,img}], fresh:[{row,i,img}], read()} are the postcards. Fresh ones flutter down first; he catches them, read() shows them, then they go up on the line.
+// only: just the post, no map
+export function makeWall({film,trails,goal,done,fx={},post=null,only=false}){
   let t=0,ended,over=false;const finished=new Promise(r=>ended=r),said={},once=(k,f)=>{if(!said[k]){said[k]=1;f?.()}},rot=trails.map((_,i)=>((i*37)%5-2)*.5|0);
   // each map, full size and two thirds size, with its trail inked in: orange once it has been ridden
   const sheet=(T,i,k)=>{const c=canvas(k===1?99:66,k===1?69:46),x=c.getContext('2d'),full=canvas(99,69),q=full.getContext('2d');q.drawImage(T.paper,0,0);for(let u=0;u<=1;u+=1/44){const[a,b]=T.path(u);q.fillStyle=done.includes(i)?'#e8662c':'#7a4a28';q.fillRect(a+1|0,b+1|0,2,2)}
@@ -79,6 +81,16 @@ export function makeWall({film,trails,goal,done,fx={}}){
   const DIM=[[S.face+.95,.34],[S.face+1.30,.60],[S.face+1.65,.80]];
   const grab=film.leap[1],apex=[HX-grab.tip[0]+grab.foot[0],gy+44-grab.tip[1]+grab.foot[1]];
   let camY=null;
+  // the postcards hang on two strings under the maps: the Stork's on the top one, the families' below
+  const mini=(img)=>{const c=canvas(24,17),x=c.getContext('2d');x.fillStyle='#23152e';x.fillRect(0,0,24,17);x.fillStyle='#fffaf0';x.fillRect(1,1,22,15);if(img){x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,2,2,20,13)}return c},nail=p=>[220-81+p.i*27,p.row?263:241],hung=(post?.pinned||[]).map(p=>[mini(p.img),...nail(p)]),fresh=(post?.fresh||[]).map(p=>({c:mini(p.img),to:nail(p)}));
+  let m=fresh.length?0:-1,back=-1;   // m: how long the post has been going on; back: how long since it was read
+  function line(x){if(!hung.length&&!fresh.length)return;for(const y of[240,262]){if(y===262&&!hung.some(h=>h[2]>250)&&!fresh.some(f=>f.to[1]>250))continue;x.fillStyle='#e8d8b4';for(let i=0;i<=172;i++)x.fillRect(134+i,y+Math.round(Math.sin(i/172*Math.PI)*2),1,1)}for(const[c,X,Y]of hung){x.fillStyle='#23152e66';x.fillRect(X+1,Y+2,24,17);x.drawImage(c,X,Y);x.fillStyle='#e23b2e';x.fillRect(X+11,Y-1,2,3)}}
+  // the catch: returns his picture while the post is being dealt with
+  function catching(dt){m+=dt;if(back>=0)back+=dt;const X=MARK,f=m<1.15?film.stand[0]:back>.55+fresh.length*.16?film.stand[0]:film.round[Math.min(4,1+((m-1.15)/.07|0))];
+    if(m>.05)once('post',fx.post);if(m>1.12)once('caught',fx.pop);if(m>1.95)once('read',()=>post.read().then(()=>{back=0}));
+    if(back>.75+fresh.length*.16){m=-1;fresh.forEach(q=>hung.push([q.c,...q.to]));if(only)t=S.end-.45}
+    return{f,x:X,y:FLOOR+(m>1.15&&m<1.30?-3:0),post:1}}
+  function cardsOut(x,tip){fresh.forEach((q,i)=>{let X,Y;if(back<0){const u=clamp((m-i*.07)/1.1),e=1-(1-u)*(1-u);X=tip[0]-12+(1-e)*(Math.sin(u*9)*46-20)+i*3;Y=mix(-40,tip[1]-4+i*2,e)}else{const u=clamp((back-.05-i*.16)/.5),e=ease(u);if(u>=1)once('pin'+i,fx.pin);X=mix(tip[0]-12,q.to[0],e);Y=mix(tip[1]-4,q.to[1],e)-Math.sin(u*Math.PI)*30}x.drawImage(q.c,Math.round(X),Math.round(Y))})}
   function bird(){ // which picture, where his feet are, and whether the map is in his bill
     const pick=(a,u)=>a[Math.min(a.length-1,Math.max(0,u*a.length|0))];
     if(t<A.walk){const u=t/A.walk;return{f:film.walk[(t*11|0)%8],x:mix(view.l-60,MARK,u),y:FLOOR}}
@@ -93,29 +105,29 @@ export function makeWall({film,trails,goal,done,fx={}}){
     if(t<S.go){const u=t-S.face;return{f:(u>.22&&u<.36)||(u>.5&&u<.64)?film.nod[0]:film.round[4],x:X,y:FLOOR,map:1}}
     const u=t-S.go;return{f:u<.12?film.round[2]:film.walk[(u*11|0)%8],x:X+Math.max(0,u-.1)*92,y:FLOOR,map:1}}
   let view={l:0};
-  function draw(x,w,h,dt){t+=dt;x.globalAlpha=1;x.fillStyle='#0a0508';x.fillRect(0,0,w,h);
+  function draw(x,w,h,dt){const busy=m>=0&&t>=A.walk;if(!busy)t+=dt;if(m>=0&&t>A.walk)t=A.walk;x.globalAlpha=1;x.fillStyle='#0a0508';x.fillRect(0,0,w,h);
     if(t>S.end&&!over){over=true;ended()}
-    if(t>A.near&&t<A.back)return close(x,w,h);
-    const b=bird.call(null,view.l=(440-w)/2);
+    if(!only&&t>A.near&&t<A.back)return close(x,w,h);
+    view.l=(440-w)/2;const b=busy?catching(dt):only&&t>A.walk?{f:film.stand[0],x:MARK,y:FLOOR}:bird();
     // the camera: all of it on a phone; on a short screen it looks up at the board, then follows him
-    const low=clamp(FLOOR+34-h,0,440-h),high=clamp(gy+23-h*.42,0,440-h);let want=t<A.look?mix(low,high,ease(part(t,A.walk+.2,A.look))):t<A.back?high:clamp(b.y+30-h,Math.min(0,440-h),440-h);if(t>S.hang&&t<S.off)want=Math.min(want,high);if(h>=440)want=(440-h)/2;
+    const low=clamp(FLOOR+34-h,0,440-h),high=clamp(gy+23-h*.42,0,440-h);let want=only?low:t<A.look?mix(low,high,ease(part(t,A.walk+.2,A.look))):t<A.back?high:clamp(b.y+30-h,Math.min(0,440-h),440-h);if(t>S.hang&&t<S.off)want=Math.min(want,high);if(h>=440)want=(440-h)/2;
     if(camY===null||(t>=A.back&&!said.cut)){camY=t>=A.back?mix(low,high,.35):want;if(h>=440)camY=want}if(t>=A.back)once('cut');camY+=(want-camY)*Math.min(1,dt*(t<A.back?20:9));
-    const ox=Math.round((w-440)/2),oy=Math.round(-camY);x.save();x.translate(ox,oy);x.drawImage(bg[0],0,0);
+    const ox=Math.round((w-440)/2),oy=Math.round(-camY);x.save();x.translate(ox,oy);x.drawImage(bg[0],0,0);line(x);
     const taken=t>=S.off,[hx,hy]=[gx+(home[0]+1)*2/3,gy+(home[1]+1)*2/3];
-    if(!taken){const j=t>S.hang?Math.round(Math.sin(t*44)*1.5):0;x.fillStyle='#3a1c1088';x.fillRect(gx+2,gy+3,65,43);x.drawImage(small[G],gx+j,gy+(t>S.hang?1:0))}
-    trim(x,0,t>=S.hang+.30);{const d=t>S.land?.10:.30;x.fillStyle=`rgba(24,10,34,${d})`;x.fillRect(-ox,-oy,w,h)}if(!taken){glow(x,hx,hy,.95,WIDE,t)}
+    if(only)x.drawImage(small[G],gx,gy);else if(!taken){const j=t>S.hang?Math.round(Math.sin(t*44)*1.5):0;x.fillStyle='#3a1c1088';x.fillRect(gx+2,gy+3,65,43);x.drawImage(small[G],gx+j,gy+(t>S.hang?1:0))}
+    trim(x,0,t>=S.hang+.30);{const d=only||t>S.land?.10:.30;x.fillStyle=`rgba(24,10,34,${d})`;x.fillRect(-ox,-oy,w,h)}const lit0=m>=0?0:fresh.length?.95*part(t,A.walk+.1,A.walk+.6):.95;if(!taken&&!only&&lit0>0){glow(x,hx,hy,lit0,WIDE,t)}
     // footsteps, the leap, the pins, the landing
-    if(t<A.walk)once('w'+(t*2.75|0),fx.step);if(t>S.go)once('g'+((t-S.go)*2.75|0),fx.step);if(t>A.walk+.45)once('hm',fx.hm);if(t>S.up)once('up',()=>{fx.leap?.();feather(MARK,FLOOR-80,5)});if(t>S.hang)once('hang',()=>{fx.tug?.();feather(b.x,b.y-90,6)});if(t>S.hang+.3)once('pop',()=>{fx.pop?.();for(const s of[-1,1,0])bits.push({x:sheetX,y:gy+3,vx:s*46+8,vy:-60-20*s,t:0,k:1,p:0})});
-    if(t>S.off)once('rip',fx.rip);if(t>S.land)once('land',()=>{fx.land?.();for(let i=0;i<9;i++)bits.push({x:b.x+(i-4)*9,y:FLOOR,vx:(i-4)*13,vy:-8-Math.random()*14,t:0,k:2,p:0})});if(t>S.face)once('ta',fx.proud);
+    if(t<A.walk)once('w'+(t*2.75|0),fx.step);if(!only){if(t>S.go)once('g'+((t-S.go)*2.75|0),fx.step);if(t>A.walk+.45)once('hm',fx.hm);if(t>S.up)once('up',()=>{fx.leap?.();feather(MARK,FLOOR-80,5)});if(t>S.hang)once('hang',()=>{fx.tug?.();feather(b.x,b.y-90,6)});if(t>S.hang+.3)once('pop',()=>{fx.pop?.();for(const s of[-1,1,0])bits.push({x:sheetX,y:gy+3,vx:s*46+8,vy:-60-20*s,t:0,k:1,p:0})});
+    if(t>S.off)once('rip',fx.rip);if(t>S.land)once('land',()=>{fx.land?.();for(let i=0;i<9;i++)bits.push({x:b.x+(i-4)*9,y:FLOOR,vx:(i-4)*13,vy:-8-Math.random()*14,t:0,k:2,p:0})});if(t>S.face)once('ta',fx.proud)}
     // shadow, then him, with the map in front or behind
     const hi=clamp((FLOOR-b.y)/130);x.fillStyle=`rgba(40,16,14,${.42-.22*hi})`;for(let j=-6;j<=6;j++){const m=Math.sqrt(1-j*j/42)*(33-14*hi)|0;x.fillRect((b.x|0)-m,FLOOR+j,m*2,1)}
     const X=Math.round(b.x-b.f.foot[0]),Y=Math.round(b.y-b.f.foot[1]),tip=[X+b.f.tip[0],Y+b.f.tip[1]];let lit=null;
     const paper=()=>{if(b.map===undefined)return;const s=small[G],u=ease(clamp(b.map*1.5-.35)),ht=Math.max(5,Math.round(46*Math.abs(1-2*u))),sway=Math.round(Math.sin(t*7)*(t>S.go?2:1)*(b.map===1?1:0)),top=u<.5?tip[1]-ht+2:tip[1]-3,l=tip[0]-33;
       for(let j=0;j<ht;j++)x.drawImage(s,0,j*46/ht|0,66,1,l+Math.round(sway*j/ht),top+j,66,1);lit=[l+(home[0]+1)*2/3+sway*.5,top+(home[1]+1)*2/3*ht/46]};
-    if(b.f.back){paper();if(lit)glow(x,lit[0],lit[1],.7*part(b.map,.6,1),WIDE,t,b.map<1)}x.drawImage(b.f.c,X,Y);if(!b.f.back)paper();
+    if(b.f.back){paper();if(lit)glow(x,lit[0],lit[1],.7*part(b.map,.6,1),WIDE,t,b.map<1)}x.drawImage(b.f.c,X,Y);if(!b.f.back)paper();if(b.post&&m>=0)cardsOut(x,tip);
     for(let i=bits.length;i--;){const q=bits[i];q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.k===1){q.vy+=300*dt;if(q.y>FLOOR-14&&q.vy>0){q.y=FLOOR-14;q.vy*=-.35;q.vx*=.5}pin(x,q.x,q.y,.5)}else if(q.k===2){const r=3-q.t*4|0;if(r>0){x.fillStyle='#e8cfa4';x.fillRect(q.x-r|0,q.y-r|0,r*2,r*2)}}else{q.vy+=(26-q.vy)*dt*2;q.vx*=1-dt;const s=Math.sin(q.t*5+q.p)*5;const X=q.x+s|0,Y=q.y|0,f=Math.cos(q.t*5+q.p)>0?1:-1;x.globalAlpha=clamp((2.1-q.t)*3);for(const[c,g]of[['#23152e',1],['#fffaf0',0]]){x.fillStyle=c;for(const[i,j,n]of[[0,0,2],[2*f,-1,2],[4*f,-2,1]])x.fillRect(X+i-g,Y+j-g,n+g*2,1+g*2)}x.globalAlpha=1}if(q.t>(q.k===2?.7:2.1))bits.splice(i,1)}
     // lights out, one bank at a time; only the little house on the map stays lit
-    let d=0;for(const[s,v]of DIM)if(t>s){once('d'+s,fx.clunk);d=v}if(t>S.go+.9)d=mix(.80,1,part(t,S.go+.9,S.end-.2));if(d){x.fillStyle=`rgba(9,6,20,${d})`;x.fillRect(-ox,-oy,w,h)}
+    let d=0;for(const[s,v]of DIM)if(!only&&t>s){once('d'+s,fx.clunk);d=v}if(only)d=part(t,S.end-.45,S.end);else if(t>S.go+.9)d=mix(.80,1,part(t,S.go+.9,S.end-.2));if(d){x.fillStyle=`rgba(9,6,20,${d})`;x.fillRect(-ox,-oy,w,h)}
     if(lit&&!b.f.back)glow(x,lit[0],lit[1],.85+.25*part(t,DIM[0][0],DIM[2][0]),WIDE,t,b.map<1);x.restore();
     if(t<.5){x.fillStyle=`rgba(10,5,8,${1-t/.5})`;x.fillRect(0,0,w,h)}}
   function close(x,w,h){const u=t-A.near,len=A.back-A.near,go=ease(part(u,.25,1.55)),c=B=>{const[X,Y]=place(NEAR,B);return[X+49,Y+34]},a=c(from),b=c(G),z=G?go:1;
@@ -128,4 +140,4 @@ export function makeWall({film,trails,goal,done,fx={}}){
     if(k>0){once('home',fx.home);const q=u-1.95;if(q<.9)for(let i=0;i<14;i++){const g=i/14*TAU,R=8+q*62*(i%2?1:.7);x.globalAlpha=1-q/.9;spark(x,hx+Math.cos(g)*R,hy+Math.sin(g)*R,q<.4?2:1,i%2?'#fff6cc':'#ffc94d')}x.globalAlpha=1}x.restore();
     // the back of his head, looking up
     const f=film.big[0],right=COLS[G]===1,X0=Math.round(w*(right?.30:.62)-f.N/2+(w>243?(right?-50:50):0)),up=h<300?64:112,bob=Math.round(Math.sin(t*2)*1.4);x.drawImage(f.c,X0,h-up+bob-(1-ease(part(u,0,.3)))*-30-22);}
-  return{draw,done:finished,skip(){t=S.end+1},time:()=>t,to(v){t=v},times:{A,S}}}
+  return{draw,done:finished,post:()=>m,skip(){t=S.end+1},time:()=>t,to(v){t=v},times:{A,S}}}
