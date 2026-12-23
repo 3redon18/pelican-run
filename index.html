@@ -138,7 +138,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {makeDresser,FIRST,BABY,SLOTS} from './outfits.js';
 import {makeRoom} from './wardrobe.js';
 import {jukebox} from './music.js';
-import {RING,useRoad,LANE,LENGTH,MAP,mapAt,at,bend,plain,shore,glade,FOG,loadSheets,smallSheets,buildWorld,pxArt,Sheet} from './world.js';
+import {RING,useRoad,LANE,LENGTH,MAP,mapAt,at,bend,plain,shore,glade,coast,FOG,loadSheets,smallSheets,buildWorld,pxArt,Sheet} from './world.js';
 
 // ---------- settings you may want to tune ----------
 const SPEED=[8.8,12.2,14.6];          // metres a second at the start, middle and end of the road
@@ -175,7 +175,7 @@ function pose(ph,roll){for(const w of['wheel','wheel001'])part[w].rotation.z=-ro
 
 // ---------- sound ----------
 const juke=jukebox(()=>ac),SONG={menu:['mailroom',.36],shop:['mailroom',.36],teach:['mailroom',.30],done:['mailroom',.30],over:['mailroom',.30],home:['ride',.16],ready:['ride',.34],run:['ride',.34],pause:['ride',.10],water:['ride',.10]};
-function playSong(){const s=SONG[state];juke.set(s?(s[0]==='ride'?{lions:'savanna',penguins:'tundra',monkeys:'jungle'}[trail]||'ride':s[0]):null,s&&!quiet?s[1]:0)}
+function playSong(){const s=SONG[state];juke.set(s?(s[0]==='ride'?{lions:'savanna',penguins:'tundra',monkeys:'jungle',turtles:'beach'}[trail]||'ride':s[0]):null,s&&!quiet?s[1]:0)}
 let ac,quiet=false; try{quiet=localStorage.getItem('pelican-quiet')==='1'}catch{}
 function tone(f,f2,t,type='sine',g=.12,at=0){if(!ac||quiet)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+t);a.gain.setValueAtTime(g,n);a.gain.exponentialRampToValueAtTime(.0008,n+t);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+t)}
 function whoosh(t,g,f,at=0){if(!ac||quiet)return;const b=ac.createBuffer(1,ac.sampleRate*t,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(PI*i/d.length);const s=ac.createBufferSource(),q=ac.createBiquadFilter(),a=ac.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;a.gain.value=g;s.connect(q).connect(a).connect(ac.destination);s.start(ac.currentTime+at)}
@@ -186,7 +186,7 @@ $('sound').onclick=()=>{quiet=!quiet;showSound();try{localStorage.setItem('pelic
 // ---------- game state ----------
 const test=location.hash==='#test';let trail='bears',endless=false,shown=-1,state='load',dist=6,time=0,speed=0,lane=1,lat=0,fish=0,hearts=HEARTS,safe=0,slow=0,shake=0,fallen=0,air=-1,high=0,queued=0,dip=0,ph=0,clock=0,wait=0,things=[],bits=[],hearty=[],chute=null,sheets,small,live={},world,blob;
 let story=null;try{story=JSON.parse(localStorage.getItem('pelican-story'))}catch{}
-const bird=()=>story?.names?.pelican||'Pelican',shout=()=>story?.shout||'Special delivery!',FAM={bears:'bear',lions:'lion',penguins:'penguin',monkeys:'monkey'},parents=(t=trail)=>{const k=FAM[t],n=story?.names?.[k]||[];return[n[0]||'Papa '+k,n[1]||'Mama '+k]};
+const bird=()=>story?.names?.pelican||'Pelican',shout=()=>story?.shout||'Special delivery!',FAM={bears:'bear',lions:'lion',penguins:'penguin',monkeys:'monkey',turtles:'turtle'},parents=(t=trail)=>{const k=FAM[t],n=story?.names?.[k]||[];return[n[0]||'Papa '+k,n[1]||'Mama '+k]};
 
 // ---------- who is on the road. d is how far ahead they are; where they are depends only on d, so every gap is fair ----------
 // tall ones have to be steered around; everything else can be jumped
@@ -252,20 +252,38 @@ Object.assign(KIND,{
   // the leaves shake, and out shoots a jaguar who is very late for work
   jaguar:{clear:.8,draw(t,d,put){const u=clamp((21-d)/11),w=1-(1-u)**1.7,x=mix(-t.dir*5.3,laneX(t.lane),w);if(d>18&&d<48)put('leafy1',-t.dir*(4.2+.10*Math.sin(clock*26)),0,0,Math.sin(clock*13)>0?1:-1,.86+.06*Math.sin(clock*31));
     if(u>0){if(!t.off){t.off=1;whoosh(.34,.34,1300)}if(u===1&&!t.stop){t.stop=1;whoosh(.2,.16,700)}put('jaguar',x,0,u<1?clock*20:1,t.dir,1.24);if(u<1||d>8)for(let i=0;i<4;i++)if(w>.12*i)put('puff',x-t.dir*(1.1+i*.75),0,i,1,.75+i*.22+.1*Math.sin(clock*20+i))}}}});
+// the beach crowd
+const rolls=x=>((x/3.02*8)%8+8)%8,flopping=(t,d,put,x,k,i)=>{const e=coast(t.s)||t.dir2||1,d1=13+i*1.6,u=clamp((d1+13-d)/13),q=(t.s*3+i*2.6|0)%6*2;if(u<=0){if(d<d1+30)put('splash',e*6.9,i*.3,clock*7,1,.5+.12*Math.sin(clock*7+i));return}
+  if(u<1){if(d>-1){const g=at(t.s+k,x),z=.30+.25*u;blob.put(g.x,g.z,z,z*.8,g.h)}if(u<.35)put('splash',e*6.9,0,u*9,1,1.5);if(!t['f'+i]){t['f'+i]=1;tone(300,620,.12,'sine',.05)}put('flop',mix(e*6.9,x,u),k*u,q+(clock*9|0)%2,-e,1.12,3.1*Math.sin(PI*u)-.6*(1-u))}
+  else{if(!t['g'+i]){t['g'+i]=1;tone(190,90,.09,'triangle',.07)}const v=(clock*2.1+i*.37)%1;put('flop',x,k,q+(clock*6+i|0)%2,(clock*2.1+i*.37|0)%2?1:-1,1.12,.42*Math.sin(PI*v))}};
+Object.assign(KIND,{
+  // out of the sea, over the sand, and flop
+  flop:{clear:.62,draw(t,d,put){flopping(t,d,put,laneX(t.lane),0,0)}},
+  flops:{clear:.62,pair:1,draw(t,d,put){for(let i=0;i<3;i++)flopping(t,d,put,laneX(t.lane)-t.dir*.95*i,(i%2)*.4,i)}},
+  castle:{tall:1,draw(t,d,put){put('castle',laneX(t.lane),0,0,1,.92)}},
+  sandwall:{clear:.62,all:1,draw(t,d,put){put('sandwall',0,0,0,t.dir,1.02)}},
+  gull:{clear:.78,draw(t,d,put){const e=t.lane===0?-1:t.lane===2?1:t.dir,a=e*4.0,b=laneX(t.lane),u=d>27?hops(d,41,35):d>13?0:1,go=d>35&&d<41?hops(d,41,35):d>22&&d<28?hops(d,28,22):d>12&&d<18?hops(d,18,12):-1,out=d>41||d<=22&&d>=18;let x,y=0,f=(clock*1.3+t.s)%2<1.4?0:1,D=-e;
+    if(go>=0){const back=d>22&&d<28;x=back?mix(b,a,go):mix(a,b,go);y=1.05*Math.sin(PI*go);f=3+(clock*11|0)%3;if(back)D=e;if(t.hop!==(d>30?1:back?2:3)){t.hop=d>30?1:back?2:3;tone(1250,820,.13,'sawtooth',.016)}}else x=out?a:b;put('gull',x,0,f,D,1.12,y)}},
+  // somebody has lost their beach ball
+  bball:{clear:.8,draw(t,d,put){const x=side(t,d,.20);put('bball',x,0,rolls(x),1,1.05,.34*Math.abs(Math.sin(clock*4.2+t.s)))}},
+  starfish:{clear:.72,draw(t,d,put){const c=(t.s*3|0)%5,x=laneX(t.lane);put('starfish',x,0,c*2+(clock*3+t.s|0)%2,1,1.22);put('starfish',x+.62*t.dir2,.35,(c+2)%5*2+(clock*3.4|0)%2,1,.62)}},
+  stars:{clear:.72,pair:1,draw(t,d,put){for(let i=0;i<4;i++)put('starfish',laneX(t.lane)+t.dir*(.30-i*.83),(i%2)*.12,(i+(t.s|0))%5*2+(clock*3+(i%2)|0)%2,1,i%2?.88:1.05)}},
+  crabs:{clear:.7,pair:1,draw(t,d,put){const x=side(t,d,.21);put('crab',x,0,clock*12,t.dir,1.05);for(let i=0;i<3;i++)put('crabkid',x-t.dir*(1.2+i*.62),.14*(i%2),clock*15+i*2,t.dir)}}});
 const DANCE=116/60*3;   // three pictures to the beat, so the capybaras keep time with their song
-const WIDE={gorilla:1.35,gorkid:.6,lemurkid:.18,dart:.16,bough:-9,fern:-9,leafy1:-9,snake:1.35,bigsnake:9,polarbear:1.55,spray:-9,splash:-9,snowman:-9,ball:-9,narwhal:1.45,kit:.18,longseal:9,hoglet:.18,duckling:.18,piglet:.18,dog:9,log:9,elephant:1.5,calf:.7,tall0:-9,puff:-9};
+const WIDE={crabkid:.18,starfish:.22,sandwall:9,castle:.55,gorilla:1.35,gorkid:.6,lemurkid:.18,dart:.16,bough:-9,fern:-9,leafy1:-9,snake:1.35,bigsnake:9,polarbear:1.55,spray:-9,splash:-9,snowman:-9,ball:-9,narwhal:1.45,kit:.18,longseal:9,hoglet:.18,duckling:.18,piglet:.18,dog:9,log:9,elephant:1.5,calf:.7,tall0:-9,puff:-9};
 const CAST={bears:{first:['hogs','squirrel','mole','dog','frog','cheese','ducks','badger'],singles:['squirrel','mole','frog','cart','stump','badger','cheese','mole','squirrel'],pairs:['hogs','ducks'],all:'dog'},
   lions:{first:['warthogs','meerkat','gazelles','hippo','log','elephant','ostrich','termite'],singles:['meerkat','boulder','ostrich','termite','meerkat','boulder','ostrich','hippo'],pairs:['warthogs','gazelles','elephant','gazelles'],all:'log'},
   penguins:{first:['foxes','snowman','seal','polar','longseal','slider','walrus'],singles:['snowman','seal','iceblock','snowman','slider','walrus','iceblock','snowman'],pairs:['foxes','polar','foxes'],all:'longseal'},
-  monkeys:{first:['lemurs','toucan','sloth','snake','darts','gorillas','capys','bigsnake'],singles:['toucan','darts','sloth','capy','mosslog','toucan','darts','sloth'],pairs:['lemurs','snake','gorillas','capys','lemurs'],all:'bigsnake'}};
+  monkeys:{first:['lemurs','toucan','sloth','snake','darts','gorillas','capys','bigsnake'],singles:['toucan','darts','sloth','capy','mosslog','toucan','darts','sloth'],pairs:['lemurs','snake','gorillas','capys','lemurs'],all:'bigsnake'},
+  turtles:{first:['crabs','castle','flop','gull','bball','starfish','sandwall','flops','stars'],singles:['flop','castle','gull','bball','starfish','flop','castle','gull','bball'],pairs:['flops','crabs','stars','flops'],all:'sandwall'}};
 let gen=null;
 function populate(){things=[];gen={s:52,free:1,same:0,was:'',seen:new Set()};grow(endless?160:LENGTH-34)}
 function grow(until){let{s,free,same,was,seen}=gen;const{first,singles,pairs,all:ACROSS}=CAST[trail],lanes=[0,1,2];
   while(s<until){const u=endless?Math.min(1,s/1400):s/LENGTH,v=endless?PACE(s):curve(SPEED,u);let gap=v*(endless?ROOM(s):curve(GAP,u));const next=first.find(k=>!seen.has(k)),fresh=next&&s>52+first.indexOf(next)*52;let f=Math.random()<(same?.1:.28)?free:pick(lanes.filter(l=>l!==free));same=f===free?same+1:0;free=f;let blocked=[];
     const add=(kind,l,o={})=>{const K=KIND[kind];things.push({kind,s,lane:l,dir:pick([-1,1]),dir2:0,d0:0,hit:false,...o});blocked.push(l);seen.add(kind);was=kind};
-    const pair=k=>{if(k==='narwhal'){f=free=shore(s)>0?0:2;blocked=f===0?[1,2]:[0,1];const D=-shore(s);add(k,D>0?blocked[1]:blocked[0],{dir:D});blocked=f===0?[1,2]:[0,1];return}if(f===1)f=free=pick([0,2]);if(k==='snake'){blocked=f===0?[1,2]:[0,1];const D=f===0?-1:1,q=blocked;add(k,D>0?q[1]:q[0],{dir:D});blocked=f===0?[1,2]:[0,1];return}const[a,b]=f===0?[1,2]:[0,1],l=k==='elephant'||k==='polar'||k==='gorillas'?(f===0?b:a):pick([a,b]);add(k,l,{dir:l===b?1:-1});blocked=[a,b]};
-    const lone=k=>{if(k==='sloth'&&glade(s))k='mosslog';const l=pick(lanes.filter(q=>q!==f&&!blocked.includes(q)));if(l===undefined)return;add(k,l,k==='frog'?{dir2:l===0?1:l===2?-1:pick([-1,1])}:{})};
-    const kind=fresh&&!(next==='sloth'&&glade(s))?next:trail==='lions'&&!plain(s)&&!plain(s-10)&&was!=='cheetah'&&(!seen.has('cheetah')||Math.random()<.2)?'cheetah':trail==='penguins'&&shore(s)&&shore(s)===shore(s-14)&&shore(s)===shore(s+8)&&(endless||s<LENGTH-40)&&was!=='narwhal'&&(!seen.has('narwhal')||Math.random()<.42)?'narwhal':trail==='monkeys'&&s>150&&!glade(s)&&!glade(s-10)&&was!=='jaguar'&&(!seen.has('jaguar')||Math.random()<.16)?'jaguar':Math.random()<.13&&was!==ACROSS&&u>.2?ACROSS:Math.random()<.30?pick(pairs):pick(singles.filter(k=>k!==was));
+    const wet=trail==='turtles'&&coast(s)&&coast(s)===coast(s-14)&&(endless||s<LENGTH-42);const pair=k=>{if(k==='flops'&&!wet)k=pick(['crabs','stars']);if(k==='narwhal'){f=free=shore(s)>0?0:2;blocked=f===0?[1,2]:[0,1];const D=-shore(s);add(k,D>0?blocked[1]:blocked[0],{dir:D});blocked=f===0?[1,2]:[0,1];return}if(f===1)f=free=pick([0,2]);if(k==='snake'){blocked=f===0?[1,2]:[0,1];const D=f===0?-1:1,q=blocked;add(k,D>0?q[1]:q[0],{dir:D});blocked=f===0?[1,2]:[0,1];return}const[a,b]=f===0?[1,2]:[0,1],l=k==='elephant'||k==='polar'||k==='gorillas'?(f===0?b:a):pick([a,b]);add(k,l,{dir:l===b?1:-1});blocked=[a,b]};
+    const lone=k=>{if(k==='sloth'&&glade(s))k='mosslog';if(k==='flop'&&!wet)k=pick(['starfish','bball','castle'].filter(q=>q!==was));const l=pick(lanes.filter(q=>q!==f&&!blocked.includes(q)));if(l===undefined)return;add(k,l,k==='frog'?{dir2:l===0?1:l===2?-1:pick([-1,1])}:{})};
+    const kind=fresh&&!(next==='sloth'&&glade(s))&&!(/^flop/.test(next)&&!wet)?next:trail==='lions'&&!plain(s)&&!plain(s-10)&&was!=='cheetah'&&(!seen.has('cheetah')||Math.random()<.2)?'cheetah':trail==='penguins'&&shore(s)&&shore(s)===shore(s-14)&&shore(s)===shore(s+8)&&(endless||s<LENGTH-40)&&was!=='narwhal'&&(!seen.has('narwhal')||Math.random()<.42)?'narwhal':trail==='monkeys'&&s>150&&!glade(s)&&!glade(s-10)&&was!=='jaguar'&&(!seen.has('jaguar')||Math.random()<.16)?'jaguar':Math.random()<.13&&was!==ACROSS&&u>.2?ACROSS:Math.random()<.30?pick(pairs):pick(singles.filter(k=>k!==was));
     if(kind===ACROSS){add(ACROSS,1);blocked=[];for(let i=-2;i<=2;i++)things.push({kind:'fish',s:s+i*v*JUMP_TIME*.2,x:laneX(f),lift:JUMP_HEIGHT*(1-i*i*.16)});gap+=v*.3}
     else{KIND[kind].pair?pair(kind):lone(kind);if(!KIND[kind].pair&&!fresh&&Math.random()<mix(.35,.97,u))lone(pick(singles.filter(k=>(k!==kind||k==='snowman')&&k!=='frog')));
       if(Math.random()<.7){const n=3+(Math.random()*3|0);for(let i=0;i<n;i++)things.push({kind:'fish',s:s-(n-1)*.8+i*1.6,x:laneX(f),lift:0})}}
@@ -303,7 +321,17 @@ const jungle=[],dashes=[],flocks=[];{let party=-1;for(let s=14,q=0;s<RING-30;s+=
   else if(k===4)for(let i=0;i<2;i++)dart(3.3,i);else if(k===5)jungle.push({n:'toucan',f:1.1,z:1,s,e,x:3.5,o:rand(6),walk:0});else jungle.push({n:'capy',f:DANCE,z:.95,s,e,x:3.8,o:0,walk:0})}
   for(let s=70;s<RING-20;s+=rand(110,160)){while(glade(s)||glade(s+8))s+=3;dashes.push({s,e:Math.random()<.5?1:-1,t:-1})}
   for(let s=30,q=0;s<RING-10;s+=rand(30,48),q++)flocks.push({s,e:q%2?1:-1,t:-1,n:2+(rand(0,3)|0),k:q,with:q%3===2})}
-const TOWNS={bears:forest,lions:savanna,penguins:tundra,monkeys:jungle};let friends=forest;
+// the beach's neighbours. And is that who it looks like, out on the waves?
+const beach=[],seagulls=[],truant={s:541,t:-1};{let q=0;for(let s=14;s<RING-30;s+=rand(5.5,9),q++){const C=coast(s),e=C?(q%5<2?C:-C):q%2?1:-1,k=q%6;
+  if(e===C){if(coast(s-9)===C&&coast(s+9)===C)beach.push({n:'dolphin',z:rand(.95,1.25),s,e,x:rand(11,16),o:rand(9),leap:1});continue}
+  if(k===0)for(let i=0;i<4;i++)beach.push({n:i?'crabkid':'crab',f:i?14:11,z:1,s:s+.12*i,e,x:4.4+(i&&.8+i*.62),o:i*2,march:1});
+  else if(k===1)for(let i=0;i<3;i++)beach.push({n:'gull',gull:1,z:rand(.9,1.05),s:s+rand(-1,1),e,x:3.6+i*.9,o:rand(9)});
+  else if(k===2)beach.push({n:'bball',ball:1,z:1,s,e,x:4.6,o:rand(6)});
+  else if(k===3)for(let i=0;i<3;i++)beach.push({n:'starfish',star:(q+i*2)%5,z:.95-.15*i,s:s+i*.3,e,x:3.5+i*.8,o:i});
+  else beach.push({n:'gull',gull:1,z:1,s,e,x:rand(3.4,4.2),o:rand(9)})}
+  truant.e=coast(truant.s);
+  for(let s=36,q=0;s<RING-10;s+=rand(34,52),q++)seagulls.push({s,e:q%2?1:-1,t:-1,n:2+(q%2),k:q,with:q%3===1})}
+const TOWNS={bears:forest,lions:savanna,penguins:tundra,monkeys:jungle,turtles:beach};let friends=forest;
 const flies=Array.from({length:46},(_,i)=>({s:10+i*20+rand(-6,6),x:rand(-4,4),y:rand(.9,2.4),o:rand(9)}));
 
 // ---------- signs, hearts and the speech bubble ----------
@@ -326,8 +354,8 @@ const mapC=document.createElement('canvas');mapC.width=MAP.w+2;mapC.height=MAP.h
 const stamp=(x,rows,X,Y,c)=>rows.forEach((r,j)=>[...r].forEach((k,i)=>{if(c[k]){x.fillStyle=c[k];x.fillRect(X+i,Y+j,1,1)}}));
 const HOME=['.....kk.....','....kyyk....','..kkyyyykk..','kkyyyyyyyykk','kyyyyyyyyyyk','.kccccccccck','.kcllccdddck','.kcllccdddck','.kccccccdddk','.kkkkkkkkkk.'],HC={k:'#23152e',y:'#e2a640',c:'#fff4d8',l:'#ffd257',d:'#b8402c'};
 function drawPaper(){paperFor=trail;const lions=trail==='lions';paper=document.createElement('canvas');paper.width=mapC.width;paper.height=mapC.height;const x=paper.getContext('2d'),w=MAP.w,h=MAP.h,R=(a,b,c,d,f)=>{x.fillStyle=f;x.fillRect(a,b,c,d)};R(0,0,w+2,h+2,'#23152e');R(1,1,w,h,'#c99a58');R(2,2,w-2,h-2,'#f6e3b4');for(const f of[.25,.5,.75]){R(1+w*f|0,2,1,h-2,'#e6cb92');R((1+w*f|0)+1,2,2,h-2,'#fbedc6')}R(2,h/2|0,w-2,1,'#e6cb92');
-  for(let q=0;q<=1;q+=.002){const[a,b]=mapAt(q);R(a|0,b|0,3,3,{lions:'#e0a070',penguins:'#9dbbe4',monkeys:'#d09460'}[trail]||'#dcb36e')}
-  if(lions)return savannaPaper(x);if(trail==='penguins')return tundraPaper(x);if(trail==='monkeys')return junglePaper(x);
+  for(let q=0;q<=1;q+=.002){const[a,b]=mapAt(q);R(a|0,b|0,3,3,{lions:'#e0a070',penguins:'#9dbbe4',monkeys:'#d09460',turtles:'#d49a5a'}[trail]||'#dcb36e')}
+  if(lions)return savannaPaper(x);if(trail==='penguins')return tundraPaper(x);if(trail==='monkeys')return junglePaper(x);if(trail==='turtles')return beachPaper(x);
   const tr=['..k..','.kgk.','.kgk.','kgggk','kgGgk','.kbk.'];for(const[a,b,g]of[[5,37,0],[47,36,1],[59,10,0],[62,48,1],[33,4,1],[9,14,0],[52,49,0],[88,46,1],[70,14,0],[8,45,1],[74,50,0],[28,42,0],[66,27,1]])stamp(x,tr,a,b,g?{k:'#7a4a18',g:'#e09438',G:'#b8681e',b:'#6b4326'}:{k:'#3a4a22',g:'#7fae3e',G:'#5f8a2e',b:'#6b4326'});
   stamp(x,['.kkkkkk.','kbbbbbbk','kbwwbbbk','.kkkkkk.'],49,56,{k:'#3a6a8a',b:'#7ec8e4',w:'#e8f8ff'});stamp(x,['k......k','kpp....k','krrrrrrk','krrrrrrk','k......k'],3,56,{k:'#a8641c',p:'#fff6dc',r:'#d8342c'});stamp(x,HOME,76,7,HC)}
 const DEN=['....kkkk....','..kkrrrrkk..','.krrrrrrrrk.','.kyyyyyyyyk.','kyyyyyyyyyyk','kkkkkkkkkkkk','krrrkddkrrrk','krrkddddkrrk','krrkddddkrrk','kkkkkkkkkkkk'],DC={k:'#23152e',r:'#d07a46',y:'#f0c860',d:'#3f8f9a'};
@@ -344,6 +372,12 @@ function junglePaper(x){const w=MAP.w,h=MAP.h,im=x.getImageData(2,2,w-2,h-2),d=i
   for(const[a,b]of[[2,3],[20,20],[30,25],[2,42],[34,44],[52,10],[50,30],[66,42],[86,28],[84,54],[74,2],[32,1],[56,40]])stamp(x,tr,a,b,C);for(const[a,b]of[[22,44],[52,2],[70,22],[38,57],[88,42]])stamp(x,pm,a,b,C);for(const[a,b]of[[36,32],[4,34],[48,42],[68,60],[84,36],[26,3],[62,28]])stamp(x,lf,a,b,C);
   const sn=['.kk....kk...','kggk..kggk..','kgkgkkgkkgkk','.k.kggk..kge','....kk....kk'],mc=['kk......','kbbk....','.kyrkkk.','kkrrrrwk','.kkkrrk.','....kk..'],bf=['bb.bb','blkbl','.bkb.'];stamp(x,sn,18,3,{k:'#23152e',g:'#f0a02c',e:'#23152e'});stamp(x,mc,54,20,{k:'#23152e',b:'#2f6fe0',y:'#ffc62e',r:'#e02c24',w:'#fff6ea'});for(const[a,b]of[[40,5],[24,30],[72,34],[58,47]])stamp(x,bf,a,b,{b:'#1c6cf0',l:'#74d4ff',k:'#101a3c'});
   stamp(x,['k......k','kpp....k','krrrrrrk','krrrrrrk','k......k'],3,57,{k:'#7a3a18',p:'#ffffff',r:'#d8342c'});stamp(x,HUT,77,6,HT)}
+function beachPaper(x){const w=MAP.w,h=MAP.h;
+  const blue=(a,b)=>{const e=a<b?0:1;return e},C={k:'#23152e',r:'#e8453c',w:'#fffaf0',y:'#ffc62e',b:'#2f8fd8',p:'#ff9ab0',g:'#5fa83e',G:'#3f8038',t:'#8a5a32',s:'#e0b060',o:'#ff8a4a'};
+  {const im=x.getImageData(2,2,w-4,h-4),d=im.data,W=w-4;for(let j=0;j<h-4;j++)for(let i=0;i<W;i++){const u=i+Math.sin(j*.22)*2.2+Math.sin(j*.6)*.8,edge=Math.min(u-W+9,99),v=j+Math.sin(i*.2)*1.6,low=v-(h-4)+5,top=i>40&&i<56?-99:-99,q=Math.max(edge,low,top),o=(j*W+i)*4;if(d[o]>225&&d[o+1]>195)if(q>1.4){const f=(i*3+j*7)%23<3;d[o]=f?150:96;d[o+1]=f?222:196;d[o+2]=f?238:222}else if(q>0){d[o]=255;d[o+1]=255;d[o+2]=255}}x.putImageData(im,2,2)}
+  const sun=['..kkk..','.krwrk.','krwrwrk','kkkkkkk','...t...','...t...','..kkk..'],pm=['.GG.GG.','GggGggG','GgGtGgG','.G.t.G.','...t...','...t...'],st=['...k...','.kkokk.','kooook.','.kook..','.kk.kk.'],cs=['k.k.k.k','kskskzk'.replace('z','s'),'ksssssk','kskkksk','kskkksk','kkkkkkk'],cr=['r.....r','rr...rr','.rrrrr.','rrrrrrr','r.r.r.r'],sl=['...k....','..wkb...','.wwkbb..','wwwkbbb.','kkkkkkkk','.krrrrk.'],ba=['.kkk.','krwbk','kywrk','kbwyk','.kkk.'];
+  for(const[a,b]of[[4,19],[60,29],[24,44],[86,4]])stamp(x,sun,a,b,C);for(const[a,b]of[[44,6],[18,20],[3,28],[27,22],[60,3],[40,30],[86,40],[4,57],[58,54],[76,45]])stamp(x,pm,a,b,C);for(const[a,b]of[[24,2],[42,38],[74,25]])stamp(x,cs,a,b,C);for(const[a,b]of[[33,48],[2,38],[66,24]])stamp(x,cr,a,b,C);for(const[a,b]of[[54,8],[14,46],[90,33]])stamp(x,st,a,b,C);stamp(x,ba,62,36,C);stamp(x,ba,44,56,C);
+  stamp(x,['k......k','kpp....k','krrrrrrk','krrrrrrk','k......k'],3,14,{k:'#7a3a18',p:'#ffffff',r:'#d8342c'});stamp(x,['.....y....','....kk....','...kwwk...','...kwppk..','..kwwwwk..','..kppwwwk.','.kwwpppwk.','.kwwwwwppk','kwwkbbkwwk','kpwkbbkwwk','kkkkkkkkkk'],78,45,{k:'#23152e',w:'#fff0dc',p:'#f2836a',b:'#2a8f98',y:'#ffc62e'})}
 function savannaPaper(x){const ac=['..kkkkkk..','.kgggggGk.','kggGgggGGk','.kkkbkkkk.','...kbk....','....kbk...','....kbk...'],dead=['k...k..','.k.k.k.','..kk.k.','...kk..','...k...','...k...','..kkk..'],el=['.kkkk....','kggggkkk.','kgggggggk','kggggggek','kgkkkgkgk','kgk.kgkgk','.k...k.k.'],A={k:'#6a4a1e',g:'#a8a03c',G:'#88802c',b:'#8a5a32'};
   for(const[a,b]of[[50,8],[4,30],[34,41],[66,38],[70,54],[26,20],[86,9]])stamp(x,ac,a,b,A);for(const[a,b]of[[46,26],[6,48],[62,14],[36,45],[90,28]])stamp(x,dead,a,b,{k:'#3a2830'});for(const[a,b]of[[66,45],[57,8],[9,20]])stamp(x,el,a,b,{k:'#4a4a60',g:'#a8aec2',e:'#4a4a60'});
   x.fillStyle='#c89838';for(const[a,b]of[[12,38],[28,27],[45,36],[52,57],[74,32],[78,14],[40,5],[14,58],[60,58],[88,56]])for(const i of[0,2,4])x.fillRect(a+i,b-(i===2),1,3);
@@ -355,7 +389,7 @@ function sizeMap(){const k=innerWidth>760?3:Math.min(2.5,(innerWidth-40)/mapC.wi
 function toggleMap(){if(!open){open=true;drawMap();$('map').classList.remove('shut');$('map').hidden=false;$('mapb').hidden=true;$('mapb').setAttribute('aria-expanded','true')}else{open=false;$('map').classList.add('shut');clearTimeout(mapT);mapT=setTimeout(()=>{if(!open){$('map').hidden=true;$('mapb').hidden=false}},calm?0:260);$('mapb').setAttribute('aria-expanded','false')}whoosh(.18,.22,open?2200:1500)}
 $('mapb').onclick=$('map').onclick=toggleMap;
 
-const NEST={lions:'cubextra',penguins:'chickextra',monkeys:'monkeyextra'},EXTRA=Object.values(NEST);
+const NEST={lions:'cubextra',penguins:'chickextra',monkeys:'monkeyextra',turtles:'turtleextra'},EXTRA=Object.values(NEST);
 // ---------- playing ----------
 function reset(s){for(const f of savanna)met.delete(f);since=-99;$('hip').hidden=true;$('pitch').hidden=true;offered=null;dist=s;lat=0;lane=1;time=0;speed=0;fish=0;hearts=HEARTS;safe=slow=shake=fallen=high=queued=dip=0;air=-1;chute=null;bits=[];hearty=[];lean.rotation.set(0,0,0);lean.position.y=0;drawHearts();$('fishn').textContent=0}
 // story rides carry a baby home; endless rides are just him, his bike and the open road
@@ -363,12 +397,12 @@ let worlds={};
 function setMode(e,t=trail){endless=e;trail=t;friends=TOWNS[t];const k=t+(e?'-ring':'');if(!worlds[k])worlds[k]=buildWorld(scene,packs[t],small,e,t);useRoad(t,e);world=worlds[k];for(const n in worlds)if(n!==k)worlds[n].show(false);world.show(true);if(paperFor!==t)drawPaper();dressBaby(t);for(const n of[...BABY,...EXTRA])if(part[n]){const own=part[NEST[t]];part[n].visible=!e&&(['cub','cubface','cubdark'].includes(n)?!own:n.endsWith('extra')?part[n]===own:true)}$('side').hidden=e;$('metres').hidden=!e;shown=-1}
 // each trail's pictures are fetched once, the first time they are wanted
 const packs={},fetching={};
-const pack=t=>fetching[t]??=Promise.all([loadSheets(t),t==='bears'||litter?0:import('./babies.js').then(m=>{litter=m.default})]).then(([o])=>{for(const n in o)if(MOVES.has(n))live[n]??=o[n].live(scene,n==='kit'||n==='dart'||n==='lemurkid'||n==='capy'||n==='slider'||n==='piglet'||n==='gazelle'||n==='hoglet'||n==='duckling'?70:n==='fish'?60:36);packs[t]=o;return o}).catch(e=>{delete fetching[t];throw e});
-const MOVES=new Set(['hog','hoglet','duck','duckling','squirrel','mole','frog','badger','cheese','cart','stump','dog','fish','rabbit','bear0','bear1','elephant','calf','cheetah','tall0','gazelle','warthog','piglet','hippo','meerkat','ostrich','giraffe','boulder','log','termite','lion0','lion1','polarbear','fox','kit','narwhal','seal','walrus','slider','iceblock','longseal','snowman','penguin0','penguin1','gorilla','gorkid','jaguar','lemur','lemurkid','toucan','macaw0','macaw1','sloth','bough','capy','dart','snake','bigsnake','mosslog','fern','leafy1','monkey0','monkey1']);
+const pack=t=>fetching[t]??=Promise.all([loadSheets(t),t==='bears'||litter?0:import('./babies.js').then(m=>{litter=m.default})]).then(([o])=>{for(const n in o)if(MOVES.has(n))live[n]??=o[n].live(scene,n==='kit'||n==='dart'||n==='starfish'||n==='crabkid'||n==='lemurkid'||n==='capy'||n==='slider'||n==='piglet'||n==='gazelle'||n==='hoglet'||n==='duckling'?70:n==='fish'?60:36);packs[t]=o;return o}).catch(e=>{delete fetching[t];throw e});
+const MOVES=new Set(['hog','hoglet','duck','duckling','squirrel','mole','frog','badger','cheese','cart','stump','dog','fish','rabbit','bear0','bear1','elephant','calf','cheetah','tall0','gazelle','warthog','piglet','hippo','meerkat','ostrich','giraffe','boulder','log','termite','lion0','lion1','polarbear','fox','kit','narwhal','seal','walrus','slider','iceblock','longseal','snowman','penguin0','penguin1','gorilla','gorkid','jaguar','lemur','lemurkid','toucan','macaw0','macaw1','sloth','bough','capy','dart','snake','bigsnake','mosslog','fern','leafy1','monkey0','monkey1','flop','castle','sandwall','gull','bball','starfish','crab','crabkid','dolphin','stork','turtle0','turtle1']);
 // the baby on his back: a bear cub, or a golden lion cub with round ears, a tuft of mane and a tail
 let babyIs='bears';
 let litter=null;
-function nest(t){const n=NEST[t],d=litter?.[{lions:'lion',penguins:'chick',monkeys:'monkey'}[t]];if(!n||!d||part[n]||!part.cub)return;
+function nest(t){const n=NEST[t],d=litter?.[{lions:'lion',penguins:'chick',monkeys:'monkey',turtles:'turtle'}[t]];if(!n||!d||part[n]||!part.cub)return;
   const raw=(b,T)=>new T(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer),q=raw(d.v,Uint16Array),c=raw(d.c,Uint8Array),V=new Float32Array(q.length),C=new Float32Array(q.length);for(let i=0;i<q.length;i++){V[i]=d.lo[i%3]+(d.hi[i%3]-d.lo[i%3])*q[i]/65535;C[i]=(c[i]/255)**2}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(V,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setIndex(new THREE.BufferAttribute(raw(d.f,Uint16Array),1));g.computeVertexNormals();
   const o=new THREE.Group();o.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.9,side:2})));
@@ -412,7 +446,7 @@ function over(){state='over';const m=Math.max(0,dist-6|0);$('metres').textConten
 function arrive(){state='home';wait=0;bubble();if(open)toggleMap();$('pause').hidden=true;[523,659,784,1047].forEach((f,i)=>tone(f,f,.3,'triangle',.09,i*.13));for(let i=0;i<16;i++)hearty.push({x:rand(-1.6,1.6),y:rand(1.4,2.4),t:-i*.13,o:rand(6)})}
 // ---------- post from the Stork: one card per delivery, pinned to a board ----------
 // trails open one after another
-const READY=['bears','lions','penguins','monkeys'],opened=t=>READY.includes(t)&&(t==='bears'||!!story?.allTrails||log().includes(READY[READY.indexOf(t)-1])),upNext=()=>READY.find(t=>opened(t)&&!log().includes(t))||trail,starsOf=t=>t==='bears'?+story?.stars||0:+story?.star?.[t]||0,PLACE={bears:'Forest',lions:'Savanna',penguins:'Tundra',monkeys:'Jungle'};
+const READY=['bears','lions','penguins','monkeys','turtles'],opened=t=>READY.includes(t)&&(t==='bears'||!!story?.allTrails||log().includes(READY[READY.indexOf(t)-1])),upNext=()=>READY.find(t=>opened(t)&&!log().includes(t))||trail,starsOf=t=>t==='bears'?+story?.stars||0:+story?.star?.[t]||0,PLACE={bears:'Forest',lions:'Savanna',penguins:'Tundra',monkeys:'Jungle',turtles:'Beach'};
 const myCards=()=>Array.isArray(story?.cards)?story.cards:[],keep=o=>{story={...story,...o};try{localStorage.setItem('pelican-story',JSON.stringify(story))}catch{}},
   // every delivery in order; players from before this list was kept have at least one if they hold stars
   log=()=>Array.isArray(story?.log)?story.log:story?.stars?['bears']:[],waiting=()=>due(log(),myCards()),mail=()=>waiting().length>0,purse=()=>+story?.fish||0;
@@ -496,11 +530,14 @@ function update(dt){
     if(t.kind==='fish'){if(t.got)continue;const q=at(t.s,t.x);live.fish.put(q.x,.75+t.lift+.08*Math.sin(clock*4+t.s),q.z,0,1,1);if(run&&Math.abs(d+.2)<.95&&Math.abs(t.x-lat)<.8&&Math.abs(t.lift-high)<.85){t.got=true;fish++;$('fishn').textContent=fish;tone(740,1180,.13,'sine',.12);tone(1100,1560,.12,'sine',.08,.06)}continue}
     if(t.kind==='hippo')spot(t,d);const K=KIND[t.kind],s=t.s+(K.creep||0)*d;let hitX=1e9;t.at=null;K.draw(t,d,(n,x,ds,f,flip,size,y=0)=>{const q=show(n,s,x,ds,f,flip,size,y,WIDE[n]===-9&&n!=='snowman'?0:1);t.at??=q;hitX=Math.min(hitX,Math.abs(x-lat)-(WIDE[n]??.42))});
     if(run&&!t.hit&&safe<=0&&d<.85&&d>-.75&&hitX<.36&&(K.tall||high<K.clear))bump(t)}
-  for(const f of friends){const d=endless?(((f.s-dist+10)%RING)+RING)%RING-10:f.s-dist;if(d>66||d<-7||(!endless&&f.s>LENGTH-12))continue;if(playing&&f.n==='hippo')spot(f,d);if(f.leap){const c=((clock*.24+f.o)%1)*2.6;if(c<1){show('narwhal',f.s,f.e*(f.x+3.5-c*7),0,c<.36?0:c<.64?1:2,-f.e,f.z,-2.3+4*Math.sin(PI*c),0)}for(const[a,b]of[[0,.3],[.86,1.2]])if(c>a&&c<b)show('splash',f.s,f.e*(f.x+(a?-3.3:3.3)),0,(c-a)*9,1,1.5,0,0);continue}if(f.dart!==undefined){const u=(clock*.9+f.o)%2,k=u<1?Math.sin(PI*u):0;show('dart',f.s,f.e*f.x,0,f.dart*3+(k>.12?2:u>1.85||u<.05?1:0),-f.e,f.z,k*.42);continue}if(f.march){show(f.n,f.s,f.e*(f.x-(f.x>8?1.3:.7)+d*.10),0,clock*f.f+f.o,-f.e,f.z);continue}const w=f.walk?Math.sin(clock*.55+f.o)*f.walk:0,go=f.walk?(Math.cos(clock*.55+f.o)>0?1:-1):-f.e;show(f.n,f.s,f.e*f.x+w,0,f.f?clock*f.f+f.o:0,f.face||go,f.z)}
+  for(const f of friends){const d=endless?(((f.s-dist+10)%RING)+RING)%RING-10:f.s-dist;if(d>66||d<-7||(!endless&&f.s>LENGTH-12))continue;if(playing&&f.n==='hippo')spot(f,d);if(f.leap){const c=((clock*.24+f.o)%1)*2.6;if(c<1){show(f.n,f.s,f.e*(f.x+3.5-c*7),0,c<.36?0:c<.64?1:2,-f.e,f.z,-2.3+4*Math.sin(PI*c),0)}for(const[a,b]of[[0,.3],[.86,1.2]])if(c>a&&c<b)show('splash',f.s,f.e*(f.x+(a?-3.3:3.3)),0,(c-a)*9,1,1.5,0,0);continue}if(f.gull){const u=(clock*.35+f.o)%3,k=u<.35?Math.sin(PI*u/.35):0;show('gull',f.s,f.e*(f.x+.5*Math.sin(f.o)),0,k>0?3+(clock*11|0)%3:(clock*1.2+f.o)%2<1.4?0:1,-f.e,f.z,k*.8);continue}if(f.ball){const x=f.e*(f.x+.9*Math.sin(clock*.9+f.o));show('bball',f.s,x,0,rolls(x),1,f.z,.5*Math.abs(Math.sin(clock*3+f.o)));continue}if(f.star!==undefined){show('starfish',f.s,f.e*f.x,0,f.star*2+(clock*3+f.o|0)%2,1,f.z);continue}if(f.dart!==undefined){const u=(clock*.9+f.o)%2,k=u<1?Math.sin(PI*u):0;show('dart',f.s,f.e*f.x,0,f.dart*3+(k>.12?2:u>1.85||u<.05?1:0),-f.e,f.z,k*.42);continue}if(f.march){show(f.n,f.s,f.e*(f.x-(f.x>8?1.3:.7)+d*.10),0,clock*f.f+f.o,-f.e,f.z);continue}const w=f.walk?Math.sin(clock*.55+f.o)*f.walk:0,go=f.walk?(Math.cos(clock*.55+f.o)>0?1:-1):-f.e;show(f.n,f.s,f.e*f.x+w,0,f.f?clock*f.f+f.o:0,f.face||go,f.z)}
   // a whole herd of gazelles pours across the plains, far enough ahead to be nothing but lovely
   if(trail==='lions'&&playing)for(const h of herds){let d=endless?(((h.s-dist+10)%RING)+RING)%RING-10:h.s-dist;if(!endless&&h.s>LENGTH-40)continue;if(d>42||d<3){h.t=-1;continue}if(h.t<0)h.t=clock;const T=clock-h.t;for(let i=0;i<h.n;i++){const x=-h.e*(26-T*24+i*1.55+Math.sin(i*5)*.6);if(Math.abs(x)<40)show('gazelle',h.s,x,Math.sin(i*2.7)*2.2,clock*12+i*1.9,h.e,1.12+.12*Math.sin(i*7))}}
   // and every so often two of them race clean across, grass to grass, chasing nothing in particular
   const sprint={lions:[races,'cheetah'],monkeys:[dashes,'jaguar']}[trail];if(sprint&&playing)for(const h of sprint[0]){const d=endless?(((h.s-dist+10)%RING)+RING)%RING-10:h.s-dist;if(!endless&&h.s>LENGTH-60)continue;if(d>23||d<3){h.t=-1;continue}if(h.t<0){h.t=clock;whoosh(.4,.16,1100)}for(let i=0;i<2;i++){const x=-h.e*(7-(clock-h.t)*17+i*2.7);if(Math.abs(x)<7){show(sprint[1],h.s,x,i*.5,clock*20+i*2,h.e,1.22);for(let q=0;q<3;q++)show('puff',h.s,x-h.e*(1.2+q*.8),i*.5,q+1,1,.8+q*.2)}}}
+  if(trail==='turtles'&&playing){for(const h of seagulls){const d=endless?(((h.s-dist+10)%RING)+RING)%RING-10:h.s-dist;if(!endless&&h.s>LENGTH-30)continue;if(d>40||d<(h.with?-50:4)){h.t=-1;continue}if(h.t<0){h.t=clock;if(run)for(const q of[0,.22,.40])tone(1300,900,.14,'sawtooth',.012,q)}const T=clock-h.t;for(let i=0;i<h.n;i++){const f=3+((clock*(i%2?7:8)+i)|0)%3,y=3.2+.6*i+.25*Math.sin(clock*1.7+i*2);if(h.with){const a=6+T*2.8+i*1.8;if(a<46)show('gull',dist,h.e*(3.2-T*.6+i*.9),a,f,-h.e,1.05,y,0)}else{const x=-h.e*(15-T*5+i*1.8);if(Math.abs(x)<17)show('gull',h.s,x,Math.sin(i*2.7)*1.5,f,h.e,1.1,y,0)}}}
+    // called in sick, did he
+    {const h=truant,d=endless?(((h.s-dist+10)%RING)+RING)%RING-10:h.s-dist;if(d>36||d<-30)h.t=-1;else{if(h.t<0)h.t=clock;const T=clock-h.t,x=h.e*(9.9-T*.42),a=d+T*6.6;if(a>3&&T<5.2)show('stork',h.s-6+T*6.6,x,0,0,-h.e,1.45,-.16+.14*Math.sin(clock*2.6),0)}}}
   // macaws: some cross overhead, and some fly along with you for a while
   if(trail==='monkeys'&&playing)for(const h of flocks){const d=endless?(((h.s-dist+10)%RING)+RING)%RING-10:h.s-dist;if(!endless&&h.s>LENGTH-30)continue;if(d>40||d<(h.with?-60:4)){h.t=-1;continue}if(h.t<0){h.t=clock;h.d=dist;if(run)for(const q of[0,.16,.38])tone(1150,760,.10,'sawtooth',.016,q)}const T=clock-h.t;
     for(let i=0;i<h.n;i++){const n='macaw'+(h.k+i)%2,f=clock*11+i*2.3,y=2.7+.55*(i%3)+.22*Math.sin(clock*2+i*2);if(h.with){const a=6+T*3.2+i*1.9;if(a<46)show(n,dist,h.e*(3.1-T*.62+i*.9),a,f,-h.e,1.05,y+.2,0)}else{const x=-h.e*(15-T*6.2+i*1.7);if(Math.abs(x)<17)show(n,h.s,x,Math.sin(i*2.7)*1.5,f,h.e,1.15,y,0)}}}
@@ -511,7 +548,7 @@ function update(dt){
   if(!endless&&dist>LENGTH-90){const joy=state==='home'||state==='done';for(const e of[0,1])show(FAM[trail]+e,LENGTH+3.4,(e?1:-1)*1.55,0,clock*(joy?9:4)+e*4,1,.80,joy?Math.abs(Math.sin(clock*6+e))*.28:0)}
   for(let i=bits.length;i--;){const b=bits[i];b.t+=dt;if(b.t>2.4){bits.splice(i,1);continue}b.vy-=dt*4;const f=Math.exp(-dt*1.6);b.vx*=f;b.vz*=f;b.x+=b.vx*dt;b.z+=b.vz*dt;b.y=Math.max(.05,b.y+b.vy*dt);live.feather.put(b.x,b.y,b.z,0,(b.t*4+b.o|0)%2?1:-1,1)}
   for(const q of hearty){q.t+=dt;if(q.t<0||q.t>1.9)continue;const a=at(LENGTH+1.6,q.x+Math.sin(q.t*3+q.o)*.25);live.heart.put(a.x,q.y+q.t*1.1,a.z,0,1,.9)}
-  if(chute){chute.t+=dt;const a=at(dist+.8,lat+Math.sin(chute.t*1.6)*.7);live[{lions:'chuteLion',penguins:'chuteChick',monkeys:'chuteMonkey'}[trail]||'chute'].put(a.x,Math.max(.1,1.6+1.7*Math.sin(Math.min(1,chute.t/2.6)*PI*.86)),a.z,0,1,1)}
+  if(chute){chute.t+=dt;const a=at(dist+.8,lat+Math.sin(chute.t*1.6)*.7);live[{lions:'chuteLion',penguins:'chuteChick',monkeys:'chuteMonkey',turtles:'chuteTurtle'}[trail]||'chute'].put(a.x,Math.max(.1,1.6+1.7*Math.sin(Math.min(1,chute.t/2.6)*PI*.86)),a.z,0,1,1)}
   offer();for(const n in live)live[n].done();blob.done();
   // camera: beside him for the hello, behind him for the ride, and it swings round the bends with the road
   shake*=Math.exp(-dt*6);const front=state==='menu'||state==='teach'||state==='load'||(state==='ready'&&wait<1.35),home=state==='home'||state==='done',tall=camera.aspect<.8;let c,l;
@@ -579,8 +616,8 @@ try{
   // the baby's parachute, for when the hearts run out
   const under=async src=>{const ci=await new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=src}),cc=document.createElement('canvas');cc.width=64;cc.height=104;const x=cc.getContext('2d');for(let j=0;j<30;j++)for(let i=0;i<60;i++){const a=(i-29.5)/29,b=(29-j)/28;if(a*a+b*b<=1){const e=a*a+b*b>.88;x.fillStyle=e?'#23152e':((a+1)*3|0)%2?'#e8453c':'#fff4d8';x.fillRect(i+2,j+1,1,1)}}x.fillStyle='#23152e';for(let k=0;k<26;k++)for(const q of[3,20,43,60])x.fillRect(q+(32-q)*k/26|0,30+k,1,1);x.drawImage(ci,0,0,64,64,0,40,64,64);
     const tex=new THREE.CanvasTexture(cc);tex.colorSpace=THREE.SRGBColorSpace;tex.magFilter=tex.minFilter=THREE.NearestFilter;return new Sheet(tex,64,104,1,56,0)};
-  [sm.chute,sm.chuteLion,sm.chuteChick,sm.chuteMonkey]=await Promise.all(['bundle','bundle-lion','bundle-chick','bundle-monkey'].map(n=>under(`animals/${n}.png`)));
-  for(const n of['fly','feather','heart','chute','chuteLion','chuteChick','chuteMonkey','puff'])live[n]=sm[n].live(scene,40);for(const n of['morpho','spray','splash','ball','splat','flake'])live[n]=sm[n].live(scene,n==='flake'?120:60);live.shadow={clear(){},put(){},done(){},w:1,ppm:1};
+  [sm.chute,sm.chuteLion,sm.chuteChick,sm.chuteMonkey,sm.chuteTurtle]=await Promise.all(['bundle','bundle-lion','bundle-chick','bundle-monkey','bundle-turtle'].map(n=>under(`animals/${n}.png`)));
+  for(const n of['fly','feather','heart','chute','chuteLion','chuteChick','chuteMonkey','chuteTurtle','puff'])live[n]=sm[n].live(scene,40);for(const n of['morpho','spray','splash','ball','splat','flake'])live[n]=sm[n].live(scene,n==='flake'?120:60);live.shadow={clear(){},put(){},done(){},w:1,ppm:1};
   const bm=new THREE.InstancedMesh(new THREE.CircleGeometry(1,14).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0x4a3418,transparent:true,opacity:.36,depthWrite:false}),220),M=new THREE.Matrix4(),sv=V(1,1,1);bm.frustumCulled=false;scene.add(bm);blob={n:0,put(x,z,rx,rz,h){if(this.n<220)bm.setMatrixAt(this.n++,M.makeRotationY(h).scale(sv.set(rx,1,rz)).setPosition(x,.05,z))},done(){bm.count=this.n;bm.instanceMatrix.needsUpdate=true}};
   dresser=makeDresser(art3d);doll=dresser.add(art3d);setMode(false);$('side').hidden=true;window.pelicanReady=true;loaded();setTimeout(async()=>{for(const t of READY)if(opened(t))await pack(t).catch(()=>{})},test?0:2500);if(!test)requestAnimationFrame(t=>{last=t;frame(t)});
 }catch(e){console.error(e);failed(e)}
