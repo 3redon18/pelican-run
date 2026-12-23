@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export const SHOP={
   bird:[
     {slot:'hat',name:'Hats',items:[['cap','Mail cap',0],['beanie','Woolly hat',80],['straw','Straw hat',120],['party','Party hat',150],['flowers','Flower crown',200],['top','Top hat',320],['crown','Gold crown',900]]},
-    {slot:'coat',name:'Coats',items:[['blue','Mail blue',0],['green','Forest green',90],['yellow','Raincoat',140],['pink','Rose pink',140],['sailor','Sailor stripes',240],['berry','Strawberry',280],['night','Starry night',420],['holiday','Holiday shirt',0]]},
+    {slot:'coat',name:'Coats',items:[['blue','Mail blue',0],['green','Forest green',90],['yellow','Raincoat',140],['pink','Rose pink',140],['sailor','Sailor stripes',240],['berry','Strawberry',280],['night','Starry night',420],['holiday','Hawaiian shirt',0]]},
     {slot:'extra',name:'Extras',items:[['none','Nothing',0],['scarf','Red scarf',90],['bow','Bow tie',110],['shades','Sunglasses',180],['monocle','Monocle',220]]}],
   bike:[
     {slot:'paint',name:'Paint',items:[['red','Mail red',0],['sky','Sky blue',90],['mint','Mint',90],['sun','Sunflower',140],['plum','Plum',140],['zebra','Zebra',320],['gold','Solid gold',900]]},
@@ -13,8 +13,8 @@ export const SLOTS=[...SHOP.bird,...SHOP.bike],FIRST=Object.fromEntries(SLOTS.ma
 export const item=(slot,id)=>{const s=SLOTS.find(q=>q.slot===slot);return s.items.find(i=>i[0]===id)||s.items[0]};
 export const BIKE=['frame','bars','grips','saddle','fenders','wheel','wheel001','crank','chain','pedal','pedal001'],BABY=['blanket','dots','cub','cubface','cubdark','straps','buckles'];
 
-// colours: main, second, pattern (0 plain, 1 stripes, 2 dots, 3 rainbow round a wheel, 4 zebra)
-const COAT={blue:[null,null,0,null],green:['#3f7a45','#3f7a45',0,'#24482a'],yellow:['#f2b92c','#f2b92c',0,'#b87a14'],pink:['#e88aa4','#e88aa4',0,'#b8506e'],sailor:['#f6f1e2','#2f5fa8',1,'#23407a'],berry:['#d8403a','#fff0d8',2,'#4d8a3f'],night:['#2b2a5e','#ffd45e',2,'#15143a'],holiday:['#e0483a','#ffe9b0',2,'#b8322a']};
+// colours: main, second, pattern (0 plain, 1 stripes, 2 dots, 3 rainbow round a wheel, 4 zebra, 5 hibiscus)
+const COAT={blue:[null,null,0,null],green:['#3f7a45','#3f7a45',0,'#24482a'],yellow:['#f2b92c','#f2b92c',0,'#b87a14'],pink:['#e88aa4','#e88aa4',0,'#b8506e'],sailor:['#f6f1e2','#2f5fa8',1,'#23407a'],berry:['#d8403a','#fff0d8',2,'#4d8a3f'],night:['#2b2a5e','#ffd45e',2,'#15143a'],holiday:['#0f8a8e','#ff5f86',5,'#0b6268']};
 const PAINT={red:[null,null,0],sky:['#5fb0e0','#5fb0e0',0],mint:['#6fcfa4','#6fcfa4',0],sun:['#f6bd2e','#f6bd2e',0],plum:['#8a4fb0','#8a4fb0',0],zebra:['#fbf6ea','#262029',4],gold:['#f0ae28','#ffe08a',0]};
 const TIRE={black:[null,0,null],cream:['#f3e4c4',0,null],cherry:['#d8403a',0,null],blue:['#4f86d8',0,null],rainbow:['#ffffff',3,'#fff4dc']};
 const std=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.75,metalness:0,...o});
@@ -24,6 +24,9 @@ function patterned(m){const u=m.userData.u={uB:{value:new THREE.Color()},uK:{val
       if(uK>.5&&uK<1.5)diffuseColor.rgb=mix(diffuseColor.rgb,uB,step(.55,fract(vP.y*11.)));
       else if(uK>1.5&&uK<2.5){vec3 q=vP*9.;q.x+=.5*floor(mod(q.y,2.));diffuseColor.rgb=mix(uB,diffuseColor.rgb,step(.34,length(fract(q)-.5)));}
       else if(uK>2.5&&uK<3.5){float h=atan(vP.y,vP.x)/6.2832+.5;vec3 c=clamp(abs(mod(floor(h*7.)/7.*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);diffuseColor.rgb=mix(vec3(.9),c,.88)*.8;}
+      else if(uK>4.5){vec3 N=abs(cross(dFdx(vP),dFdy(vP)));vec2 p=(N.x>N.z?vec2(vP.z+3.17,vP.y):vec2(vP.x,vP.y))*5.4;p.x+=.5*mod(floor(p.y),2.);vec2 id=floor(p),q=fract(p)-.5;float h=fract(sin(dot(id,vec2(12.99,78.23)))*43758.5),a=atan(q.y,q.x)+h*6.28,r=length(q);
+        float pet=.27+.16*cos(a*5.),leaf=.50*pow(max(0.,abs(cos(a+h*4.))),7.);vec3 f=h<.36?uB:h<.70?vec3(1.,.88,.70):vec3(1.,.47,.05);
+        if(r<leaf)diffuseColor.rgb=mix(vec3(.02,.17,.08),vec3(.12,.42,.10),step(.5,fract(h*7.)));if(r<pet)diffuseColor.rgb=f;if(r<.11)diffuseColor.rgb=h<.70&&h>=.36?vec3(.95,.22,.05):vec3(1.,.72,.05);}
       else if(uK>3.5)diffuseColor.rgb=mix(diffuseColor.rgb,uB,step(.5,fract((vP.x+vP.y*.6)*9.)));`)};
   m.customProgramCacheKey=()=>'patterned';return m}
 

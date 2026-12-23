@@ -25,7 +25,7 @@ const CSS=`
 #ward .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:4px;max-height:min(300px,36vh);overflow-y:auto;align-content:start;touch-action:pan-y}
 #ward .it{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 8px;background:#a4d2f0;color:#15131c;border-radius:12px;font-size:27px;line-height:.9;letter-spacing:0;min-height:142px}
 #ward .it.on{background:#dff2ff;box-shadow:0 0 0 4px #399fe6}
-#ward .it .nm{flex:1;display:flex;align-items:center;text-align:center;line-height:.82}
+#ward .it .nm{font-size:25px;flex:1;display:flex;align-items:center;text-align:center;line-height:.82}
 #ward .it canvas{display:block;image-rendering:pixelated}
 #ward .it .pr{display:flex;align-items:center;gap:6px;color:#1d4a70}#ward .it.poor .pr{opacity:.55}`;
 // at ease: his weight on the far leg, the near one crossed in front with its toes on the floor
