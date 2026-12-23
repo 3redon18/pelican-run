@@ -9,6 +9,10 @@ const CSS=`
 #ward .chip canvas{display:block}
 #ward .sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;pointer-events:auto;background:#12111af2;border-radius:20px 20px 0 0;box-shadow:inset 0 2px 0 #399fe6;padding:16px 14px max(14px,env(safe-area-inset-bottom))}
 @media(min-width:900px),(min-aspect-ratio:5/4){#ward .sheet{left:auto;right:24px;top:84px;bottom:24px;width:min(430px,46vw);max-width:none;margin:0;border-radius:20px;box-shadow:inset 0 0 0 2px #399fe6;display:flex;flex-direction:column}#ward .shelf{max-height:none!important;flex:1}}
+#ward .sheet[hidden]{display:none}
+#ward .tag{position:absolute;left:0;top:0;min-width:84px;min-height:104px;padding:4px 6px 8px;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;background:none;color:#fdf9ee;font:400 40px/1 "Jersey 20",monospace;letter-spacing:0;text-shadow:3px 3px 0 #12111a,-2px 0 0 #12111a,0 -2px 0 #12111a,2px 0 0 #12111a,0 2px 0 #12111a}
+#ward .tag[hidden]{display:none}#ward .tag b{display:block;font:inherit;margin-left:20px;opacity:.72}#ward .tag.on b{opacity:1}#ward .hand{position:absolute;left:0;top:0;pointer-events:none}#ward .hand[hidden]{display:none}#ward .hand canvas{display:block;animation:wpoint .8s steps(3) infinite alternate}
+@keyframes wpoint{to{transform:translate(-7px,-4px)}}
 #ward .ask{text-align:center;padding:4px 6px 2px}
 #ward .ask p{margin:0 0 12px;text-wrap:balance}
 #ward .ask p b{display:block;font:400 34px/1.1 "Jersey 20",monospace;letter-spacing:0;margin-bottom:4px}
@@ -30,7 +34,7 @@ function relax(P,k=0){const DOWN=new THREE.Vector3(0,-1,0),v=(...a)=>new THREE.V
     for(const[o,a,b]of[['thigh',hip,knee],['shank',knee,end]]){P[o+n].position.copy(a);P[o+n].quaternion.setFromUnitVectors(DOWN,b.clone().sub(a).normalize())}P['foot'+n].position.copy(end);P['foot'+n].rotation.set(...foot,'YZX');P['foot'+n].scale.setScalar(1.55)};
   leg('001',v(-.04,.80,-.095),v(-.055,.065,-.10),v(1,0,0),[0,.30,0]);const m=(a,b)=>a+(b-a)*k,up=.05*Math.sin(Math.PI*k);leg('',v(-.035,.80,.100),v(m(.115,.075),m(.135,.065)+up,m(-.085,.135)),v(1,0,.35),[0,m(.05,-.42),m(-.42,0)]);
   for(const n of['bird','birddark','sleeves','cuffs','buttons'])P[n]?.traverse(o=>{if(o.morphTargetInfluences)o.morphTargetInfluences[0]=k})}
-export function makeRoom({chill,renderer,RT,inkM,quad,art3d,dresser,stand,fishPic,purse,owns,buy,wearing,purseTap,wear,name,fx}){
+export function makeRoom({chill,renderer,RT,inkM,quad,art3d,dresser,stand,fishPic,purse,owns,buy,wearing,purseTap,wear,name,fx,wing}){
   let tex=null;new THREE.TextureLoader().loadAsync('world/mailroom.png').then(t=>{t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;back.uniforms.map.value=t;tex=t});
   const cam=new THREE.PerspectiveCamera(24,1,.5,60),set=new THREE.Scene(),room=new THREE.Scene();
   set.add(new THREE.HemisphereLight(0xfffaf0,0xb09c88,2.7));const k=new THREE.DirectionalLight(0xffe8c4,2.3);k.position.set(3,6,7);set.add(k);
@@ -41,7 +45,7 @@ export function makeRoom({chill,renderer,RT,inkM,quad,art3d,dresser,stand,fishPi
   const baby=new Set(BABY),bikeParts=new Set(BIKE),mk=(show,pose,from=art3d)=>{const g=new THREE.Group(),m=from.clone(true);m.position.set(0,0,0);const old=[];m.traverse(o=>{if(o.name.startsWith('wear-'))old.push(o)});old.forEach(o=>o.removeFromParent());g.add(m);set.add(g);const d=dresser.add(m,from===chill?{scarf:[-.135,-.05],bow:[-.135,-.05]}:null);d.show=show;const top=d.base.children;for(const o of top)o.visible=show(o.name);dresser.caps(d);pose?.(d.parts);return{g,m,d}};
   const bird=mk(n=>!bikeParts.has(n)&&!baby.has(n)&&n!=='wear-gear'&&!(chill&&n.startsWith('patch')),chill?relax:p=>stand(p,-.10,.10),chill||art3d),bike=mk(n=>bikeParts.has(n)||n==='wear-gear');const LOW=chill?-.045:-.20;bird.m.position.y=LOW;
   bike.d.parts.foot&&['pedal','pedal001'].forEach((n,i)=>{const s=i?1:-1,a=.6;bike.d.parts[n].position.set(-.04+s*.135*Math.sin(a),.29+s*.135*Math.cos(a),-s*.112);bike.d.parts.crank.rotation.z=-a});
-  let stance=0,posed=0,el=null,focus=null,tab=0,view=null,done=null,clock=0,hop=9,turn={bird:0,bike:0},want={x:0,y:.9,w:2.5,h:2.1};const cur={...want,ox:0,oy:0,snap:true};
+  let sink=0,stance=0,posed=0,el=null,focus=null,tab=0,view=null,done=null,clock=0,hop=9,turn={bird:0,bike:0},want={x:0,y:.9,w:2.5,h:2.1};const cur={...want,ox:0,oy:0,snap:true};
   const SHOT={hat:[.23,1.80,.27],coat:chill?[0,1.0,.36]:[-.03,1.08,.37],extra:chill?[.16,1.50,.36]:[.20,1.52,.36],paint:[0,.52,.94],wheels:[.54,.34,.39],gear:[0,.7,1.0],bell:[.235,1.02,.16],flag:[-.88,1.2,.42],ribbons:[.17,.93,.34],basket:[.52,.93,.29]};
   // a small picture of one thing, taken from the model itself
   const N=44,trt=new THREE.WebGLRenderTarget(N,N),oc=new THREE.OrthographicCamera(-1,1,1,-1,.1,20),buf=new Uint8Array(N*N*4),cache={};
@@ -58,8 +62,17 @@ export function makeRoom({chill,renderer,RT,inkM,quad,art3d,dresser,stand,fishPi
   const his=()=>focus==='bird'?name():'the bike';
   function sheet(...kids){const s=el.querySelector('.sheet');s.replaceChildren(...kids);return s}
   function ask(title,text,...buttons){const a=document.createElement('div');a.className='ask';const p=document.createElement('p'),t=document.createElement('b');t.textContent=title;p.append(t,text);const two=document.createElement('div');two.className='two';two.append(...buttons);a.append(p,two);sheet(a);buttons[0]?.focus({preventScroll:true})}
-  function home(){focus=null;view=null;dresser.wear(wearing());el.querySelector('.back').textContent='Menu';const a=mkb(name(),'big'),c=mkb('His bike','big');a.onclick=()=>look('bird');c.onclick=()=>look('bike');ask('Who needs a new look?','Tap one to see the shelves.',a,c)}
-  function look(f){focus=f;tab=0;fx.tap?.();el.querySelector('.back').textContent='Back';shelf()}
+  // nothing in the way at first: just the two of them with their names, and one wing that works like a cursor.
+  // It rests on one until the other is pressed; pressing the one it rests on opens the shelves
+  const tags={};let over='bird',hand=null,hx=null,hy=0;
+  function rest(k,quiet){if(over!==k&&!quiet)fx.tap?.();over=k;for(const n in tags){tags[n].classList.toggle('on',n===k);tags[n].setAttribute('aria-pressed',n===k)}}
+  const press=k=>over===k?look(k):rest(k);
+  function home(){focus=null;view=null;dresser.wear(wearing());el.querySelector('.back').textContent='Menu';el.querySelector('.sheet').hidden=true;if(!hand?.isConnected){hand=document.createElement('span');hand.className='hand';hand.append(wing());el.append(hand);hx=null}hand.hidden=false;
+    for(const[k,t]of[['bird',name()],['bike','Bike']]){if(!tags[k]?.isConnected){const q=mkb('','tag');q.append(document.createElement('b'));q.onclick=()=>press(k);q.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')rest(k)});q.addEventListener('focus',()=>{if(q.matches(':focus-visible'))rest(k)});el.append(q);tags[k]=q}tags[k].firstChild.textContent=t;tags[k].setAttribute('aria-label',t);tags[k].hidden=false}rest(over,true)}
+  function pointers(){if(focus||!el)return;const w=innerWidth,h=innerHeight,spot={},put=(k,x,y)=>{const q=tags[k];spot[k]=[Math.max(6,Math.min(w-q.offsetWidth-6,x)),Math.max(66,Math.min(h-q.offsetHeight-10,y))];q.style.transform=`translate(${spot[k].map(Math.round).join('px,')}px)`},at=(o,x,y,z=0)=>{V.set(x,y,z).applyMatrix4(o.g.matrixWorld).project(cam);return[(V.x*.5+.5)*w,(.5-V.y*.5)*h]};
+    if(tags.bird){const[x]=at(bird,.12,1.45),[tip]=at(bird,.74,1.25),[,y]=at(bird,0,1.42);put('bird',Math.max(x+30,tip+4),y-54)}if(tags.bike){const[a]=at(bike,.42,.95),[b]=at(bike,-.42,.95),[,y]=at(bike,0,1.02);put('bike',Math.max(a,b)+4,y-50)}
+    const p=spot[over];if(p&&hand){const X=p[0]+6,Y=p[1]+44;if(hx==null){hx=X;hy=Y}hx+=(X-hx)*.32;hy+=(Y-hy)*.32;hand.style.transform=`translate(${Math.round(hx)}px,${Math.round(hy)}px)`}}
+  function look(f){focus=f;rest(f,true);hand.hidden=true;for(const k in tags)tags[k].hidden=true;el.querySelector('.sheet').hidden=false;tab=0;fx.tap?.();el.querySelector('.back').textContent='Back';shelf()}
   function shelf(){const S=SHOP[focus];view=S[tab].slot;dresser.wear(wearing());const tabs=document.createElement('div'),g=document.createElement('div');tabs.className='tabs';g.className='shelf';
     S.forEach((s,i)=>{const q=mkb(s.name,'');q.setAttribute('aria-pressed',i===tab);q.onclick=()=>{tab=i;fx.tap?.();shelf()};tabs.append(q)});
     const slot=S[tab].slot;for(const[id,nm,cost]of S[tab].items){if(id==='holiday'&&!owns(slot,id))continue;   // a present from Stork, once the story is finished
@@ -79,7 +92,7 @@ export function makeRoom({chill,renderer,RT,inkM,quad,art3d,dresser,stand,fishPi
       el.querySelector('.purse').onclick=()=>purseTap?.(()=>{cash();focus?shelf():home()});
       el.querySelector('.back').onclick=()=>{fx.tap?.();if(focus)home();else{dresser.wear(wearing());el.remove();el=null;done()}};return new Promise(r=>done=r)},
     // a tap in the room picks whoever is nearest; a sideways drag turns them round
-    tap(x,y){if(!el||focus==='bike')return;if(!focus)return look(nearest(x));
+    tap(x,y){if(!el||focus==='bike')return;if(!focus)return press(nearest(x));
       // while he is being dressed, a tap on the bike behind him goes to its shelves; a tap on him or the room does nothing
       ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cam);if(ray.intersectObject(bird.g,true).length)return;
       const b=new THREE.Box3();for(const o of bike.d.base.children)if(o.visible)b.expandByObject(o);const r=[1e9,1e9,-1e9,-1e9];for(let i=0;i<8;i++){V.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(cam);const X=(V.x*.5+.5)*innerWidth,Y=(.5-V.y*.5)*innerHeight;r[0]=Math.min(r[0],X);r[1]=Math.min(r[1],Y);r[2]=Math.max(r[2],X);r[3]=Math.max(r[3],Y)}
@@ -91,12 +104,12 @@ export function makeRoom({chill,renderer,RT,inkM,quad,art3d,dresser,stand,fishPi
       bird.g.position.set((f==='bike'?-2.6:-.62)-.07*step,(f==='bird'?j:0),.25+.20*step);if(f==='bike')bike.g.position.set(0,j,-.25);else bike.g.position.set(-.62+bx*c+bz*s+.12*gap,0,.25-bx*s+bz*c-gap);
       bird.g.rotation.y=-.62+base+turn.bird+(chill?.012:.07)*Math.sin(clock*.9);bird.g.scale.y=1+.007*Math.sin(clock*1.7);bird.g.rotation.z=(chill?-.035*(1-stance):0)+.010*Math.sin(clock*.85);bike.g.rotation.y=-.42+(f==='bike'?0:base)+turn.bike;
       const fl=bike.d.on.gear?.o?.getObjectByName('flap');if(fl)fl.rotation.y=.35*Math.sin(clock*3);
-      const close=f==='bird'&&(view==='hat'||view==='extra');want=f==='bird'?close?{x:chill?-.44:-.56,y:chill?1.36:1.24,w:1.26,h:1.12}:{x:chill?-.44:-.66,y:.86,w:1.4,h:1.95}:f==='bike'?{x:0,y:.62,w:2.0,h:1.6}:chill?{x:-.14,y:.90,w:2.42,h:2.0}:{x:-.02,y:.86,w:2.74,h:2.0};
+      const close=f==='bird'&&(view==='hat'||view==='extra');want=f==='bird'?close?{x:chill?-.44:-.56,y:chill?1.36:1.24,w:1.26,h:1.12}:{x:chill?-.44:-.66,y:.86,w:1.4,h:1.95}:f==='bike'?{x:0,y:.62,w:2.0,h:1.6}:chill?{x:-.10,y:.90,w:2.56,h:2.1}:{x:-.02,y:.86,w:2.74,h:2.0};
       const q=cur.snap?1:1-Math.exp(-dt*7);for(const n in want)cur[n]+=(want[n]-cur[n])*q;
       // leave room for the sheet, below on a phone or to the right on a wide screen
-      const w=innerWidth,h=innerHeight,r=el?.querySelector('.sheet').getBoundingClientRect()||{left:0,top:h,width:w},wide=r.left>w*.3,rw=wide?r.left:w,rh=(wide?h:r.top)-70,ppu=Math.min(rw/cur.w,rh/cur.h),fov=cam.fov*Math.PI/360,d=h/(2*Math.tan(fov)*ppu),ox=(w-rw)/2,oy=(h-(rh+140))/2;
-      cur.ox+=(ox-cur.ox)*q;cur.oy+=(oy-cur.oy)*q;cur.snap=false;cam.aspect=w/h;cam.position.set(cur.x,cur.y+d*.16,d);cam.lookAt(cur.x,cur.y,0);cam.setViewOffset(w,h,cur.ox,cur.oy,w,h);cam.updateMatrixWorld();
-      for(const[s,o,rx,rz]of[[s1,bird,.34,.24],[s2,bike,.98,.24]]){s.position.set(o.g.position.x,.01,o.g.position.z);s.rotation.y=o.g.rotation.y;s.scale.set(rx*(1-j),1,rz*(1-j))}
-      const W=renderer.domElement.width,H=renderer.domElement.height,y=(V.set(0,0,-1.05).project(cam).y*.5+.5)*H,x=(V.set(0,.8,0).project(cam).x*.5+.5)*W;back.uniforms.off.value.set(Math.round(THREE.MathUtils.clamp(220-x,0,Math.max(0,440-W))),Math.round(101-y))},
+      const w=innerWidth,h=innerHeight,sh=el?.querySelector('.sheet'),r=sh&&!sh.hidden?sh.getBoundingClientRect():{left:0,top:h-40,width:w},wide=r.left>w*.3,rw=wide?r.left:w,rh=(wide?h:r.top)-70,ppu=Math.min(rw/cur.w,rh/cur.h),fov=cam.fov*Math.PI/360,d=h/(2*Math.tan(fov)*ppu),ox=(w-rw)/2,oy=(h-(rh+140))/2;
+      cur.ox+=(ox-cur.ox)*q;cur.oy+=(oy+(focus?0:sink)-cur.oy)*q;cur.snap=false;cam.aspect=w/h;cam.position.set(cur.x,cur.y+d*.16,d);cam.lookAt(cur.x,cur.y,0);cam.setViewOffset(w,h,cur.ox,cur.oy,w,h);cam.updateMatrixWorld();
+      for(const[s,o,rx,rz]of[[s1,bird,.34,.24],[s2,bike,.98,.24]]){s.position.set(o.g.position.x,.01,o.g.position.z);s.rotation.y=o.g.rotation.y;s.scale.set(rx*(1-j),1,rz*(1-j))}pointers();
+      const W=renderer.domElement.width,H=renderer.domElement.height,y=(V.set(0,0,-1.05).project(cam).y*.5+.5)*H,_=!focus&&el&&(sink=Math.min(0,(97-y)*h/H+cur.oy-oy)),x=(V.set(0,.8,0).project(cam).x*.5+.5)*W;back.uniforms.off.value.set(Math.round(THREE.MathUtils.clamp(220-x,0,Math.max(0,440-W))),Math.round(101-y))},
     render(){renderer.setRenderTarget(RT);renderer.setClearColor(0,0);renderer.clear();renderer.render(set,cam);renderer.setRenderTarget(null);inkM.uniforms.d.value=0;renderer.render(room,cam)},
     state:()=>({focus,tab,view,bike:[...bike.g.position.toArray(),bike.g.rotation.y].map(v=>+v.toFixed(4)).join()}),turnTo:(a,who=focus||'bird')=>{turn[who]=a}}}

@@ -34,8 +34,16 @@ export function filmPostman({renderer,chill,dresser,wearing,ending=false}){
     cap(false);f.bare=[one(-.22,0),one(-.22,.12)];
     {const vis=[];d.base.traverse(o=>{if(o.isMesh){vis.push([o,o.visible])}});const keep=new Set();cap(true);hats().forEach(h=>h?.traverse(o=>keep.add(o)));vis.forEach(([o])=>{if(!keep.has(o))o.visible=false});const a=one(0,0).c,x=a.getContext('2d'),q=x.getImageData(0,0,N,N).data;let b=[N,N,0,0];for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(q[(j*N+i)*4+3]){b=[Math.min(b[0],i),Math.min(b[1],j),Math.max(b[2],i),Math.max(b[3],j)]}const c=document.createElement('canvas');c.width=b[2]-b[0]+1;c.height=b[3]-b[1]+1;c.getContext('2d').drawImage(a,-b[0],-b[1]);f.cap=c;vis.forEach(([o,v])=>o.visible=v)}
     dress({extra:'shades'});cap(false);f.cool=[one(-.22,0),one(-.75,.04)];f.go=Array.from({length:8},(_,i)=>{stride(i/8*TAU);return one(-.30,.03)});
+    // Stork's suitcase, built in 3D so that it hangs from his wing and turns with him
+    const std=c=>new THREE.MeshStandardMaterial({color:c,roughness:.7}),bag=new THREE.Group(),bx=(c,w,h,d,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),std(c));q.position.set(x,y,z);bag.add(q)};
+    bx('#2f7a5c',.50,.35,.17,0,-.255,0);for(const k of[-.145,.145]){bx('#7a4a26',.05,.36,.18,k,-.255,0);bx('#7a4a26',.025,.07,.03,k*.55,-.05,0)}bx('#7a4a26',.185,.028,.034,0,-.012,0);for(const a of[-1,1])for(const b of[0,1])bx('#d8a030',.05,.05,.18,a*.23,-.105-.30*b,0);bx('#ffd24a',.12,.09,.01,.01,-.21,.09);bx('#ff8fb0',.08,.07,.01,-.08,-.345,.09);
+    const hand=new THREE.Object3D();{let low=null,a=v();P.cuffs.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position,q=o.geometry.morphAttributes.position?.[0],rel=o.geometry.morphTargetsRelative;const pts=[];for(let i=0;i<p.count;i++){a.fromBufferAttribute(p,i);if(q){const b=v().fromBufferAttribute(q,i);rel?a.add(b):a.copy(b)}if(a.z>.05)pts.push(a.clone())}const c=pts.reduce((s,p)=>s.add(p),v()).multiplyScalar(1/pts.length);low=c});hand.position.copy(low);hand.position.y-=.115;hand.position.z+=.03;f.at=low.toArray()}
+    d.base.add(hand);const hs=o=>{const w=v();hand.getWorldPosition(w);return w};
+    const shot=(low,lean,tilt,has)=>{stand(low);bag.visible=has;hand.add(bag);const q=one(-.30,tilt,lean);return q};
+    f.grab=[shot(.10,-.16,-.16,false),shot(.10,-.16,-.16,true),shot(0,0,0,true)];
     f.away=[78,68,58,49].map(u=>Array.from({length:8},(_,i)=>{stride(i/8*TAU);return shoot(Math.round(2.36*u/2)*2,u,1.02,.04)}));stand();f.gone=[shoot(116,49,1.02,.12)];
-    dress({hat:'straw',extra:'shades'});stand();m.position.y=0;f.nap=[0,.03].map(q=>shoot(150,55,-.12,-.62+q,1.18,-.85,.42));
+    // the suitcase alone, standing on the floor, seen from the same side
+    {stand(.10);m.rotation.z=-.16;g.rotation.set(0,-.30,0);set.updateMatrixWorld(true);const h=hs();d.base.visible=false;g.add(bag);bag.position.copy(g.worldToLocal(h.clone()));bag.visible=true;const q=one(-.30,0,0);f.case=q;bag.position.set(0,0,0);bag.removeFromParent();hand.removeFromParent();d.base.visible=true}
     set.remove(sun);dress({});cap(true);dresser.wear(w);m.rotation.z=0;neck.rotation.z=0;return f}
   f.walk=Array.from({length:8},(_,i)=>{stride(i/8*TAU);return one(SIDE,.03)});
   stand();f.stand=[one(SIDE,0)];f.turn=[.05,.40,.70].map(r=>one(r,0));f.look=[0,.10,.20,.30].map(t=>one(BACK,t));

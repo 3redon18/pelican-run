@@ -6,13 +6,13 @@ const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height
 const cut=(im,w,h)=>Array.from({length:im.width/w},(_,i)=>{const c=canvas(w,h);c.getContext('2d').drawImage(im,-i*w,0);return c}),flip=c=>{const o=canvas(c.width,c.height),x=o.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(c,0,0);return o};
 const dye=(c,col,a,how='source-atop')=>{const o=canvas(c.width,c.height),x=o.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation=how;x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,o.width,o.height);if(how!=='source-atop'){x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(c,0,0)}return o};
 const ORDER=['bears','lions','penguins','monkeys','turtles','owls'];
-export async function finaleArt(){const[d0,d1,d2,d3,near,bd,bn,fd,fn,end,inn,ride,bag,sat,...cards]=await Promise.all(['world/door0.png','world/door1.png','world/door2.png','world/door3.png','world/mapwall-near.png','world/hammock-back-dusk.png','world/hammock-back-night.png','world/hammock-front-dusk.png','world/hammock-front-night.png','animals/stork-end.png','animals/stork-in.png','animals/stork-ride.png','animals/suitcase.png','animals/satchel.png',...ORDER.map(t=>`cards/${t}.png`),...ORDER.map(t=>`cards/${t}-home.png`)].map(img));
-  return{door:[d0,d1,d2,d3],near,back:[bd,bn],front:[fd,fn],end:cut(end,184,184).map(flip),inn:cut(inn,152,152),ride:cut(ride,112,112),bag,sat,cards:cards.slice(0,6),home:cards.slice(6)}}
+export async function finaleArt(){const[d0,d1,d2,d3,near,bd,bn,f0,g0,f1,g1,end,inn,ride,sat,...cards]=await Promise.all(['world/door0.png','world/door1.png','world/door2.png','world/door3.png','world/mapwall-near.png','world/hammock-back-dusk.png','world/hammock-back-night.png','world/nap0-dusk.png','world/nap0-night.png','world/nap1-dusk.png','world/nap1-night.png','animals/stork-end.png','animals/stork-in.png','animals/stork-ride.png','animals/satchel.png',...ORDER.map(t=>`cards/${t}.png`),...ORDER.map(t=>`cards/${t}-home.png`)].map(img));
+  return{door:[d0,d1,d2,d3],near,back:[bd,bn],nap:[[f0,g0],[f1,g1]],end:cut(end,184,184).map(flip),inn:cut(inn,152,152),ride:cut(ride,112,112),sat,cards:cards.slice(0,6),home:cards.slice(6)}}
 export function makeFinale({art,film,bikes,names,fx={},music}){
   let t=0,over=false,ended;const done=new Promise(r=>ended=r),said={},once=(k,f)=>{if(!said[k]){said[k]=1;f?.()}},waits=[];
   const at=k=>new Promise(r=>waits.push([k,r]));
   // ---------- when things happen, in seconds
-  const A={roll:.6,stop:7.4,z1:7.9,z2:8.25,end:9.7},B0=A.end,C0=B0+3.1,C=v=>C0+v,D0=C(20.2),D=v=>D0+v;
+  const A={roll:.6,stop:7.4,z1:7.9,z2:8.25,end:9.7},B0=A.end,C0=B0+3.1,C=v=>C0+v,D0=C(20.9),D=v=>D0+v;
   const MARK={text1:D(2.6),text2:D(9.4),lamps:D(17),up:D(24),end:D(55.5),stay:D(57)};
   // ---------- light and weather
   const SKY=[[0,'#5b74bd','#f3917a','#ffd98a'],[.30,'#45488f','#d4607c','#ffa663'],[.62,'#1e2556','#5a3f86','#cf6a7c'],[1,'#080f2a','#131f4c','#2b3c7c']].map(([a,...c])=>[a,...c.map(rgb)]),blend=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
@@ -48,9 +48,9 @@ export function makeFinale({art,film,bikes,names,fx={},music}){
   function face(x,w,h){const u=t-B0,f=film.face[u<.35?0:u<1.15?Math.min(4,(u-.35)/.16|0):u<2.1?4:5];x.drawImage(art.near,(w-440)/2|0,(h-440)/2|0);x.fillStyle='#120816a0';x.fillRect(0,0,w,h);x.save();x.globalCompositeOperation='lighter';for(const[q,a]of[[130,.06],[92,.08]]){x.fillStyle=`rgba(255,180,90,${a})`;disc(x,w/2,h*.45,q)}x.restore();
     const y=h>300?h-292:h-250;x.drawImage(f.c,Math.round(w/2-150),y+(u>1.2?1:0));if(u>1.5)for(let i=0;i<3;i++)if(u>1.5+i*.28){once('dot'+i,fx.dot);const X=w/2-14+i*14|0,Y=(h>300?h*.20:16)|0;x.fillStyle='#23152e';x.fillRect(X-1,Y-1,7,7);x.fillStyle='#fffaf0';x.fillRect(X,Y,5,5)}}
   // ---------- 3. the door
-  const inkIn=art.inn.map(c=>dye(c,'#1a0b1c',.86)),cap=film.cap,capL=flip(cap),caseR=art.bag,FL=356;
+  const inkIn=art.inn.map(c=>dye(c,'#1a0b1c',.86)),cap=film.cap,capL=flip(cap),FL=356,HAT=[-3,24],FIT=34/film.cap.width;
   let cam3=null;
-  function door(x,w,h,dt){const u=t-C0,open=u<.95?0:u<1.05?1:u<1.16?2:3,K={hold:1.2,walk:2.9,there:5.3,see:6.0,drop:6.7,co1:7.6,co2:8.9,look:9.6,cap:11.9,capOn:12.6,bag:13.0,bagOn:13.6,cool:14.4,go:15.5,pick:16.5,turn:16.75,light:18.6,out:20.2};
+  function door(x,w,h,dt){const u=t-C0,open=u<.95?0:u<1.05?1:u<1.16?2:3,K={hold:1.2,walk:2.9,there:5.3,see:6.0,drop:6.7,co1:7.6,co2:8.9,look:9.6,cap:11.9,capOn:12.6,bag:13.0,bagOn:13.6,cool:14.4,go:15.5,pick:16.45,has:16.75,up:17.0,turn:17.3,light:19.2,out:20.9};
     const wantY=h>=440?(440-h)/2:clamp(u<5?(h<300?120:18):u<16.7?FL+28-h:FL-h*.9,0,440-h);cam3=cam3==null?wantY:cam3+(wantY-cam3)*Math.min(1,dt*2.4);let ox=Math.round((w-440)/2),oy=-Math.round(cam3);if(u>.95&&u<1.6){const k=(1.6-u)*4;ox+=Math.round(Math.sin(u*70)*k);oy+=Math.round(Math.cos(u*83)*k)}
     x.save();x.translate(ox,oy);x.save();x.beginPath();x.rect(140,136,160,168);x.clip();const[sx]=sky(x,140,120,160,190,.13+.05*part(u,0,20),{len:150,high:16,r:20});sea(x,140,190,160,306,.15,sx,null);x.restore();x.drawImage(art.door[open],0,0);
     if(u>.35)once('k1',fx.knock);if(u>.95)once('burst',()=>{fx.burst?.();for(let i=0;i<18;i++){const a=(Math.random()-.5)*1.7;bits.push({k:'letter',x:220+a*40,y:230+Math.random()*60,vx:a*150,vy:-30-Math.random()*80,g:46,s:7+Math.random()*9,w:3+Math.random()*4,p:Math.random()*6,t:0,life:2.4+Math.random()*1.2})}});
@@ -58,24 +58,27 @@ export function makeFinale({art,film,bikes,names,fx={},music}){
     const L=u>1?clamp((u-1)*3)*(.85+.15*Math.sin(t*1.1)):0;if(L>0){x.save();x.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const a=(i-2)*.23+Math.sin(t*.25+i)*.02;x.fillStyle=`rgba(255,170,80,${.055*L})`;x.beginPath();x.moveTo(170+i*20,150);x.lineTo(190+i*20,150);x.lineTo(220+a*620+44,440);x.lineTo(220+a*620-44,440);x.fill()}for(const[r,a]of[[150,.045],[104,.06],[66,.08]]){x.fillStyle=`rgba(255,176,96,${a*L})`;disc(x,220,200,r)}
       for(let i=0;i<34;i++){const q=stars[i],X=150+((q.x*140+t*4*(q.z+.3))%140),Y=170+((q.y*220+t*5)%220);x.fillStyle=`rgba(255,226,170,${(.25+.5*Math.abs(Math.sin(t+q.p)))*L})`;x.fillRect(X+(Y-170)*(q.x-.5)*.9|0,Y|0,1,1)}x.restore()}
     const shade=(X,Y,r,a=.4)=>{x.fillStyle=`rgba(40,12,20,${a})`;for(let j=-6;j<=6;j++){const m=Math.sqrt(1-j*j/42)*r|0;x.fillRect((X|0)-m,Y+j+3|0,m*2,1)}};
+    const CASE=224;
     // Stork
-    const SX=299,stork=()=>{if(u<1.0)return;if(u<K.there){const k=part(u,K.walk,K.there),i=u<K.walk?0:(t*8|0)%4,z=Math.min(2,k*3|0),X=mix(220,SX-6,ease(k)),Y=mix(303,FL,ease(k)),n=z*4+i;shade(X,Y,mix(16,28,k));const yy=Math.round(Y-[126.6,135.6,144.5][z]);x.drawImage(art.inn[n],Math.round(X-76),yy);x.globalAlpha=1-part(k,.12,.75);x.drawImage(inkIn[n],Math.round(X-76),yy);x.globalAlpha=1;if(u<K.walk){once('pose',fx.pose)}else once('st'+(u*4|0),fx.step);return}
-      let f=6,j=0;if(u>=K.see)f=7;if(u>=K.drop)f=8;for(const[c,q]of[[K.co1,1],[K.co2,.6]])if(u>c&&u<c+.75*q+.2){f=u>c+.2&&u<c+.2+.4*q?10:9;once('co'+c,()=>fx.cough?.(q))}if(u>=K.look&&u<K.capOn)f=8;if(u>=K.capOn)f=11;if(u>=K.bagOn){f=u<K.bagOn+.5?12:u<K.turn+1.1?13:14;j=u<K.bagOn+.5?Math.round(6*(1-Math.exp(-(u-K.bagOn)*14))):5}
-      shade(SX+j,FL,30);const Y=FL-FOOT;x.drawImage(art.end[f],SX+j-92,Y);if(u>=K.capOn){const hop=u<K.capOn+.22?-Math.round(Math.sin((u-K.capOn)/.22*Math.PI)*4):0,[hx,hy]=HEAD[f];x.drawImage(capL,SX+j-92+hx-(capL.width>>1),Y+hy-capL.height+5+hop)}
-      if(u>K.see&&u<K.see+.9){once('see',fx.shock);bang(x,SX+4,Y-4,u-K.see)}};
+    const SX=293,stork=()=>{if(u<1.0)return;if(u<K.there){const k=part(u,K.walk,K.there),i=u<K.walk?0:(t*8|0)%4,z=Math.min(2,k*3|0),X=mix(220,SX-6,ease(k)),Y=mix(303,FL,ease(k)),n=z*4+i;shade(X,Y,mix(16,28,k));const yy=Math.round(Y-[118.7,125.6,133.6][z]);x.drawImage(art.inn[n],Math.round(X-76),yy);x.globalAlpha=1-part(k,.12,.75);x.drawImage(inkIn[n],Math.round(X-76),yy);x.globalAlpha=1;if(u<K.walk){once('pose',fx.pose)}else once('st'+(u*4|0),fx.step);return}
+      let f=6,j=0;if(u>=K.see)f=7;if(u>=K.drop)f=8;for(const[c,q]of[[K.co1,1],[K.co2,.6]])if(u>c&&u<c+.75*q+.2){f=u>c+.2&&u<c+.2+.4*q?10:9;once('co'+c,()=>fx.cough?.(q))}if(u>=K.look&&u<K.capOn+.34)f=8;if(u>=K.capOn+.34)f=11;if(u>=K.bagOn){f=u<K.bagOn+.5?12:u<K.turn+1.1?13:14;j=u<K.bagOn+.5?Math.round(6*(1-Math.exp(-(u-K.bagOn)*14))):5}
+      shade(SX+j,FL,30);const Y=FL-FOOT;x.drawImage(art.end[f],SX+j-92,Y);if(u>=K.capOn&&u<K.capOn+.34){const k=part(u,K.capOn,K.capOn+.34),z=k<.35?1.28:mix(1.28,FIT,ease((k-.35)/.65)),W=cap.width*z|0,H=cap.height*z|0,dip=k<.35?Math.round((1-k/.35)*-3)+4:Math.round(4*(1-(k-.35)/.65));x.drawImage(capL,SX+HAT[0]-W/2|0,Y+HAT[1]-H/2+dip|0,W,H)}   // it lands too big, then shrinks to fit
+      if(u>K.see&&u<K.see+.9){once('see',fx.shock);bang(x,SX+4,Y-2,u-K.see)}};
     // Gus
     const GX=148,gus=()=>{const P=(f,X,Y)=>x.drawImage(f.c,Math.round(X-f.foot[0]),Math.round(Y-f.foot[1]));if(u<K.go){shade(GX,FL,30);let f=u<1.4?film.watch[0]:u<3.6?film.watch[1]:u<4.6?film.watch[2]:u<K.look?film.watch[3]:u<K.cap?film.stare[u<K.look+.8?0:u<K.look+1.5?1:u<K.look+1.9?0:2]:u<K.cool?film.bare[u<K.cap+.25||(u>K.bag&&u<K.bag+.25)?1:0]:film.cool[u<K.cool+.55?0:1];P(f,GX,FL+(u>.95&&u<1.1?-3:0));if(u>K.cool+.15&&u<K.cool+.9){once('glint',()=>{fx.glint?.();music?.()});const q=(u-K.cool-.15)/.75;spark(x,GX+16,FL-140,Math.round(Math.sin(q*Math.PI)*8),'#ffffff')}return}
-      if(u<K.pick){const X=mix(GX,236,part(u,K.go,K.pick));shade(X,FL,30);once('gs'+(u*3|0),fx.step);P(film.go[(t*11|0)%8],X,FL);return}
-      const k=part(u,K.turn,K.out-.5),e=ease(k)*.5+k*.5,X=mix(236,220,e),Y=mix(FL,302,e),z=Math.min(3,e*4|0),S=[78,68,58,49][z]/78,still=u<K.turn||k>=1,f=k>=1?film.gone[0]:film.away[z][still?0:(t*8|0)%8];if(!still)once('ga'+(u*3|0),fx.step);shade(X,Y,30*S);P(f,X,Y);const W=72*S|0,H=64*S|0;x.drawImage(caseR,X+15*S|0,Y-H+7*S-(still?0:(t*8&1))|0,W,H);if(e>.35){x.globalAlpha=(e-.35)*1.1;x.drawImage(dye(f.c,'#2a0f1e',1),Math.round(X-f.foot[0]),Math.round(Y-f.foot[1]));x.globalAlpha=1}};
-    if(u>=K.drop&&u<K.pick){const f=part(u,K.drop,K.drop+.12);if(f>=1)once('drop',fx.drop);x.drawImage(caseR,252-36,FL-57-Math.round((1-f)*10))}
-    if(u<K.turn){stork();gus()}else{gus();stork()}
+      // he walks up to the case, bends, takes hold of the handle, and only then does it leave the floor
+      const X1=CASE;if(u<K.pick){const X=mix(GX,X1,part(u,K.go,K.pick));shade(X,FL,30);once('gs'+(u*3|0),fx.step);P(film.go[(t*11|0)%8],X,FL);return}
+      if(u<K.turn){shade(X1,FL,30);if(u>K.has)once('grab',fx.grab);P(film.grab[u<K.has?0:u<K.up?1:2],X1,FL);return}
+      const k=part(u,K.turn,K.out-.5),e=ease(k)*.5+k*.5,X=mix(X1,220,e),Y=mix(FL,302,e),z=Math.min(3,e*4|0),S=[78,68,58,49][z]/78,f=k>=1?film.gone[0]:film.away[z][(t*8|0)%8];if(k<1)once('ga'+(u*3|0),fx.step);shade(X,Y,30*S);P(f,X,Y);if(e>.35){x.globalAlpha=(e-.35)*1.1;x.drawImage(dye(f.c,'#2a0f1e',1),Math.round(X-f.foot[0]),Math.round(Y-f.foot[1]));x.globalAlpha=1}};
+    const theCase=()=>{if(u<K.drop||u>=K.has)return;const f=part(u,K.drop,K.drop+.12);if(f>=1)once('drop',fx.drop);x.drawImage(film.case.c,CASE-film.case.foot[0]|0,FL-film.case.foot[1]-Math.round((1-f)*12)|0)};
+    if(u<K.pick){stork();theCase();gus()}else if(u<K.turn){stork();gus();theCase()}else{gus();stork()}
     const toss=(c,a,b,im,x1,y1,up)=>{if(u<a||u>b)return;const k=(u-a)/(b-a);once('toss'+c,fx.toss);const X=mix(GX+12,x1,k),Y=mix(FL-(c==='cap'?140:70),y1,k)-Math.sin(k*Math.PI)*up,r=c==='cap'?k*TAU:k*TAU*.5;x.save();x.translate(X|0,Y|0);x.rotate(Math.round(r/.39)*.39);x.drawImage(im,-im.width>>1,-im.height>>1);x.restore()};
-    toss('cap',K.cap,K.capOn,cap,SX-8,FL-152,44);toss('bag',K.bag,K.bagOn,art.sat,SX+2,FL-70,34);if(u>K.capOn)once('capon',fx.plop);if(u>K.bagOn)once('bagon',fx.oof);
+    toss('cap',K.cap,K.capOn,cap,SX+HAT[0],FL-FOOT+HAT[1]-2,46);toss('bag',K.bag,K.bagOn,art.sat,SX+2,FL-58,34);if(u>K.capOn)once('capon',fx.plop);if(u>K.bagOn)once('bagon',fx.oof);
     if(u>K.look+.6&&u<K.look+.7)once('drift',()=>{fx.tickt?.();bits.push({k:'letter',x:236,y:150,vx:-6,vy:26,g:4,s:13,w:2.2,p:0,t:0,life:5})});
     air(x,dt);x.restore();const wh=part(u,K.light,K.out);if(wh>0){x.fillStyle=`rgba(255,226,160,${ease(wh)})`;x.fillRect(0,0,w,h)}if(u<.35){x.fillStyle=`rgba(8,5,12,${1-u/.35})`;x.fillRect(0,0,w,h)}}
-  const FOOT=168,HEAD={11:[86,18],12:[82,14],13:[86,18],14:[76,16]};
+  const FOOT=155;
   // ---------- 4. the beach, from gold to starlight, and then up among the stars with everybody he brought home
-  const nap=film.nap.map(f=>({...f,n:dye(f.c,'#5b6cb4',1,'multiply')})),plates=ORDER.map((id,i)=>{const n=names[i],a=nameArt(n.baby,30,1,186,'#ffd76a'),b=nameArt(n.parents,17,1,190,'#eef0ff');return{img:art.home[i],a,b}});
+  const plates=ORDER.map((id,i)=>{const n=names[i],a=nameArt(n.baby,30,1,186,'#ffd76a'),b=nameArt(n.parents,17,1,190,'#eef0ff');return{img:art.home[i],a,b}});
   const moonC=(()=>{const R=52,c=canvas(R*2,R*2),x=c.getContext('2d'),im=x.createImageData(R*2,R*2),cr=Array.from({length:13},()=>[rnd()*1.6-.8,rnd()*1.6-.8,.05+rnd()*.16]),pal=['#8d8fc0','#b9badb','#dadbea','#f4f1e6','#fffdf2'].map(rgb);for(let j=0;j<R*2;j++)for(let i=0;i<R*2;i++){const u=(i-R+.5)/R,v=(j-R+.5)/R,r=u*u+v*v;if(r>1)continue;let k=.97-.34*clamp(u*.6+v*.7)-.12*r;for(const[a,b,s]of cr){const d=Math.hypot(u-a,v-b)/s;if(d<.8)k-=.13;else if(d<1&&u-a+v-b>0)k+=.12}im.data.set([...pal[clamp(Math.floor(k*5+((i+j)&1?.16:-.16)),0,4)],255],(j*R*2+i)*4)}x.putImageData(im,0,0);return c})();
   let endC=null,endS=0;const GAP=214;
   function beach(x,w,h){const u=t-D0,s=clamp(ease(part(u,3,23))),rise=part(u,24,55.5),FIRST=h*.5+120,TOP=FIRST+5*GAP+h*.5+200,lift=(rise<1?(rise<.06?rise*rise/.12:rise-.03)/.97:1)*TOP,y0=h-260+lift|0,x0=Math.round((w-440)/2),HZ=y0+164,night=part(u,16,21);
@@ -87,7 +90,7 @@ export function makeFinale({art,film,bikes,names,fx={},music}){
       // the tide, breathing on the sand
       const T=Math.sin(t*.55)*4;x.fillStyle=css(blend([255,240,220],[120,136,196],s));x.globalAlpha=.8;for(let i=0;i<w;i+=2)x.fillRect(i,y0+215+T*.4+Math.sin((i-x0)*.06+t*.5)*2|0,2,2);x.globalAlpha=1;
       const two=(a,f)=>{f(a[0]);if(night>0){x.globalAlpha=night;f(a[1]);x.globalAlpha=1}};two(art.back,i=>x.drawImage(i,x0,y0));
-      const br=Math.sin(t*1.1)>.2?1:0,q=nap[br],NX=x0+NAP[0],NY=y0+NAP[1]+br;x.drawImage(q.c,NX,NY);if(night>0){x.globalAlpha=night*.8;x.drawImage(q.n,NX,NY);x.globalAlpha=1}two(art.front,i=>x.drawImage(i,x0,y0));zed(x,NX+30,NY+26,part(u,2,4));
+      two(art.nap[Math.sin(t*1.1)>.2?1:0],i=>x.drawImage(i,x0,y0));zed(x,x0+156,y0+132,part(u,2,4));
       // here comes the new postman, right past the hammock
       const p=part(u,8.6,17.6);if(p>0&&p<1){const X=mix(-70,w+70,p),wob=Math.sin(t*5)*1.3+Math.sin(t*2.1)*1.2,i=(t*9|0)%8,b=bikes[i],r=art.ride[i];x.fillStyle='rgba(60,20,30,.35)';for(let j=-3;j<=3;j++){const m=Math.sqrt(1-j*j/12)*34|0;x.fillRect((X|0)-m,y0+249+j,m*2,1)}x.save();x.translate(X|0,y0+250);x.rotate(Math.round(wob*1.5)/60);x.drawImage(b,-45,-87);x.drawImage(r,-55,-98);x.restore();if((t*2|0)%2)once('ring'+(t*.5|0),()=>u<17&&fx.ring?.());if(Math.random()<.12)bits.push({k:'letter',x:X-20,y:y0+190,vx:-16,vy:-14,g:16,s:6,w:4,p:0,t:0,life:1.9})}
       if(night>0){x.save();x.globalCompositeOperation='lighter';LAMPS.forEach(([a,b],i)=>{const f=night*(.86+.14*Math.sin(t*2+i*1.7));if(night<(i+1)/10)return;for(const[r,k]of[[19,.05],[12,.09],[7,.16]]){x.fillStyle=`rgba(255,176,84,${k*f})`;disc(x,x0+a,y0+b,r)}});x.restore();for(let i=0;i<16;i++){const q=stars[i+40],X=x0+60+q.x*320+Math.sin(t*.6+q.p)*12,Y=y0+130+q.y*92+Math.cos(t*.8+q.p*2)*8,k=night*clamp(Math.sin(t*1.6+q.p*3));if(k>.1){x.globalAlpha=k;spark(x,X,Y,k>.7?1:0,'#ffe98a');x.globalAlpha=1}}}}
@@ -98,7 +101,7 @@ export function makeFinale({art,film,bikes,names,fx={},music}){
     // The End, under a big moon
     if(rise>.86){const Y=h*.42-(TOP-lift),k=part(u,54.5,56.5);x.save();x.globalCompositeOperation='lighter';for(const[r,a]of[[118,.04],[92,.06],[70,.08]]){x.fillStyle=`rgba(170,190,255,${a})`;disc(x,w/2,Y,r*(1+.02*Math.sin(t)))}x.restore();x.drawImage(moonC,w/2-52|0,Y-52|0);if(k>0){if(!endC)endC=lettering('The End',48,1,w-8,'#fff6dc','#7a5bc7');x.globalAlpha=k;x.drawImage(endC,w/2-endC.width/2|0,Y-endC.height/2+4|0);x.globalAlpha=1;once('the end',fx.end)}}
     air(x,1/30);if(u<1.6){x.fillStyle=`rgba(255,226,160,${1-ease(u/1.6)})`;x.fillRect(0,0,w,h)}}
-  const NAP=[122,78],LAMPS=[[152,76],[167,88],[182,99],[202,106],[218,108],[238,107],[254,103],[270,96],[290,83]];
+  const LAMPS=[[152,76],[167,88],[182,99],[202,106],[218,108],[238,107],[254,103],[270,96],[290,83]];
   function draw(x,w,h,dt){t+=dt;x.globalAlpha=1;for(let i=waits.length;i--;)if(t>=(MARK[waits[i][0]]??0)){waits[i][1]();waits.splice(i,1)}
     if(t<B0)cards(x,w,h);else if(t<C0)face(x,w,h);else if(t<D0){if(!said.wipe){said.wipe=1;bits.length=0}door(x,w,h,dt)}else{if(!said.sand){said.sand=1;bits.length=0;music?.()}beach(x,w,h)}
     if(t>MARK.stay&&!over){over=true;ended()}}
