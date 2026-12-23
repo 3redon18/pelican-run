@@ -61,6 +61,17 @@ function cleanWheel(){const P=[],N=[],I=[],put=g=>{const a=g.attributes.position
   for(let i=0;i<8;i++)put(new THREE.CylinderGeometry(.0125,.0125,.285,6).translate(0,.150,0).rotateZ(i*Math.PI/4+.2));
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setIndex(I);return g}
 
+// his mail cap: it sits where every other hat sits, wide enough that no feathers come through, with a peak that clears his brows
+const join=gs=>{const P=[],N=[];for(let g of gs){if(g.index)g=g.toNonIndexed();P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array)}const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(P,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return o};
+let CAPS;const capShapes=()=>CAPS??=(()=>{
+  const crown=new THREE.LatheGeometry([[.107,.036],[.122,.052],[.139,.090],[.145,.106],[.140,.120],[.114,.132],[.060,.142],[0,.144]].map(p=>new THREE.Vector2(...p)),28);{const p=crown.attributes.position;for(let i=0;i<p.count;i++){const k=Math.max(0,(p.getY(i)-.036)/.108);p.setY(i,p.getY(i)+p.getX(i)*.22*k)}crown.computeVertexNormals()}
+  const peak=new THREE.Shape(),W=1.15;peak.absarc(0,0,.098,-W,W,false);for(let i=0;i<=20;i++){const a=W-2*W*i/20,q=.098+.092*Math.pow(Math.max(0,Math.cos(a/W*1.5708)),.55);peak.lineTo(q*Math.cos(a),q*Math.sin(a))}
+  const visor=new THREE.ExtrudeGeometry(peak,{depth:.016,bevelEnabled:false,curveSegments:16}).rotateX(-Math.PI/2).translate(0,-.004,0);
+  const badge=cyl(.027,.027,.016,12).rotateZ(-Math.PI/2-.62).translate(.127,.080,0);
+  const band=join([cyl(.108,.106,.052,26).translate(0,.016,0),visor]);{const n=band.attributes.position.count,v=visor.attributes.position.count,a=new THREE.Color('#24488c'),b=new THREE.Color('#15162a'),C=[];for(let i=0;i<n;i++)C.push(...(i<n-v?a:b).toArray());band.setAttribute('color',new THREE.Float32BufferAttribute(C,3))}
+  return{cloth:{capcrown:std('#2f5fb0',{side:2}),capband:std('#ffffff',{roughness:.5,vertexColors:true}),capbadge:std('#f6b92c',{emissive:'#6a3c00',emissiveIntensity:.5})},capcrown:crown,capband:band,capbadge:badge}})();
+function fitCap(parts,shift){const g=capShapes();for(const n in g.cloth){const o=parts[n],ms=[];if(!o)continue;o.traverse(q=>{if(q.isMesh)ms.push(q)});ms.forEach((m,i)=>{m.geometry=i?new THREE.BufferGeometry():g[n];m.material=g.cloth[n];if(m!==o){m.position.set(0,0,0);m.rotation.set(0,0,0);m.scale.setScalar(1)}});o.position.set(.232+(shift?.cap?.[0]||0),1.752+(shift?.cap?.[1]||0),0);o.rotation.set(0,0,.10);o.scale.setScalar(1)}}
+
 // one dresser looks after the shared materials and every copy of the model
 export function makeDresser(root){
   const dolls=[],wheel=cleanWheel();root.traverse(o=>{if(o.isMesh&&(o.name==='rim'||o.name==='rim001'))o.geometry=wheel});
@@ -70,7 +81,7 @@ export function makeDresser(root){
   let now={};
   const set=(m,c)=>c?m.color.set(c):m.color.copy(m.userData.base),pattern=(m,b,k)=>{if(b)m.userData.u.uB.value.set(b);m.userData.u.uK.value=k};
   const api={
-    add(doll,shift){const parts={};doll.traverse(o=>parts[o.name]=o);const base=parts.jacket.parent,d={doll,parts,base,shift,on:{}};dolls.push(d);api.wear(now,d);return d},
+    add(doll,shift){const parts={};doll.traverse(o=>parts[o.name]=o);fitCap(parts,shift);const base=parts.jacket.parent,d={doll,parts,base,shift,on:{}};dolls.push(d);api.wear(now,d);return d},
     get now(){return now},
     wear(w,only){now={...FIRST,...w};const c=COAT[now.coat]||COAT.blue,p=PAINT[now.paint]||PAINT.red,t=TIRE[now.wheels]||TIRE.black;
       set(coat,c[0]);pattern(coat,c[1],c[2]);set(trim,c[3]);set(paint,p[0]);pattern(paint,p[1],p[2]);set(tire,t[0]);pattern(tire,null,t[1]);set(rim,t[2]);
