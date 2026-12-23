@@ -143,14 +143,15 @@ async function finale(sr){const beat=60/74,o=new Float32Array(Math.round(128*bea
 export const SONGS={ride,savanna,tundra,jungle,beach,night,mailroom,finale};
 // The notes are worked out on a second thread where the browser allows it, so the ride never stutters.
 const worker=typeof document==='undefined'&&typeof self!=='undefined'&&typeof self.postMessage==='function'&&typeof window==='undefined';
-if(worker)self.onmessage=async e=>{const d=await SONGS[e.data.name](e.data.rate);self.postMessage(d,[d.buffer])};
-function compose(name,rate){return new Promise((yes,no)=>{let w,done=false;const here=()=>{if(done)return;done=true;w?.terminate();SONGS[name](rate).then(yes,no)};
-  try{w=new Worker(new URL(import.meta.url),{type:'module'});w.onmessage=e=>{if(done)return;done=true;w.terminate();yes(e.data)};w.onerror=e=>{e.preventDefault?.();here()};w.postMessage({name,rate});setTimeout(here,15000)}catch{here()}})}
+if(worker)self.onmessage=async e=>{self.postMessage(0);const d=await SONGS[e.data.name](e.data.rate);self.postMessage(d,[d.buffer])};
+function compose(name,rate){return new Promise((yes,no)=>{let w,slow,done=false;const here=()=>{if(done)return;done=true;w?.terminate();SONGS[name](rate).then(yes,no)};
+  try{w=new Worker(new URL(import.meta.url),{type:'module'});w.onmessage=e=>{if(!e.data){clearTimeout(slow);return}if(done)return;done=true;w.terminate();yes(e.data)};w.onerror=e=>{e.preventDefault?.();here()};w.postMessage({name,rate});slow=setTimeout(here,8000)}catch{here()}})}
 // ---- the player: one song at a time, with soft changes between them ----
 export function jukebox(ctx){const RATE=32000,bufs={};let cur=null,want=null;
-  const load=(c,n)=>bufs[n]??=compose(n,RATE).then(d=>{const b=c.createBuffer(1,d.length,RATE);b.copyToChannel(d,0);return b});
+  const load=(c,n)=>bufs[n]??=compose(n,RATE).then(d=>{const b=c.createBuffer(1,d.length,RATE);b.copyToChannel(d,0);return b}).catch(e=>{delete bufs[n];throw e});
+  let busy=null;   // songs are written one after another, so a phone is never asked for all of them at once
   function stop(s,t){const c=ctx(),g=s.gain.gain;g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(0,c.currentTime,t/3);try{s.src?.stop(c.currentTime+t*2)}catch{}}
-  return{ready(){const c=ctx();if(c)for(const n in SONGS)load(c,n).catch(()=>{})},get now(){return cur?.src?cur.name:null},
+  return{ready(first){const c=ctx();if(!c)return;if(first)load(c,first).catch(()=>{});busy??=(async()=>{for(const n in SONGS)await load(c,n).catch(()=>{})})()},get now(){return cur?.src?cur.name:null},
     set(name,vol=1){const c=ctx();if(!c||c.state!=='running'&&!cur)return;
       if(cur?.name!==name){if(cur){cur.dead=true;stop(cur,.5);cur=null}
         if(name){const s=cur={name,vol:0,gain:c.createGain()};s.gain.gain.value=0;s.gain.connect(c.destination);load(c,name).then(b=>{if(s.dead)return;s.src=c.createBufferSource();s.src.buffer=b;s.src.loop=true;s.src.connect(s.gain);s.src.start(c.currentTime+.05);s.vol=-1}).catch(e=>console.error(e))}}

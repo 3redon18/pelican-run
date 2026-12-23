@@ -29,6 +29,7 @@ const CSS=`
 #mail h2{margin:0;font:400 34px/1.05 "Jersey 20",monospace;letter-spacing:0;text-align:center;text-shadow:3px 3px 0 #23152e}
 #card{--k:2;position:relative;width:calc(164px*var(--k) + 20px);height:calc(110px*var(--k) + 20px);padding:0;color:#23152e;letter-spacing:0;animation:flutter 1.15s cubic-bezier(.25,.7,.35,1) both}
 @media(min-width:620px) and (min-height:560px){#card{--k:3}}
+@media(max-width:358px){#card,#board{zoom:.86}}
 @keyframes flutter{0%{transform:translate(70vw,-80vh) rotate(38deg)}35%{transform:translate(-16vw,-34vh) rotate(-20deg)}65%{transform:translate(8vw,-8vh) rotate(11deg)}85%{transform:translate(-2vw,0) rotate(-5deg)}100%{transform:rotate(-2deg)}}
 #card.away{animation:pinup .5s ease-in both}
 @keyframes pinup{0%{transform:rotate(-2deg)}100%{transform:translateY(-70vh) rotate(8deg) scale(.4)}}

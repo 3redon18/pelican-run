@@ -147,13 +147,14 @@ export function runIntro({ready,titleOnly,sound,saved,deliver,finale}){return ne
   let mt,step=0,bus;const CH=[[53,57,60,64],[50,57,60,65],[46,53,58,62],[48,55,60,64]],TUNE=[72,0,76,0,77,76,72,0, 69,0,72,0,74,0,0,0, 70,0,74,0,77,0,74,72, 67,0,72,0,71,0,0,0];
   function note(m,len,g,type,at=0){const c=sound.ctx();if(!c||!bus)return;const o=c.createOscillator(),v=c.createGain(),n=c.currentTime+.03+at;o.type=type;o.frequency.value=440*2**((m-69)/12);v.gain.setValueAtTime(0,n);v.gain.linearRampToValueAtTime(g,n+.012);v.gain.exponentialRampToValueAtTime(.0006,n+len);o.connect(v).connect(bus);o.start(n);o.stop(n+len+.05)}
   function music(){const c=sound.ctx();if(!c)return;bus=c.createGain();const dl=c.createDelay(1),fb=c.createGain();dl.delayTime.value=.42;fb.gain.value=.34;bus.connect(c.destination);bus.connect(dl);dl.connect(fb).connect(dl);fb.connect(c.destination);
-    mt=setInterval(()=>{bus.gain.value=sound.quiet()?0:1;const i=step%32,ch=CH[(i/8|0)%4];if(i%8===0){note(ch[0]-12,3.4,.06,'sine');note(ch[2],3,.022,'triangle')}if(i%2===0)note(ch[(i/2)%4]+12,1.3,.022,'triangle');if(TUNE[i]&&step>=32){note(TUNE[i],1.8,.05,'sine');note(TUNE[i]+12,.9,.012,'sine')}step++},330)}
+    mt=setInterval(()=>{if(document.hidden||c.state!=='running')return;bus.gain.value=sound.quiet()?0:1;const i=step%32,ch=CH[(i/8|0)%4];if(i%8===0){note(ch[0]-12,3.4,.06,'sine');note(ch[2],3,.022,'triangle')}if(i%2===0)note(ch[(i/2)%4]+12,1.3,.022,'triangle');if(TUNE[i]&&step>=32){note(TUNE[i],1.8,.05,'sine');note(TUNE[i]+12,.9,.012,'sine')}step++},330)}
   const bell=()=>{if(bus&&!sound.quiet())for(const t of[0,.13,.26,.9,1.03,1.16]){note(91,.5,.05,'triangle',t);note(96,.4,.03,'sine',t+.03)}},click=()=>{if(bus&&!sound.quiet()){note(60,.06,.10,'square');note(84,.05,.05,'square',.03)}};
   const blip=()=>{if(bus&&!sound.quiet())note(pick([84,86,88,91]),.25,.03,'triangle')};
 
   // ---------- telling the story ----------
   let onTap=null;const live=()=>{if(dead)throw 'stop'};
-  const wait=s=>new Promise(r=>setTimeout(r,s*1000)).then(live);
+  // the story holds its breath while the game is out of sight
+  const wait=s=>new Promise(r=>{let left=s*1000,t=performance.now();const tick=()=>{const n=performance.now();if(!document.hidden)left-=Math.min(n-t,700);t=n;left<=4?r():setTimeout(tick,Math.min(left,250))};setTimeout(tick,Math.min(left,250))}).then(live);
   root.addEventListener('pointerup',e=>{if(!e.target.closest('button,#ask'))onTap?.()});
   const key=e=>{if(dead)return;if(document.getElementById('ask')){typed(e);return}if((e.key==='Enter'||e.key===' ')&&document.activeElement!==skip){e.preventDefault();onTap?.()}if(e.key==='Escape'&&!skip.hidden)finish()};
   addEventListener('keydown',key);
@@ -206,7 +207,7 @@ export function runIntro({ready,titleOnly,sound,saved,deliver,finale}){return ne
 
   (async()=>{
     fadeTo=0;const hint=title.querySelector('p');let pelican,ride,day1;
-    try{const got=await Promise.all([ready,titleOnly?null:loadCast()]);day1=got[0];ride=day1.riding;art=got[1];bundle=art?.bundle;pelican=art?.bed}catch(e){console.error(e);hint.textContent="The game couldn't load. Check your connection, then open it again.";return}
+    try{const got=await Promise.all([ready,titleOnly?null:loadCast()]);day1=got[0];ride=day1.riding;art=got[1];bundle=art?.bundle;pelican=art?.bed}catch(e){console.error(e);hint.textContent="The game couldn't load. Check your connection, then tap to try again.";await new Promise(r=>onTap=r);location.reload();return}
     hint.textContent='Tap to begin';await new Promise(r=>onTap=r);onTap=null;live();sound.start();document.body.classList.remove('title');title.style.opacity=0;
     if(titleOnly){blip();return finish()}
     music();skip.hidden=false;const pel=actor({frames:pelican,fps:calm?0:3,tall:true,x:.5,y:-.4,ty:-.4,sp:.9,fall:2.1,sleepy:true});rushTo=.8;await wait(1.8);rushTo=0;

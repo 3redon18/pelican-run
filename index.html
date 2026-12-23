@@ -19,7 +19,7 @@
 <style>
 :root{color-scheme:dark;--ink:#23152e}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
 body{margin:0;overflow:hidden;background:#0a161d;color:var(--ink);font:400 27px/1.1 "Jersey 15",ui-monospace,monospace;letter-spacing:1px;-webkit-font-smoothing:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{image-rendering:pixelated}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -88,6 +88,7 @@ body.title #hud,body.title #side{visibility:hidden}
 #tNote{margin:0;min-height:62px;max-width:310px;text-align:center;color:#b9b4cc;text-wrap:balance}#tNote canvas{display:inline-block;margin:0 2px 4px}
 @media(max-height:680px){#dev form{padding:12px 16px;gap:10px}#dev .mb{min-height:46px}}
 @media(max-height:560px){#menu{gap:12px;padding:10px 12px}#mList{flex-direction:row!important;flex-wrap:wrap;justify-content:center;max-width:560px}#trails{padding:12px;gap:12px;justify-content:flex-start}#trailGrid{grid-template-columns:repeat(6,96px)}#tList{flex-direction:row!important}#tNote{min-height:0;max-width:none}}
+@media(max-width:560px) and (max-height:690px){#menu{gap:16px;padding:44px 12px 50px}#mList{gap:8px}#menu .pill{min-height:42px}#menu .corner{bottom:4px}#menu .logo canvas{zoom:.86}}@media(max-width:560px) and (max-height:600px){#menu{gap:8px;padding:8px 12px 46px}#mList{gap:6px}#menu .logo canvas{zoom:.72}}
 @media(min-width:561px) and (max-height:560px){#menu .logo canvas{zoom:.75}}
 @media(max-height:680px) and (min-height:561px){#trails{padding-top:18px;gap:14px}#trailGrid{gap:8px 12px}#tNote{min-height:0}}
 #dev{position:fixed;inset:0;z-index:12;background:#12111ad9;display:grid;place-items:center;padding:14px;overflow:auto}#dev form{width:min(330px,100%);padding:18px;display:flex;flex-direction:column;gap:14px;letter-spacing:0}
@@ -131,6 +132,7 @@ body.tipHearts #hearts{animation:beat .8s steps(5) infinite;transform-origin:0 5
 <div id="trails" class="dark" role="dialog" aria-label="Trail Select" hidden><h2 id="tTitle" aria-label="Trail Select"></h2><div id="trailGrid"></div>
   <nav id="tList"><button id="tGoStory" class="pill" data-i="star">Story</button><button id="tGoEndless" class="pill" data-i="loop">Endless</button><button id="tBack" class="pill" data-i="back">Back</button></nav><p id="tNote" aria-live="polite"></p></div>
 <div id="wing" hidden></div>
+<div id="hold" role="status" style="position:fixed;inset:0;z-index:11;display:grid;place-items:center;background:#12111a;color:#fdf9ee;letter-spacing:0" hidden>Getting the trail ready...</div>
 <div id="dev" role="dialog" aria-label="Dev mode" hidden><form class="box"><h2>Dev mode</h2><label for="devFish">Fish</label><input id="devFish" type="number" inputmode="numeric" min="0" max="999999" step="1">
   <div class="quick"><button type="button" data-add="100">+100</button><button type="button" data-add="1000">+1000</button><button type="button" data-add="0">Zero</button></div>
   <button class="mb or" type="submit">Save</button><button class="mb" id="devAll" type="button">Buy everything</button><button class="mb" id="devReturn" type="button">Un-buy everything</button><button class="mb" id="devTrails" type="button">Open every trail</button><button class="mb" id="devNew" type="button">Play as a new player</button><button class="mb" id="devEnd" type="button">Watch the ending</button><button id="devClose" type="button">Close</button><p id="devNote" role="status"></p></form></div>
@@ -186,17 +188,21 @@ function pose(ph,roll){for(const w of['wheel','wheel001'])part[w].rotation.z=-ro
 
 // ---------- sound ----------
 const juke=jukebox(()=>ac),SONG={menu:['mailroom',.36],shop:['mailroom',.36],depart:['mailroom',.30],coach:['ride',.20],curtain:['finale',.40],teach:['mailroom',.30],done:['mailroom',.30],over:['mailroom',.30],home:['ride',.16],ready:['ride',.34],run:['ride',.34],pause:['ride',.10],water:['ride',.10]};
-function playSong(){const s=SONG[state];juke.set(s?(s[0]==='ride'?{lions:'savanna',penguins:'tundra',monkeys:'jungle',turtles:'beach',owls:'night'}[trail]||'ride':s[0]):null,s&&!quiet?s[1]:0)}
+const RIDE={bears:'ride',lions:'savanna',penguins:'tundra',monkeys:'jungle',turtles:'beach',owls:'night'};
+function playSong(){const s=SONG[state];juke.set(s?(s[0]==='ride'?RIDE[trail]||'ride':s[0]):null,s&&!quiet?s[1]:0)}
 let ac,quiet=false; try{quiet=localStorage.getItem('pelican-quiet')==='1'}catch{}
-function tone(f,f2,t,type='sine',g=.12,at=0){if(!ac||quiet)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+t);a.gain.setValueAtTime(g,n);a.gain.exponentialRampToValueAtTime(.0008,n+t);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+t)}
-function whoosh(t,g,f,at=0){if(!ac||quiet)return;const b=ac.createBuffer(1,ac.sampleRate*t,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(PI*i/d.length);const s=ac.createBufferSource(),q=ac.createBiquadFilter(),a=ac.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;a.gain.value=g;s.connect(q).connect(a).connect(ac.destination);s.start(ac.currentTime+at)}
+function tone(f,f2,t,type='sine',g=.12,at=0){if(!ac||quiet||document.hidden)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+t);a.gain.setValueAtTime(g,n);a.gain.exponentialRampToValueAtTime(.0008,n+t);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+t)}
+function whoosh(t,g,f,at=0){if(!ac||quiet||document.hidden)return;const b=ac.createBuffer(1,ac.sampleRate*t,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(PI*i/d.length);const s=ac.createBufferSource(),q=ac.createBiquadFilter(),a=ac.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;a.gain.value=g;s.connect(q).connect(a).connect(ac.destination);s.start(ac.currentTime+at)}
 function showSound(){$('sound').replaceChildren(pic(['.kkkkkkkkkkk.','kbbbbbbbbbbbk','kbbbwbbbwbbbk','kbbwwbwbbwbbk','kwwwwbbwbwbbk'.replace('kw','kb'),'kbwwwbbwbwbbk','kbbwwbwbbwbbk','kbbbwbbbwbbbk','kdddddddddddk','.kkkkkkkkkkk.'].map(r=>quiet?r.slice(0,5)+r.slice(5,12).replace(/w/g,r[0]==='k'?'b':'w')+r.slice(12):r),{k:'#23152e',b:'#4a6fb4',w:'#fff6dc',d:'#34518c'},3));$('sound').setAttribute('aria-pressed',!quiet)}
 $('sound').onclick=()=>{quiet=!quiet;showSound();try{localStorage.setItem('pelican-quiet',quiet?'1':'0')}catch{}};
 
 
 // ---------- game state ----------
 const test=location.hash==='#test';let trail='bears',endless=false,shown=-1,state='load',dist=6,time=0,speed=0,lane=1,lat=0,fish=0,hearts=HEARTS,safe=0,slow=0,shake=0,fallen=0,air=-1,high=0,queued=0,dip=0,ph=0,clock=0,wait=0,things=[],bits=[],hearty=[],chute=null,sheets,small,live={},world,blob;
-let story=null;try{story=JSON.parse(localStorage.getItem('pelican-story'))}catch{}
+// a save is only trusted after a check, so one that got damaged can never stop the game from opening
+const tidy=s=>{const O=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:null,L=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'):undefined,W=(v,n=10)=>typeof v==='string'?[...v].slice(0,n).join('').trim():'',N=v=>Number.isFinite(+v)&&+v>0?Math.min(1e7,Math.floor(+v)):0,M=(o,f)=>O(o)?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,f(v)]).filter(([,v])=>v)):undefined;if(!O(s))return null;
+  const o={...s,names:M(s.names,v=>Array.isArray(v)?[W(v[0]),W(v[1])]:W(v))||{},shout:W(s.shout,18),log:L(s.log)?.filter(t=>['bears','lions','penguins','monkeys','turtles','owls'].includes(t)),cards:L(s.cards),owned:L(s.owned),wear:M(s.wear,v=>typeof v==='string'&&v),babies:M(s.babies,v=>W(v)),sexes:M(s.sexes,v=>(v==='m'||v==='f')&&v),star:M(s.star,N),stars:N(s.stars),fish:N(s.fish),far:N(s.far)};for(const k in o)if(o[k]===undefined)delete o[k];return o};
+let story=null;try{story=tidy(JSON.parse(localStorage.getItem('pelican-story')))}catch{}
 const bird=()=>story?.names?.pelican||'Pelican',shout=()=>story?.shout||'Special delivery!',FAM={bears:'bear',lions:'lion',penguins:'penguin',monkeys:'monkey',turtles:'turtle',owls:'owl'},parents=(t=trail)=>{const k=FAM[t],n=story?.names?.[k]||[];return[n[0]||'Papa '+k,n[1]||'Mama '+k]};
 
 // ---------- who is on the road. d is how far ahead they are; where they are depends only on d, so every gap is fair ----------
@@ -382,7 +388,8 @@ function bubble(t){const b=$('bub');if(!t){b.hidden=true;return}const d=document
 let bubAt=null;function placeBubble(){if($('bub').hidden||!bubAt)return;const p=bubAt().project(camera),b=$('bub'),w=b.offsetWidth,h=b.offsetHeight,x=(p.x*.5+.5)*innerWidth,y=(-p.y*.5+.5)*innerHeight;const l=clamp(x-w/2,10,innerWidth-w-10);b.style.transform=`translate(${Math.round(l)}px,${Math.round(Math.max(innerHeight<450?6:70,y-h-24))}px)`;b.lastElementChild.style.left=clamp(x-l,26,w-14)+'px'}
 const headAt=()=>V(0,1.84,-.5).applyMatrix4(rider.matrixWorld);
 let WING=null;
-function sign(title,msg,btn,stars){const c=lettering(title,innerHeight<560?26:38,2,Math.min(400,innerWidth-30)/2,'#fffdf6',null);c.style.position='static';$('title').replaceChildren(c);$('title').setAttribute('aria-label',title);$('msg').textContent=msg;$('msg').hidden=!msg;$('go').textContent=btn;$('go').dataset.ride=btn==='Ride again'?1:'';if(WING)$('go').append(pic(...WING));$('stars').hidden=stars===undefined;if(stars!==undefined)$('stars').replaceChildren(...[0,1,2].map(i=>pic(STAR,{k:'#12111a',y:i<stars?'#ffc93c':'#3a3650',w:i<stars?'#fff3c0':'#4a4562'},4)));$('sign').hidden=false;$('pause').hidden=true;$('replay').hidden=false;$('replay').textContent='Menu';links()}
+let signed='';const titled=t=>{const c=lettering(t,innerHeight<560?26:38,2,Math.min(400,innerWidth-30)/2,'#fffdf6',null);c.style.position='static';return c};
+function sign(title,msg,btn,stars){signed=title;$('title').replaceChildren(titled(title));$('title').setAttribute('aria-label',title);$('msg').textContent=msg;$('msg').hidden=!msg;$('go').textContent=btn;$('go').dataset.ride=btn==='Ride again'?1:'';if(WING)$('go').append(pic(...WING));$('stars').hidden=stars===undefined;if(stars!==undefined)$('stars').replaceChildren(...[0,1,2].map(i=>pic(STAR,{k:'#12111a',y:i<stars?'#ffc93c':'#3a3650',w:i<stars?'#fff3c0':'#4a4562'},4)));$('sign').hidden=false;$('pause').hidden=true;$('replay').hidden=false;$('replay').textContent='Menu';links()}
 function menuSign(){$('sign').hidden=true;openMenu()}
 document.fonts?.load('40px Lobster').then(()=>{if(state==='menu')menuSign()}).catch(()=>{});
 
@@ -427,7 +434,7 @@ function savannaPaper(x){const ac=['..kkkkkk..','.kgggggGk.','kggGgggGGk','.kkkb
 function drawMap(){mx.clearRect(0,0,200,200);mx.drawImage(paper,0,0);const u=clamp(dist/LENGTH);for(let q=0;q<=1;q+=1/44){const[a,b]=mapAt(q);mx.fillStyle=q<u?'#e8662c':'#8a5a32';mx.fillRect(a+1|0,b+1|0,q<u?2:1,q<u?2:1)}
   const[a,b]=mapAt(u),y=(clock*3|0)%2;stamp(mx,['..kkkkk....','.kbbbbbk...','kbbbybbbk..','.knnnnnnnk.','.kwwwkooook','.kwewkkooook','.kwwwk.kkkk','..kwk......','...k.......'],(a|0)-3,(b|0)-8-y,{k:'#16182e',b:'#3a6cc0',y:'#ffd257',n:'#22365c',w:'#fffaf0',e:'#16182e',o:'#f7a02e'})}
 $('mapb').append(pic(['..kk......kk....','.kppkk..kkqqkk..','kpppppkkqqqqqpk.','kpgppppkqqtqqppk','kpgppppkqtqqqppk','kppttppkqtqrqppk','kppptppktqqqqppk','kppppttkqqqqqppk','kpppppptqqqqgppk','kppgpppkqqqqgppk','kppppppkqqqqqppk','.kkppppkqqqqqkk.','...kkppkqqkkk...','.....kkkkk......'],{k:'#23152e',p:'#f6e3b4',q:'#e4c88e',g:'#7fae3e',t:'#e8662c',r:'#d8342c'},4));$('map').append(mapC);
-function sizeMap(){const k=innerWidth>760?3:Math.min(2.5,(innerWidth-40)/mapC.width);mapC.style.width=mapC.width*k+'px';mapC.style.height=mapC.height*k+'px'}addEventListener('resize',sizeMap);sizeMap();drawPaper();
+function sizeMap(){const k=innerWidth>760?3:Math.min(2.5,(innerWidth-130)/mapC.width);mapC.style.width=mapC.width*k+'px';mapC.style.height=mapC.height*k+'px'}addEventListener('resize',sizeMap);sizeMap();drawPaper();
 function toggleMap(){if(!open){open=true;drawMap();$('map').classList.remove('shut');$('map').hidden=false;$('mapb').hidden=true;$('mapb').setAttribute('aria-expanded','true')}else{open=false;$('map').classList.add('shut');clearTimeout(mapT);mapT=setTimeout(()=>{if(!open){$('map').hidden=true;$('mapb').hidden=false}},calm?0:260);$('mapb').setAttribute('aria-expanded','false')}whoosh(.18,.22,open?2200:1500);if(!open&&state==='coach')answer('fold')}
 $('mapb').onclick=$('map').onclick=toggleMap;
 
@@ -452,7 +459,8 @@ function nest(t){const n=NEST[t],d=litter?.[{lions:'lion',penguins:'chick',monke
   if(t==='monkeys'){const k=new THREE.CatmullRomCurve3([[-.50,1.12,.10],[-.63,1.05,.13],[-.72,1.13,.15],[-.73,1.28,.15],[-.65,1.35,.15],[-.59,1.29,.15],[-.63,1.24,.15]].map(p=>new THREE.Vector3(...p)));o.add(new THREE.Mesh(new THREE.TubeGeometry(k,22,.017,7),new THREE.MeshStandardMaterial({color:0x7a4a2c,roughness:.9})))}
   o.name=n;part[n]=o;part.cub.parent.add(o)}
 function dressBaby(t){if(!part.cub)return;nest(t);babyIs=t;const own=part[NEST[t]];for(const n of['cub','cubface','cubdark'])if(part[n])part[n].visible=!own;for(const n of EXTRA)if(part[n])part[n].visible=part[n]===own}
-async function play(e,t=trail){if(!packs[t]){$('live').textContent='Getting the trail ready.';try{await pack(t)}catch{openMenu();$('mPurse').textContent='No connection. Try again.';return}}if(story?.taught||(t==='bears'&&!e)){setMode(e,t);start();snap=true;return}trail=t;
+let asked=0;const hold_=on=>{$('hold').hidden=!on};
+async function play(e,t=trail){if(!packs[t]){const me=++asked,late=setTimeout(()=>hold_(true),250);let ok=true;try{await pack(t)}catch{ok=false}clearTimeout(late);if(me!==asked)return;hold_(false);if(!ok){toMenu();$('mPurse').textContent='No connection. Try again.';return}}if(story?.taught||(t==='bears'&&!e)){setMode(e,t);start();snap=true;return}trail=t;
   closeMenu();sign('How to ride','Swipe sideways to change paths. Swipe up to jump the little ones. Steer around the big ones!',"Let's go");state='teach';$('replay').textContent='Menu';next=e}
 let next=false;
 function start(){ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume?.();reset(6);populate();lessons();state='ready';wait=0;$('sign').hidden=true;$('stats').hidden=false;$('side').hidden=endless||!!todo.length;if(todo.length){if(open)toggleMap()}else if(!endless&&!open)toggleMap();$('go').blur();closeMenu();bubAt=headAt;bubble(shout());for(const t of[0,.12,.24])tone(1570,1480,.32,'triangle',.07,t)}
@@ -473,7 +481,7 @@ function onward(){clearInterval(typing);$('pitch').hidden=true;$('pause').hidden
 $('hip').onclick=hear;$('pNo').onclick=onward;
 $('pBuy').onclick=()=>{if(state!=='water'||hearts>=HEARTS||wealth()<WATER)return;const a=Math.min(fish,WATER);fish-=a;if(a<WATER)keep({fish:purse()-(WATER-a)});$('fishn').textContent=fish;hearts++;drawHearts();$('hearts').classList.remove('gulp');void $('hearts').offsetWidth;$('hearts').classList.add('gulp');for(const t of[0,.16,.32])tone(260,150,.11,'sine',.18,t);[659,784,1047].forEach((f,i)=>tone(f,f,.22,'triangle',.08,.5+i*.1));$('live').textContent=`One heart back. ${hearts} hearts.`;onward()};
 function pause(){if(state!=='run')return;$('hip').hidden=true;offered=null;state='pause';sign('Paused',`${bird()} is catching his breath.`,'Keep riding')}
-$('go').onclick=()=>{if(state==='pause'){state='run';$('sign').hidden=true;$('pause').hidden=false;$('go').blur()}else if(state==='teach'){keep({taught:true});play(next)}else if(state==='done'&&$('go').dataset.ride)start();else if(state==='done'&&upNext()!==trail)depart(upNext());else if(state==='done'&&mail())depart(trail,true);else if(['menu','over','done'].includes(state))start()};
+$('go').onclick=()=>{if(state==='pause'){state='run';$('sign').hidden=true;$('pause').hidden=false;$('go').blur()}else if(state==='teach'){keep({taught:true});play(next)}else if(state==='done'&&owed())playEnding();else if(state==='done'&&$('go').dataset.ride)play(false);else if(state==='done'&&upNext()!==trail)depart(upNext());else if(state==='done'&&mail())depart(trail,true);else if(['menu','over','done'].includes(state))start()};
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();ac?.suspend?.()}else ac?.resume?.()});addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume?.()},true);
 function go(l){if(state==='coach')return answer(l>lane?'right':l<lane?'left':'tap');if(state!=='run')return;l=clamp(l,0,2);if(l!==lane){lane=l;whoosh(.16,.22,1500)}}
 function jump(){if(state==='coach')return answer('up');if(state!=='run')return;if(air>=0){queued=.18;return}air=0;queued=0;tone(300,620,.2,'sine',.1);whoosh(.22,.2,900)}
@@ -493,17 +501,19 @@ const myCards=()=>Array.isArray(story?.cards)?story.cards:[],keep=o=>{story={...
   // every delivery in order; players from before this list was kept have at least one if they hold stars
   log=()=>Array.isArray(story?.log)?story.log:story?.stars?['bears']:[],waiting=()=>due(log(),myCards()),mail=()=>waiting().length>0,purse=()=>+story?.fish||0;
 const FX={flutter(){for(let i=0;i<4;i++)whoosh(.09,.22,900+i*160,i*.24)},flip(){whoosh(.16,.14,2200)},pin(){tone(210,90,.09,'square',.12,.2)},happy(){[523,659,784,1047].forEach((f,i)=>tone(f,f,.28,'triangle',.08,i*.11))},cough(){for(const t of[.25,.62]){whoosh(.34,.13,620,t);tone(170,95,.12,'sawtooth',.05,t)}}};
+// everybody is home and the post is read, but the ending has not been seen yet
+const home_=()=>READY.every(t=>log().includes(t)),owed=()=>home_()&&!mail()&&!story?.ended;
 let reading=false;
 // the end of the round, once there is nobody left to deliver
 function bedtime(){READY.every(t=>log().includes(t))&&trail==='owls'?sign('Good night!',`Every last baby is home. ${bird()} can finally go back to bed. Unless you fancy another ride?`,'Ride again'):sign('All done!','The mail is read. Fancy another ride?','Ride again')}
 async function readMail(){if(reading)return;reading=true;const back=state;$('sign').hidden=true;closeMenu();const n={...story?.names,sexes:story?.sexes};
   const q=waiting();for(const c of q){await openCard(c,n,FX);keep({cards:[...myCards(),c]})}await openBoard(myCards(),n,FX,q);
-  reading=false;if(back==='menu')openMenu($('mCards'));else{const n=upNext();n!==trail?sign('All done!',`The ${trail} are tucked in and the mail is read. The ${PLACE[n].toLowerCase()} is next!`,'To the '+PLACE[n].toLowerCase()):READY.every(t=>log().includes(t))&&trail==='owls'?sign('Good night!',`Every last baby is home. ${bird()} can finally go back to bed. Unless you fancy another ride?`,'Ride again'):sign('All done!',`The ${trail} are tucked in and the mail is read. Fancy another ride?`,'Ride again')}}
+  reading=false;if(owed())return playEnding();if(back==='menu')openMenu($('mCards'));else{const n=upNext();n!==trail?sign('All done!',`The ${trail} are tucked in and the mail is read. The ${PLACE[n].toLowerCase()} is next!`,'To the '+PLACE[n].toLowerCase()):READY.every(t=>log().includes(t))&&trail==='owls'?sign('Good night!',`Every last baby is home. ${bird()} can finally go back to bed. Unless you fancy another ride?`,'Ride again'):sign('All done!',`The ${trail} are tucked in and the mail is read. Fancy another ride?`,'Ride again')}}
 const purseIn=(p,t='')=>p.replaceChildren(pic(...FISHY,3),document.createTextNode(purse()+t));
 function links(){const m=mail();$('cards').hidden=true;$('purse').hidden=!purse()||!['done','over'].includes(state);purseIn($('purse'),' saved')}
 // ---------- the main menu, and the page where trails are chosen ----------
 const TRAILS=[['bears','Forest','bear0'],['lions','Savanna','lion0'],['penguins','Tundra','penguin0'],['monkeys','Jungle','monkey0'],['turtles','Beach','turtle0'],['owls','Night','owl0']];
-function toMenu(){reset(14);snap=true;if(!packs[trail])trail='bears';setMode(false);state='menu';$('stats').hidden=true;$('side').hidden=true;$('sign').hidden=true;bubble();openMenu()}
+function toMenu(){$('hold').hidden=true;if(state==='pause'){const m=Math.max(0,dist-6|0);keep({fish:purse()+fish,...(endless?{far:Math.max(+story?.far||0,m)}:{})})}reset(14);snap=true;if(!packs[trail])trail='bears';setMode(false);state='menu';$('stats').hidden=true;$('side').hidden=true;$('sign').hidden=true;bubble();openMenu()}
 function closeMenu(){$('sound').hidden=false;$('menu').hidden=true;$('trails').hidden=true;$('wing').hidden=true}
 // little black pictures for the labels
 const ICON={star:['.....k.....','.....k.....','....kkk....','....kkk....','kkkkkkkkkkk','.kkkkkkkkk.','..kkkkkkk..','..kkkkkkk..','..kkk.kkk..','.kkk...kkk.','.k.......k.'],
@@ -521,17 +531,17 @@ function point(b){if(!b)return;menuAt=b;b.parentElement.querySelectorAll('.pill'
 const labels=n=>[...n.querySelectorAll('.pill')];
 for(const n of[$('mList'),$('tList')])labels(n).forEach(b=>{b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')point(b)});b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))point(b)})});
 let going=false;const pressed=(id,f)=>$(id).onclick=()=>{if(going)return;going=true;point($(id));tone(620,930,.09,'square',.04);setTimeout(()=>{going=false;f()},test?0:170)};
-addEventListener('resize',()=>{if(menuAt&&!$('wing').hidden)point(menuAt)});
+addEventListener('resize',()=>{if(!$('menu').hidden)$('logo').replaceChildren(logo());if(!$('sign').hidden&&signed)$('title').replaceChildren(titled(signed));if(menuAt&&!$('wing').hidden)requestAnimationFrame(()=>point(menuAt))});
 addEventListener('keydown',e=>{const n=!$('menu').hidden?$('mList'):!$('trails').hidden?$('tList'):null;if(!n)return;const L=labels(n),i=L.indexOf(menuAt),d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();point(L[(i+d+L.length)%L.length]);tone(520,560,.05,'square',.03)}else if((e.key==='Enter'||e.key===' ')&&!document.activeElement?.classList.contains('pill')){e.preventDefault();menuAt.click()}else if(e.key==='Escape'&&n===$('tList'))$('tBack').click()});
 // the logo: two words of script with a long tail that has caught a fish
 function logo(){const W=172,H=112,k=innerHeight<=560?1:innerWidth>700&&innerHeight>660?3:2,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true}),f='"Lobster","Kaushan Script",cursive';x.fillStyle='#fff';x.save();x.translate(8,62);x.rotate(-.10);x.font=`400 57px ${f}`;x.fillText('Pelican',0,0);x.font=`400 50px ${f}`;x.fillText('Run',72,36);x.restore();
   x.beginPath();x.moveTo(153,82);x.bezierCurveTo(140,103,96,86,44,99);x.bezierCurveTo(92,97,138,112,157,83);x.closePath();x.fill();
   const FISHB=['......kkkk...','k...kkkkkkk..','kk.kkkkkk.kk.','kkkkkkkkkkkkk','kk.kkkkkkkkk.','k...kkkkkkk..','......kkkk...'];FISHB.forEach((r,j)=>[...r].forEach((q,i)=>{if(q==='k')x.fillRect(27+i,94+j,1,1)}));
   const im=x.getImageData(0,0,W,H),d=im.data,on=new Uint8Array(W*H);for(let i=0;i<W*H;i++)on[i]=d[i*4+3]>110?1:0;const near=(i,j)=>{for(let b=-4;b<=4;b++)for(let a=-4;a<=4;a++)if(a*a+b*b<=17&&i+a>=0&&j+b>=0&&i+a<W&&j+b<H&&on[(j+b)*W+i+a])return true};
-  for(let j=0;j<H;j++)for(let i=0;i<W;i++)d.set(on[j*W+i]?[255,253,246,255]:near(i,j)?[0,0,0,255]:[0,0,0,0],(j*W+i)*4);x.putImageData(im,0,0);c.style.width=W*k+'px';c.style.height=H*k+'px';return c}
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++)d.set(on[j*W+i]?[255,253,246,255]:near(i,j)?[0,0,0,255]:[0,0,0,0],(j*W+i)*4);x.putImageData(im,0,0);{const q=Math.min(k,(innerWidth-12)/W);c.style.width=W*q+'px';c.style.height=H*q+'px'}return c}
 function openMenu(at){closeMenu();$('logo').replaceChildren(logo());const m=mail();$('mCardsT').textContent=m?"You've got mail!":'Postcards';$('mCards').querySelector('.dot')?.remove();if(m){const d=document.createElement('i');d.className='dot';$('mCards').append(d)}
-  $('mEnd').hidden=!story?.ended;$('mPurse').replaceChildren(pic(...FISHY,2),document.createTextNode(purse()+' fish'));$('menu').hidden=false;requestAnimationFrame(()=>{if(!$('menu').hidden)point(at||$(m?'mCards':'mPlay'))})}
-pressed('mPlay',()=>depart(upNext()));pressed('mCards',()=>readMail());pressed('mIntro',()=>{closeMenu();playIntro()});pressed('mEnd',()=>playEnding());
+  $('mEnd').hidden=!story?.ended&&!owed();$('mPurse').replaceChildren(pic(...FISHY,2),document.createTextNode(purse()+' fish'));$('menu').hidden=false;requestAnimationFrame(()=>{if(!$('menu').hidden)point(at||$(m?'mCards':'mPlay'))})}
+pressed('mPlay',()=>owed()?playEnding():home_()&&mail()&&!story?.ended?depart(trail,true):depart(upNext()));pressed('mCards',()=>readMail());pressed('mIntro',()=>{closeMenu();playIntro()});pressed('mEnd',()=>playEnding());
 function note(id){const n=$('tNote'),[a,b]=parents(),best=starsOf(trail);if(id==='tGoStory')n.replaceChildren(...[0,1,2].map(i=>pic(STAR,{k:'#12111a',y:i<best?'#ffc93c':'#3a3650',w:i<best?'#fff3c0':'#4a4562'},2)),document.createElement('br'),`${PLACE[trail]}: take the baby to ${a} and ${b}.`);else if(id==='tGoEndless')n.textContent=story?.far?`No end, always harder. Your best: ${story.far} m`:'No end in sight, and always harder.';else n.textContent='More trails are on the way.'}
 pressed('mTrails',()=>{closeMenu();$('tTitle').replaceChildren(lettering('Trail Select',26,2,170,'#fffdf6',null));if(!opened(trail))trail='bears';$('trailGrid').replaceChildren(...TRAILS.map(([id,nm,who])=>{const open=opened(id),b=document.createElement(open?'button':'div'),t=document.createElement('span'),c=document.createElement('canvas');b.className='trail'+(open?' open':'')+(id===trail?' sel':'');c.width=92;c.height=80;const i=new Image();i.onload=()=>c.getContext('2d').drawImage(i,6,6,92,80,0,0,92,80);i.src=`animals/${who}.png`;t.textContent=nm;b.append(c,t);
     if(open){b.type='button';b.setAttribute('aria-pressed',id===trail);b.onclick=()=>{trail=id;tone(620,930,.09,'square',.04);$('trailGrid').querySelectorAll('.open').forEach(q=>{q.classList.toggle('sel',q===b);q.setAttribute('aria-pressed',q===b)});point($('tGoStory'))}}
@@ -539,8 +549,9 @@ pressed('mTrails',()=>{closeMenu();$('tTitle').replaceChildren(lettering('Trail 
   $('trails').hidden=false;$('sound').hidden=true;requestAnimationFrame(()=>point($('tGoStory')))});
 pressed('tBack',()=>openMenu($('mTrails')));pressed('tGoStory',()=>depart(trail));pressed('tGoEndless',()=>play(true,trail));
 // ---------- dev mode: tap the fish counter five times (once it has been opened, one tap is enough) ----------
+const DEV=location.hash==='#dev';
 let devTaps=0,devAt=0,devDone=null;
-function devTap(then){const n=performance.now();devTaps=n-devAt<900?devTaps+1:1;devAt=n;if(devTaps<5&&!story?.dev)return;devTaps=0;keep({dev:true});devDone=then;$('devFish').value=purse();$('devNote').textContent='';$('dev').hidden=false}
+function devTap(then){if(!DEV)return;const n=performance.now();devTaps=n-devAt<900?devTaps+1:1;devAt=n;if(devTaps<5&&!story?.dev)return;devTaps=0;keep({dev:true});devDone=then;$('devFish').value=purse();$('devNote').textContent='';$('dev').hidden=false}
 {const f=$('dev').firstElementChild,I=$('devFish'),num=()=>Math.max(0,Math.min(999999,Math.round(+I.value)||0));
 f.onsubmit=e=>{e.preventDefault();keep({fish:num()});I.value=purse();I.blur();$('devNote').textContent=`Saved. ${purse()} fish.`;devDone?.()};
 f.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{I.value=+b.dataset.add?Math.min(999999,num()+ +b.dataset.add):0});
@@ -554,7 +565,7 @@ $('devClose').onclick=()=>{$('dev').hidden=true};
 $('dev').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')$('dev').hidden=true})}
 $('mPurse').onclick=()=>devTap(()=>$('mPurse').replaceChildren(pic(...FISHY,2),document.createTextNode(purse()+' fish')));
 const LOCK=[['..kkkk..','.kwwwwk.','.kwkkwk.','kkkkkkkk','kyyyyyyk','kyykkyyk','kyykkyyk','kyyyyyyk','kkkkkkkk'],{k:'#23152e',w:'#fff6dc',y:'#f6bd2e'}];
-function finish(){state='done';if(READY.every(q=>q===trail||log().includes(q)))finaleArt().catch(()=>{});const[a,b]=parents(),best=Math.max(hearts,starsOf(trail));setTimeout(()=>pack(upNext()).catch(()=>{}),900);keep({log:[...log(),trail],...(trail==='bears'?{stars:best}:{star:{...story?.star,[trail]:best}}),fish:purse()+fish});sign('Delivered!','',upNext()!==trail?'Next Delivery':mail()?"You've got mail!":'Ride again',hearts);purseIn($('purse'));$('purse').lastChild.textContent='+'+fish;$('purse').hidden=false;if(mail())$('cards').hidden=true;$('live').textContent=`Delivered with ${hearts} hearts and ${fish} fish.`}
+function finish(){state='done';if(READY.every(q=>q===trail||log().includes(q)))finaleArt().catch(()=>{});const[a,b]=parents(),best=Math.max(hearts,starsOf(trail));setTimeout(()=>pack(upNext()).catch(()=>{}),900);keep({log:[...log(),trail],...(trail==='bears'?{stars:best}:{star:{...story?.star,[trail]:best}}),fish:purse()+fish});sign('Delivered!','',upNext()!==trail?'Next Delivery':mail()?"You've got mail!":owed()?'Continue':'Ride again',hearts);purseIn($('purse'));$('purse').lastChild.textContent='+'+fish;$('purse').hidden=false;if(mail())$('cards').hidden=true;$('live').textContent=`Delivered with ${hearts} hearts and ${fish} fish.`}
 
 // ---------- the first ride teaches itself: just before each thing in the road the world stops, says what to do, and waits as long as it takes ----------
 let todo=[],lesson=null,arrowT=0,toastT=0;const mouse=matchMedia('(pointer:fine)').matches;
@@ -584,7 +595,9 @@ function answer(w){const L=lesson;if(!L)return;if(L.want==='tap'?w==='fold':w!==
   state='run';$('pause').hidden=false;if(L.lane!==undefined)go(L.lane);else if(L.want==='up')jump();
   if(!todo.length){keep({coached:true,taught:true});$('coach').hidden=false;tip('Off you go!',(mouse?'Click':'Tap')+' the little map any time to open it again.','',{top:innerHeight<560?'14px':'150px'});toastT=setTimeout(hush,2800);[523,659,784].forEach((f,i)=>tone(f,f,.18,'triangle',.07,i*.09))}}
 $('coach').addEventListener('pointerup',()=>answer('tap'));
-addEventListener('resize',()=>{if(state==='coach')render()});
+// a still picture has to be drawn again after the phone is turned, or after the phone took its graphics memory back
+const again=()=>{if(['coach','pause','water','over','done','ready','run'].includes(state)&&world)render()};
+addEventListener('resize',again);$('view').addEventListener('webglcontextrestored',()=>setTimeout(again,60));
 
 const camP=V(0,0,0),camL=V(0,0,0);let snap=true;
 function update(dt){
@@ -686,7 +699,7 @@ const DFX={post(){for(let i=0;i<4;i++)whoosh(.09,.16,900+i*160,i*.24)},pin(){ton
 let leaving=false;
 // the forest has no scene: the intro already ends with the baby bear on his back, riding off to the trees
 // only: he just collects his post, after the very last delivery
-async function depart(t,only=false){if(leaving)return;if(t==='bears'&&!only)return play(false,t);leaving=true;closeMenu();$('sign').hidden=true;$('stats').hidden=true;$('side').hidden=true;$('pause').hidden=true;bubble();const names={...story?.names,sexes:story?.sexes},fresh=waiting();state='depart';ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume?.();setTimeout(()=>juke.ready(),1500);pack(t).catch(()=>{});let r={};
+async function depart(t,only=false){if(leaving)return;if(t==='bears'&&!only)return play(false,t);leaving=true;closeMenu();$('sign').hidden=true;$('stats').hidden=true;$('side').hidden=true;$('pause').hidden=true;bubble();const names={...story?.names,sexes:story?.sexes},fresh=waiting();state='depart';ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume?.();setTimeout(()=>juke.ready(RIDE[t]),1500);pack(t).catch(()=>{});let r={};
   const pics=()=>new Promise((y,n)=>{const i=new Image();i.onload=()=>y(Array.from({length:i.width/112},(_,k)=>{const c=document.createElement('canvas');c.width=c.height=112;c.getContext('2d').drawImage(i,-k*112,0);return c}));i.onerror=n;i.src=`animals/baby-${t}.png`});
   try{r=await runIntro({saved:story,sound:{ctx:()=>ac,quiet:()=>quiet,start(){}},deliver:{sky(){state='intro'},async load(){
     const read=async()=>{for(const c of fresh){await openCard(c,names,FX);keep({cards:[...myCards(),c]})}},look=c=>new Promise(y=>{const i=new Image(),d=()=>y({row:c.endsWith('-home')?1:0,i:READY.indexOf(c.replace('-home','')),img:i.width?i:null});i.onload=i.onerror=d;i.src=`cards/${c}.png`});
@@ -696,7 +709,7 @@ async function depart(t,only=false){if(leaving)return;if(t==='bears'&&!only)retu
 // ---------- the ending ----------
 const EFX={tick(){whoosh(.10,.07,2400);tone(190,120,.05,'triangle',.05)},hm(){DFX.hm()},zoom(){tone(180,90,.30,'sawtooth',.05);whoosh(.2,.2,900)},zoom2(){tone(140,60,.55,'sawtooth',.07);whoosh(.3,.26,700)},dot(){tone(300,280,.06,'square',.03)},knock(){for(const t of[0,.20])tone(120,60,.12,'triangle',.22,t)},burst(){tone(90,40,.4,'triangle',.3);whoosh(.9,.35,700);whoosh(1.4,.14,2600,.1)},pose(){[392,494,587,784].forEach((f,i)=>tone(f,f,.22,'triangle',.06,.1+i*.10))},step(){DFX.step()},
   shock(){tone(1200,1900,.08,'square',.05);tone(1900,1700,.18,'square',.04,.09)},drop(){tone(110,50,.18,'triangle',.22);whoosh(.1,.12,400)},cough(k=1){for(const t of[0,.26]){whoosh(.18,.13*k,620,t);tone(210,120,.10,'sawtooth',.04*k,t)}},tickt(){for(let i=0;i<4;i++)tone(i%2?900:1150,i%2?880:1120,.03,'square',.018,i*.55)},grab(){tone(200,150,.08,'square',.05);whoosh(.12,.12,900)},toss(){whoosh(.4,.16,1300);tone(320,640,.35,'sine',.06)},plop(){tone(520,260,.12,'sine',.14);tone(780,1040,.10,'sine',.06,.12)},oof(){tone(170,80,.2,'triangle',.2);whoosh(.14,.18,500)},glint(){[1568,2093,3136].forEach((f,i)=>tone(f,f,.4,'sine',.05,i*.05))},ring(){for(const t of[0,.12])tone(1570,1480,.22,'triangle',.022,t)},lamps(){[659,784,988,1175,1319].forEach((f,i)=>tone(f,f,.5,'sine',.035,i*.12))},end(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,f,1.4,'sine',.05,i*.14))}};
-async function playEnding(){closeMenu();$('sign').hidden=true;$('stats').hidden=true;$('side').hidden=true;$('pause').hidden=true;bubble();state='intro';ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume?.();juke.ready();
+async function playEnding(){closeMenu();$('sign').hidden=true;$('stats').hidden=true;$('side').hidden=true;$('pause').hidden=true;bubble();state='intro';ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume?.();juke.ready('finale');
   try{await runIntro({saved:story,sound:{ctx:()=>ac,quiet:()=>quiet,start(){}},finale:{async load(){const[a,g]=await Promise.all([finaleArt(),atEase()]);if(!g)throw Error('no model');
     const suit=()=>{const w=wearing();return w.coat==='holiday'?{...w,coat:'blue'}:w},film=filmPostman({renderer,chill:g,dresser,wearing:suit,ending:true}),cub=babyIs,bikes=pixelPelican(art3d).bikes;dressBaby(cub);dresser.wear(wearing());
     const f=makeFinale({art:a,film,bikes,names:READY.map(t=>({baby:babyName(t),parents:parents(t).join(' and ')})),fx:EFX,music(){state='curtain'}});if(test)window.fin=f;return f}}})}catch(e){console.error(e)}
@@ -711,6 +724,7 @@ async function playIntro(titleOnly=false){const first=!titleOnly&&!story?.seen;s
 $('replay').onclick=()=>toMenu();
 
 // ---------- controls ----------
+addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
 let touch=null;const view=$('view');
 view.addEventListener('pointermove',e=>{if(state==='shop'&&touch){if(Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>10)touch.done=true;touch.who=room.drag(e.clientX-(touch.lx??touch.x),touch.x,touch.who);touch.lx=e.clientX}});
 view.addEventListener('pointerdown',e=>{touch={x:e.clientX,y:e.clientY,done:false,id:e.pointerId}});
