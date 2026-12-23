@@ -25,7 +25,7 @@ export function lettering(text,px,scale,maxW,color,shade){
 // That keeps the open spaces inside letters like m and s from filling in.
 export function nameArt(text,px,scale,maxW,color,edge=DARK){
   const Q=6,CUT=.56,GAP=1,q=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),face=()=>q.font=`400 ${px*Q}px "Courgette","Merienda",cursive`,ch=[...text];let ws;
-  const fit=()=>{face();ws=ch.map(k=>Math.round(q.measureText(k).width/Q)+GAP);return ws.reduce((a,b)=>a+b,14)};let w=fit();while(px>14&&w>maxW){px--;w=fit()}
+  const fit=()=>{face();ws=ch.map(k=>Math.round(q.measureText(k).width/Q)+GAP);return ws.reduce((a,b)=>a+b,14)};let w=fit();const least=px>14?14:9;while(px>least&&w>maxW){px--;w=fit()}
   const h=Math.ceil(px*1.5)+4,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),out=x.createImageData(w,h),on=new Uint8Array(w*h),ink=[...rgb(color),255],dk=edge?[...rgb(edge),255]:[0,0,0,0];let X=6;
   ch.forEach((k,n)=>{const W=ws[n]+14,mine=new Uint8Array(W*h);q.canvas.width=W*Q;q.canvas.height=h*Q;face();q.fillStyle='#fff';q.fillText(k,6*Q,Math.round(px*1.08+1)*Q);const d=q.getImageData(0,0,W*Q,h*Q).data;
     for(let j=0;j<h;j++)for(let i=0;i<W;i++){let t=0;for(let a=0;a<Q;a++)for(let b=0;b<Q;b++)t+=d[((j*Q+a)*W*Q+i*Q+b)*4+3];mine[j*W+i]=t>CUT*255*Q*Q?1:0}

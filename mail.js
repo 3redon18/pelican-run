@@ -44,7 +44,7 @@ const CSS=`
 #card .say.long{top:4px}#card .say.long canvas{margin-bottom:-15px}#card .say.long canvas:last-child{margin-top:0}
 #card .rule{position:absolute;left:66%;top:40%;bottom:16px;width:2px;background:#c9ab82}
 #card .to{position:absolute;left:69%;right:12px;bottom:14px;display:flex;flex-direction:column;gap:9px;align-items:flex-start}
-#card .to i{display:block;width:100%;height:2px;background:#c9ab82}#card .to canvas{margin-bottom:-6px}#card .to canvas:first-child{margin-bottom:-20px}
+#card .to i{display:block;width:100%;height:2px;background:#c9ab82}#card .to canvas{margin-bottom:-6px;margin-left:-11px}#card .to canvas:first-child{margin-bottom:-20px}
 #card .stamp{position:absolute;right:12px;top:12px}
 #card .post{position:absolute;right:62px;top:20px;opacity:.8}
 #mail .do{min-height:56px;min-width:230px;padding:0 24px;background:#399fe6;color:#15131c;border-radius:12px;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:inset 0 0 0 2px #86caf8}
@@ -75,7 +75,7 @@ export async function openCard(id,names,fx={},again=false){
   const k=+getComputedStyle(document.documentElement).getPropertyValue('--none')||0,big=matchMedia('(min-width:620px) and (min-height:560px)').matches,s=big?3:2,w=n=>nameArt(n,14,s,200,'#3a2a58',null),q=x=>card.querySelector(x);
   if(fam){card.classList.add('fam');q('.front').classList.add('photo');q('.back').classList.add('thanks');const cap=document.createElement('span');cap.className='cap';cap.append(nameArt(fam.join(' and '),14,s,160,'#3a2a58',null));q('.front').append(cap);
     const one=nameArt(fam.join(' and '),14,s,160,'#3a2a58',null);q('.say').append(...C.lines.map(w),...(one.width<118?[one]:[w(fam[0]),w('and '+fam[1])]))}
-  else{if(C.lines.length>3)q('.say').classList.add('long');q('.say').append(w(`Dear ${C.to||names.pelican||'pelican'},`),...C.lines.map(w),nameArt('From '+(C.to?me:(C.by||'Stork').replace('The ','the ')),14,s,102,'#3a2a58',null))}
+  else{if(C.lines.length>3)q('.say').classList.add('long');q('.say').append(nameArt(`Dear ${C.to||names.pelican||'pelican'},`,14,s,92,'#3a2a58',null),...C.lines.map(w),nameArt('From '+(C.to?me:(C.by||'Stork').replace('The ','the ')),14,s,98,'#3a2a58',null))}
   q('.to').append(nameArt('To',14,s,40,'#a9875a',null),nameArt(C.to||names.pelican||'Pelican',14,s,s===3?48:46,'#3a2a58',null),document.createElement('i'),document.createElement('i'));q('.stamp').append(px(...(fam?[PINE,{w:'#fff',b:'#8fb4dc',g:'#2f7a4a',t:'#7a4a2a',s:'#eef4fb',r:'#c8483c',c:'#f3e0b8'}]:[STAMP,{w:'#fff',b:'#8fd3ec',g:'#2f8f4e',t:'#9a6232',s:'#f4d58a',a:'#3f9ccc',y:'#ffb52e'}]),big?4:3));q('.stamp').firstChild.style.filter='drop-shadow(0 0 1px #23152e)';q('.post').append(postmark(C.mark));if(big&&!fam)q('.post').style.right='80px';
   const go=btn('Turn it over');m.append(h,card,go);fx.flutter?.();let over=false,busy=false;
   await new Promise(done=>{
