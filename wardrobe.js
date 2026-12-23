@@ -2,28 +2,28 @@
 import * as THREE from 'three';
 import {SHOP,BIKE,BABY,item} from './outfits.js';
 const CSS=`
-#ward{position:fixed;inset:0;z-index:7;pointer-events:none;color:#23152e;font:400 27px/1.1 "Jersey 15",ui-monospace,monospace;letter-spacing:1px}
+#ward{position:fixed;inset:0;z-index:7;pointer-events:none;color:#fdf9ee;font:400 27px/1.1 "Jersey 15",ui-monospace,monospace;letter-spacing:1px}
 #ward button,#ward .purse{pointer-events:auto}
 #ward .bar{position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;align-items:center}
-#ward .chip{min-height:46px;padding:0 14px;display:flex;align-items:center;gap:10px;background:#fbeccb;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:0 0 0 4px #23152e}
+#ward .chip{min-height:46px;padding:0 14px;display:flex;align-items:center;gap:10px;background:#12111ae6;color:#fdf9ee;border-radius:12px;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:inset 0 0 0 2px #399fe6}
 #ward .chip canvas{display:block}
-#ward .sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;pointer-events:auto;background:#fbeccb;box-shadow:0 -4px 0 #23152e;padding:12px 12px max(14px,env(safe-area-inset-bottom))}
-@media(min-width:900px),(min-aspect-ratio:5/4){#ward .sheet{left:auto;right:24px;top:84px;bottom:24px;width:min(430px,46vw);max-width:none;margin:0;box-shadow:0 0 0 4px #23152e;display:flex;flex-direction:column}#ward .shelf{max-height:none!important;flex:1}}
+#ward .sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;pointer-events:auto;background:#12111af2;border-radius:20px 20px 0 0;box-shadow:inset 0 2px 0 #399fe6;padding:16px 14px max(14px,env(safe-area-inset-bottom))}
+@media(min-width:900px),(min-aspect-ratio:5/4){#ward .sheet{left:auto;right:24px;top:84px;bottom:24px;width:min(430px,46vw);max-width:none;margin:0;border-radius:20px;box-shadow:inset 0 0 0 2px #399fe6;display:flex;flex-direction:column}#ward .shelf{max-height:none!important;flex:1}}
 #ward .ask{text-align:center;padding:4px 6px 2px}
 #ward .ask p{margin:0 0 12px;text-wrap:balance}
 #ward .ask p b{display:block;font:400 34px/1.1 "Jersey 20",monospace;letter-spacing:0;margin-bottom:4px}
 #ward .two{display:flex;gap:14px;padding:4px}
-#ward .big{flex:1;min-height:56px;padding:0 10px;background:#f0862c;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:inset 0 -5px 0 #c25f16,0 0 0 4px #23152e}
-#ward .big.no{background:#e4cfa2;box-shadow:inset 0 -5px 0 #bfa36f,0 0 0 4px #23152e}
+#ward .big{flex:1;min-height:56px;padding:0 10px;background:#399fe6;color:#15131c;border-radius:12px;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:inset 0 0 0 2px #86caf8}
+#ward .big.no{background:#a4d2f0;box-shadow:inset 0 0 0 2px #cfeafb}
 #ward .tabs{display:flex;gap:8px;padding:0 4px 12px}
-#ward .tabs button{flex:1;min-height:46px;background:#e4cfa2;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:0 0 0 3px #23152e}
-#ward .tabs button[aria-pressed=true]{background:#4f79b8;color:#fff6dc}
+#ward .tabs button{flex:1;min-height:46px;background:#2a2840;color:#cfcbe0;border-radius:10px;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;}
+#ward .tabs button[aria-pressed=true]{background:#a4d2f0;color:#15131c}
 #ward .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:4px;max-height:min(300px,36vh);overflow-y:auto;align-content:start;touch-action:pan-y}
-#ward .it{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 8px;background:#fffaf0;box-shadow:0 0 0 3px #23152e;font-size:27px;line-height:.9;letter-spacing:0;min-height:142px}
-#ward .it.on{background:#cfe6b4}
+#ward .it{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 8px;background:#a4d2f0;color:#15131c;border-radius:12px;font-size:27px;line-height:.9;letter-spacing:0;min-height:142px}
+#ward .it.on{background:#dff2ff;box-shadow:0 0 0 4px #399fe6}
 #ward .it .nm{flex:1;display:flex;align-items:center;text-align:center;line-height:.82}
 #ward .it canvas{display:block;image-rendering:pixelated}
-#ward .it .pr{display:flex;align-items:center;gap:6px;color:#6a4a2a}#ward .it.poor .pr{opacity:.55}`;
+#ward .it .pr{display:flex;align-items:center;gap:6px;color:#1d4a70}#ward .it.poor .pr{opacity:.55}`;
 // at ease: his weight on the far leg, the near one crossed in front with its toes on the floor
 // k runs from 0, leaning on the saddle, to 1, standing on his own two feet
 function relax(P,k=0){const DOWN=new THREE.Vector3(0,-1,0),v=(...a)=>new THREE.Vector3(...a),L=.37,leg=(n,hip,ankle,pole,foot)=>{const d=ankle.clone().sub(hip),l=Math.min(d.length(),L*2-.001);d.normalize();const p=pole.clone().addScaledVector(d,-pole.dot(d)).normalize(),knee=hip.clone().addScaledVector(d,l/2).addScaledVector(p,Math.sqrt(L*L-l*l/4)),end=hip.clone().addScaledVector(d,l);

@@ -17,7 +17,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>@font-face{font-family:"Lobster";src:url(fonts/lobster.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Courgette";src:url(fonts/courgette.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Jersey 15";src:url(fonts/jersey-15.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Jersey 20";src:url(fonts/jersey-20.woff2) format("woff2");font-weight:400;font-display:swap}</style>
 <style>
-:root{color-scheme:dark;--ink:#23152e;--paper:#fbeccb;--orange:#f0862c}
+:root{color-scheme:dark;--ink:#23152e}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;overflow:hidden;background:#0a161d;color:var(--ink);font:400 27px/1.1 "Jersey 15",ui-monospace,monospace;letter-spacing:1px;-webkit-font-smoothing:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -26,7 +26,7 @@ canvas{image-rendering:pixelated}
 button{font:inherit;letter-spacing:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;padding:0;background:none}
 button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 [hidden]{display:none!important}
-.box{background:var(--paper);box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink),0 10px 0 #23152e55}
+.box{background:#12111aeb;color:#fdf9ee;border-radius:14px;box-shadow:inset 0 0 0 2px #399fe6;letter-spacing:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script>
@@ -62,14 +62,16 @@ body.title #hud,body.title #side{visibility:hidden}
 
 <style>
 #bub{position:fixed;z-index:7;left:0;top:0;pointer-events:none;width:max-content;max-width:min(300px,82vw)}
-#bub>div{padding:9px 16px 11px;font:400 34px/1.05 "Jersey 20",monospace;letter-spacing:0;text-align:center;background:#fffaf0;transform-origin:50% 120%;animation:pop .3s steps(5) both}
+#bub>div{padding:9px 16px 11px;font:400 34px/1.05 "Jersey 20",monospace;letter-spacing:0;text-align:center;background:#fffaf0;color:#15131c;border-radius:16px;box-shadow:0 0 0 4px #23152e;transform-origin:50% 120%;animation:pop .3s steps(5) both}
 #bub i{position:absolute;left:50%;top:100%;width:20px;height:20px;margin:0 0 0 -14px;background:linear-gradient(#fffaf0 0 0) 4px -4px/12px 8px no-repeat,linear-gradient(#fffaf0 0 0) 4px 4px/8px 4px no-repeat,linear-gradient(#fffaf0 0 0) 4px 8px/4px 4px no-repeat,linear-gradient(var(--ink) 0 0) 0 0/20px 4px no-repeat,linear-gradient(var(--ink) 0 0) 0 4px/16px 4px no-repeat,linear-gradient(var(--ink) 0 0) 0 8px/12px 4px no-repeat,linear-gradient(var(--ink) 0 0) 0 12px/8px 4px no-repeat,linear-gradient(var(--ink) 0 0) 0 16px/4px 4px no-repeat;background-origin:border-box}
 @keyframes pop{0%{transform:scale(.1)}70%{transform:scale(1.12)}100%{transform:none}}
-#sign{position:fixed;z-index:5;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,calc(100% - 40px));padding:20px 20px 18px;text-align:center}
-#sign::before{content:"";position:absolute;inset:7px;border:2px dashed #c99a58;pointer-events:none}
-#sign h1{margin:0 0 6px;font:inherit;line-height:0;display:flex;justify-content:center}
-#sign p{margin:6px auto 14px;max-width:26ch;text-wrap:balance}
-#stars{display:flex;justify-content:center;gap:10px;margin:8px 0}
+#sign{position:fixed;z-index:5;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:13px;padding:0 20px max(44px,calc(env(safe-area-inset-bottom) + 22px));text-align:center;color:#fdf9ee;letter-spacing:0;background:linear-gradient(#12111a00 38%,#12111ae0 57%,#12111afa 70%,#12111a);animation:dusk .45s steps(7) both}
+@keyframes dusk{from{opacity:0}}
+#sign h1{margin:0;font:inherit;line-height:0;display:flex;justify-content:center}
+#sign p{margin:0;max-width:27ch;text-wrap:balance}
+#sign nav{display:flex;flex-direction:column;gap:10px;margin-top:8px}#sign nav .pill{width:236px;min-height:50px;padding:0 14px 2px;justify-content:center;border-radius:12px}
+#go>canvas{position:absolute;right:-26px;top:58%;animation:nudge .9s steps(3) infinite alternate;pointer-events:none}
+#stars{display:flex;justify-content:center;gap:10px}
 .dark{position:fixed;inset:0;z-index:5;background:#12111a;color:#fdf9ee;display:flex;flex-direction:column;align-items:center;overflow:auto;letter-spacing:0}
 #menu{justify-content:center;gap:clamp(20px,6vh,58px);padding:56px 12px 64px}
 .logo{margin:0;line-height:0;font:inherit}.logo canvas,#tTitle canvas{display:block}
@@ -89,31 +91,26 @@ body.title #hud,body.title #side{visibility:hidden}
 @media(min-width:561px) and (max-height:560px){#menu .logo canvas{zoom:.75}}
 @media(max-height:680px) and (min-height:561px){#trails{padding-top:18px;gap:14px}#trailGrid{gap:8px 12px}#tNote{min-height:0}}
 #dev{position:fixed;inset:0;z-index:12;background:#12111ad9;display:grid;place-items:center;padding:14px;overflow:auto}#dev form{width:min(330px,100%);padding:18px;display:flex;flex-direction:column;gap:14px;letter-spacing:0}
-#dev h2{margin:0;text-align:center;font:400 34px/1 "Jersey 20",monospace}#dev label{margin-bottom:-10px}#dev input{width:100%;height:54px;padding:0 12px;border:0;border-radius:0;background:#fffaf0;color:var(--ink);font:400 34px/1 "Jersey 20",monospace;box-shadow:inset 0 0 0 4px var(--ink);user-select:text;-webkit-user-select:text}
-#dev .mb{min-height:52px;background:#e4cfa2;font:400 34px/1 "Jersey 20",monospace;box-shadow:inset 0 -5px 0 #bfa36f,0 0 0 4px var(--ink)}#dev .mb.or{background:var(--orange);box-shadow:inset 0 -5px 0 #c25f16,0 0 0 4px var(--ink)}
-#dev .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#dev .quick button{min-height:46px;background:#e4cfa2;box-shadow:0 0 0 3px var(--ink);letter-spacing:0}#devClose{min-height:44px;text-decoration:underline;text-underline-offset:4px;letter-spacing:0}#devNote{margin:-6px 0 0;min-height:27px;text-align:center;color:#6a4a2a}
+#dev h2{margin:0;text-align:center;font:400 34px/1 "Jersey 20",monospace}#dev label{margin-bottom:-10px}#dev input{width:100%;height:54px;padding:0 12px;border:0;border-radius:10px;background:#fffdf6;color:#15131c;font:400 34px/1 "Jersey 20",monospace;user-select:text;-webkit-user-select:text}
+#dev .mb{min-height:48px;padding-bottom:2px;background:#a4d2f0;color:#15131c;border-radius:10px;font:400 34px/1 "Jersey 20",monospace;box-shadow:inset 0 0 0 2px #cfeafb}#dev .mb.or{background:#399fe6;box-shadow:inset 0 0 0 2px #86caf8}
+#dev .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#dev .quick button{min-height:46px;background:#2a2840;border-radius:10px;letter-spacing:0}#devClose{min-height:44px;text-decoration:underline;text-underline-offset:4px;letter-spacing:0}#devNote{margin:-6px 0 0;min-height:27px;text-align:center;color:#8fd0ff}
 .corner{min-height:44px;cursor:default}
 #metres{font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;margin-top:8px;color:#fff6dc;text-shadow:3px 3px 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),2px 0 0 var(--ink),0 2px 0 var(--ink)}
-#go{position:relative;width:100%;min-height:56px;background:var(--orange);font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:inset 0 -5px 0 #c25f16,0 0 0 4px var(--ink)}
-#go:active{box-shadow:inset 0 5px 0 #c25f16,0 0 0 4px var(--ink)}
-#purse{position:relative;display:flex;justify-content:center;align-items:center;gap:10px;margin:0 0 14px;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0}#purse canvas{display:block}
-#cards{position:relative;width:100%;min-height:50px;margin-top:14px;background:#4f79b8;color:#fff6dc;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:inset 0 -5px 0 #33548a,0 0 0 4px var(--ink)}
-#cards:active{box-shadow:inset 0 5px 0 #33548a,0 0 0 4px var(--ink)}#cards.new{background:#d8483c;box-shadow:inset 0 -5px 0 #9c2a24,0 0 0 4px var(--ink)}
-#replay{position:relative;margin-top:12px;min-height:44px;padding:0 14px;text-decoration:underline;text-underline-offset:4px}
-#hip{position:fixed;z-index:6;right:16px;bottom:max(30px,env(safe-area-inset-bottom));width:112px;height:112px;padding:0;border:0;background:#a4d2f0;box-shadow:inset 0 0 0 5px #fff6dc,0 0 0 4px var(--ink),0 9px 0 #23152e66;cursor:pointer;overflow:visible;animation:pop .3s steps(5) both}
-#hip canvas,#pitch>canvas{image-rendering:pixelated;display:block}#hip canvas{position:absolute;left:5px;bottom:5px}#hip b{position:absolute;right:-8px;top:-12px;width:32px;height:32px;display:grid;place-items:center;font:400 30px/1 "Jersey 20",monospace;color:#fff;background:#e8453c;box-shadow:0 0 0 4px var(--ink)}#hip.go canvas{animation:hey .5s steps(3) infinite alternate}@keyframes hey{to{transform:translateY(-5px)}}
-#pitch{position:fixed;z-index:8;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,calc(100% - 40px));padding:18px 20px;text-align:center}#pitch>canvas{margin:-92px auto 4px}
-#pitch p{margin:0 0 8px;text-wrap:pretty}#pitch .loud{font-size:1.32em;line-height:1.05;color:#c8382c}#pitch .wait{visibility:hidden}#pBuy{position:relative;width:100%;min-height:56px;background:var(--orange);font:400 34px/1 "Jersey 20",monospace;box-shadow:inset 0 -5px 0 #c25f16,0 0 0 4px var(--ink);display:flex;gap:10px;align-items:center;justify-content:center}#pBuy:disabled{background:#d8c49a;box-shadow:inset 0 -5px 0 #b9a273,0 0 0 4px var(--ink);color:#6d5c56}#pNo{min-height:48px;margin-top:10px;text-decoration:underline;background:none}#pHave{color:#6d5c56}
+#purse{display:flex;justify-content:center;align-items:center;gap:10px;font:400 34px/1 "Jersey 20",monospace}#purse canvas{display:block}
+#hip{position:fixed;z-index:6;right:16px;bottom:max(30px,env(safe-area-inset-bottom));width:112px;height:112px;padding:0;border:0;border-radius:18px;background:#a4d2f0;box-shadow:inset 0 0 0 3px #d6eefc,0 0 0 4px #12111a;cursor:pointer;overflow:visible;animation:pop .3s steps(5) both}
+#hip canvas,#pitch>canvas{image-rendering:pixelated;display:block}#hip canvas{position:absolute;left:5px;bottom:5px}#hip b{position:absolute;right:-8px;top:-12px;width:32px;height:32px;display:grid;place-items:center;font:400 30px/1 "Jersey 20",monospace;color:#fff;background:#f0483e;border-radius:50%;box-shadow:0 0 0 4px #12111a}#hip.go canvas{animation:hey .5s steps(3) infinite alternate}@keyframes hey{to{transform:translateY(-5px)}}
+#pitch{position:fixed;z-index:8;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 20px max(34px,calc(env(safe-area-inset-bottom) + 16px));text-align:center;color:#fdf9ee;letter-spacing:0;background:linear-gradient(#12111a00 22%,#12111ae0 44%,#12111afa 58%,#12111a)}#pitch>canvas{margin:0 auto 6px}
+#pitch p{margin:0 0 8px;max-width:340px;text-wrap:pretty}#pitch .loud{font-size:1.32em;line-height:1.05;color:#8fd0ff}#pitch .wait{visibility:hidden}body:has(#pitch:not([hidden])) #side{visibility:hidden}#pitch .loud{text-wrap:balance}#pitch .pill{width:270px;white-space:nowrap;min-height:50px;padding:0 14px 2px;justify-content:center;border-radius:12px;margin-top:10px}#pBuy:disabled{background:#3a3850;box-shadow:none;color:#a7a3bd;cursor:default}#pHave{color:#b9b4cc}
 .gulp{transform-origin:0 50%;animation:gulp .5s steps(5) 2}@keyframes gulp{50%{transform:scale(1.35)}}
-@media(max-height:560px){#pitch>canvas{display:none}#pitch{width:min(600px,calc(100% - 40px));bottom:14px;padding:12px 20px}#pitch p{margin-bottom:4px}#hip{width:84px;height:84px}#hip canvas{transform:scale(.75);transform-origin:0 100%;animation:none!important}}
-@media(max-height:500px){#sign{bottom:12px;padding:12px 18px}#sign p{max-width:none;margin-bottom:8px}}
+@media(max-height:560px){#pitch>canvas{display:none}#pitch{padding-bottom:12px;background:#12111ae6}#pitch p{margin-bottom:4px;max-width:560px}#pitch .pill{margin-top:6px;min-height:44px}#hip{width:84px;height:84px}#hip canvas{transform:scale(.75);transform-origin:0 100%;animation:none!important}}
+@media(max-height:560px){#sign{gap:8px;padding-bottom:16px;background:linear-gradient(#12111a00,#12111ae0 34%,#12111a)}#sign p{max-width:none}#sign nav{flex-direction:row;margin-top:4px}#sign nav .pill{width:200px;min-height:46px}#go>canvas{display:none}}
 </style>
 <style>
 #coach{position:fixed;inset:0;z-index:5;pointer-events:none}
 #coach.tap{pointer-events:auto;background:#12111a99}
 #coach .tip{position:absolute;left:50%;transform:translateX(-50%);width:min(380px,calc(100% - 40px));padding:14px 18px 16px;text-align:center;text-wrap:balance;letter-spacing:0;animation:tipin .28s steps(4) both}
 #coach .tip b{display:block;font:400 34px/1.05 "Jersey 20",monospace}
-#coach .tip span{display:block;margin-top:4px}#coach .tip i{display:block;margin-top:10px;font-style:normal;color:#8a5a32}
+#coach .tip span{display:block;margin-top:4px}#coach .tip i{display:block;margin-top:10px;font-style:normal;color:#8fd0ff}
 @keyframes tipin{from{opacity:0}}
 #coach canvas{position:absolute;display:block}
 #coach.no .tip{animation:nope .3s steps(6)}@keyframes nope{25%{margin-left:-10px}75%{margin-left:10px}}
@@ -123,11 +120,10 @@ body.tipHearts #hearts{animation:beat .8s steps(5) infinite;transform-origin:0 5
 <div id="coach" role="status" hidden></div>
 <div id="bub" role="status" hidden><div class="box"></div><i></i></div>
 <button id="hip" type="button" aria-label="Talk to the hippo selling water" hidden><b aria-hidden="true">!</b></button>
-<div id="pitch" class="box" role="dialog" aria-label="The hippo is selling water" hidden><p class="loud" id="pLoud"></p><p id="pSoft"></p><p id="pHave"></p><button id="pBuy" type="button"></button><button id="pNo" type="button">No thanks</button></div>
-<div id="sign" class="box" role="dialog" aria-labelledby="title" hidden>
+<div id="pitch" role="dialog" aria-label="The hippo is selling water" hidden><p class="loud" id="pLoud"></p><p id="pSoft"></p><p id="pHave"></p><button id="pBuy" class="pill on" type="button"></button><button id="pNo" class="pill" type="button">No thanks</button></div>
+<div id="sign" role="dialog" aria-labelledby="title" hidden>
   <h1 id="title"></h1><div id="stars" hidden></div><p id="msg"></p><div id="purse" hidden></div>
-  <button id="go">Start riding</button>
-  <button id="cards" hidden>Postcards</button><button id="replay" class="lk" hidden>Watch the intro</button>
+  <nav><button id="go" class="pill on">Start riding</button><button id="replay" class="pill" hidden>Menu</button></nav><button id="cards" hidden></button>
 </div>
 <div id="menu" class="dark" hidden><h1 class="logo" id="logo" aria-label="Pelican Run"></h1>
   <nav id="mList"><button id="mPlay" class="pill" data-i="star">Play Story</button><button id="mTrails" class="pill" data-i="map">Trail Select</button><button id="mPelican" class="pill" data-i="cap">Pelican</button><button id="mCards" class="pill" data-i="mail"><span id="mCardsT">Postcards</span></button><button id="mIntro" class="pill" data-i="ask">Watch Intro</button></nav>
@@ -384,7 +380,8 @@ showSound();
 function bubble(t){const b=$('bub');if(!t){b.hidden=true;return}const d=document.createElement('div');d.className='box';d.textContent=t;b.firstElementChild.replaceWith(d);b.hidden=false}
 let bubAt=null;function placeBubble(){if($('bub').hidden||!bubAt)return;const p=bubAt().project(camera),b=$('bub'),w=b.offsetWidth,h=b.offsetHeight,x=(p.x*.5+.5)*innerWidth,y=(-p.y*.5+.5)*innerHeight;const l=clamp(x-w/2,10,innerWidth-w-10);b.style.transform=`translate(${Math.round(l)}px,${Math.round(Math.max(innerHeight<450?6:70,y-h-24))}px)`;b.lastElementChild.style.left=clamp(x-l,26,w-14)+'px'}
 const headAt=()=>V(0,1.84,-.5).applyMatrix4(rider.matrixWorld);
-function sign(title,msg,btn,stars){const c=lettering(title,Math.round(46/1.5),1.5,(Math.min(420,innerWidth-40)-36)/1.5,'#fff6dc','#c25f16');c.style.position='static';$('title').replaceChildren(c);$('title').setAttribute('aria-label',title);$('msg').textContent=msg;$('msg').hidden=!msg;$('go').textContent=btn;$('stars').hidden=stars===undefined;if(stars!==undefined)$('stars').replaceChildren(...[0,1,2].map(i=>pic(STAR,{k:'#23152e',y:i<stars?'#ffc93c':'#d8c49a',w:i<stars?'#fff3c0':'#e6d6b0'},4)));$('sign').hidden=false;$('pause').hidden=true;$('replay').hidden=false;$('replay').textContent='Menu';links()}
+let WING=null;
+function sign(title,msg,btn,stars){const c=lettering(title,innerHeight<560?26:38,2,Math.min(400,innerWidth-30)/2,'#fffdf6',null);c.style.position='static';$('title').replaceChildren(c);$('title').setAttribute('aria-label',title);$('msg').textContent=msg;$('msg').hidden=!msg;$('go').textContent=btn;if(WING)$('go').append(pic(...WING));$('stars').hidden=stars===undefined;if(stars!==undefined)$('stars').replaceChildren(...[0,1,2].map(i=>pic(STAR,{k:'#12111a',y:i<stars?'#ffc93c':'#3a3650',w:i<stars?'#fff3c0':'#4a4562'},4)));$('sign').hidden=false;$('pause').hidden=true;$('replay').hidden=false;$('replay').textContent='Menu';links()}
 function menuSign(){$('sign').hidden=true;openMenu()}
 document.fonts?.load('40px Lobster').then(()=>{if(state==='menu')menuSign()}).catch(()=>{});
 
@@ -486,7 +483,7 @@ function bump(t){t.hit=true;if(test)(window.bumps??=[]).push(t.kind+t.lane+'>'+l
   else{state='fall';fallen=0;if(open)toggleMap();$('pause').hidden=true;const p=at(dist,lat);if(!endless)chute={x:p.x,z:p.z,y:1.4,t:0};tone(620,240,.45,'sawtooth',.05,.1)}}
 function over(){state='over';const m=Math.max(0,dist-6|0);$('metres').textContent=m+' m';const old=+story?.far||0;keep({fish:purse()+fish,...(endless?{far:Math.max(old,m)}:{})});
   if(endless){sign(m>old?'New best!':'Good ride!',`${bird()} rode ${m} meters and caught ${fish} fish.${m>old?'':` The best so far is ${old} meters.`}`,'Ride again');$('live').textContent=`Ride over at ${m} meters.`}
-  else{sign('Oh no!',"Don't worry, the baby floated down safely. Have another go!",'Try again');$('live').textContent='Out of hearts. The baby is safe.'}}
+  else{sign('Oh no!',"The baby floated down safely. Have another go!",'Try again');$('live').textContent='Out of hearts. The baby is safe.'}}
 function arrive(){state='home';wait=0;bubble();if(open)toggleMap();$('pause').hidden=true;[523,659,784,1047].forEach((f,i)=>tone(f,f,.3,'triangle',.09,i*.13));for(let i=0;i<16;i++)hearty.push({x:rand(-1.6,1.6),y:rand(1.4,2.4),t:-i*.13,o:rand(6)})}
 // ---------- post from the Stork: one card per delivery, pinned to a board ----------
 // trails open one after another
@@ -515,9 +512,9 @@ const ICON={star:['.....k.....','.....k.....','....kkk....','....kkk....','kkkkk
   ask:['...kkkkk...','..kkkkkkk..','.kkk...kkk.','.kk.....kk.','.......kkk.','.....kkkk..','....kkk....','....kk.....','...........','....kk.....','....kk.....'],
   loop:['...........','..kkk.kkk..','.kk.kkk.kk.','kk...kk..kk','k....k....k','k....k....k','kk..kk...kk','.kk.kkk.kk.','..kkk.kkk..','...........','...........'],
   back:['...........','...k.......','..kk.......','.kkkkkkkk..','kkkkkkkkkk.','.kkkkkkkkkk','..kk.....kk','...k.....kk','........kkk','.....kkkkk.','.....kkkk..']};
-document.querySelectorAll('.pill').forEach(b=>b.prepend(pic(ICON[b.dataset.i],{k:'#15131c'},2)));
+document.querySelectorAll('.pill[data-i]').forEach(b=>b.prepend(pic(ICON[b.dataset.i],{k:'#15131c'},2)));
 // his wing, pointing at whichever label is chosen
-$('wing').append(pic(['.kk...............','kwwk..............','kwwwk.............','.kwwwkkk..........','..kwwwwwkkk.......','..kwwwwwwwwkk.....','.kwwwwwwwwwwwk....','.kwwkwwwwwwwwwk...','..kkkwwwwwwwwwwkkk','...kwwwwwwwwwwwbbk','...kwwkwwwwwwwbbbk','....kkkwwwwwwbbbbk','......kwwkwwbbbbk.','.......kkkwbbbbbk.','..........kkbbbk..','............kkk...'],{k:'#15131c',w:'#fffaf0',b:'#3a6cc0'},3));
+WING=[['.kk...............','kwwk..............','kwwwk.............','.kwwwkkk..........','..kwwwwwkkk.......','..kwwwwwwwwkk.....','.kwwwwwwwwwwwk....','.kwwkwwwwwwwwwk...','..kkkwwwwwwwwwwkkk','...kwwwwwwwwwwwbbk','...kwwkwwwwwwwbbbk','....kkkwwwwwwbbbbk','......kwwkwwbbbbk.','.......kkkwbbbbbk.','..........kkbbbk..','............kkk...'],{k:'#15131c',w:'#fffaf0',b:'#3a6cc0'},3];$('wing').append(pic(...WING));
 let menuAt=null;
 function point(b){if(!b)return;menuAt=b;b.parentElement.querySelectorAll('.pill').forEach(q=>q.classList.toggle('on',q===b));const r=b.getBoundingClientRect(),w=$('wing');w.hidden=false;w.style.transform=`translate(${Math.round(Math.min(innerWidth-50,r.right-30))}px,${Math.round(r.top+r.height*.62)}px)`;if(b.id==='tGoStory'||b.id==='tGoEndless'||b.id==='tBack')note(b.id)}
 const labels=n=>[...n.querySelectorAll('.pill')];

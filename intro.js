@@ -59,25 +59,25 @@ const CSS=`
 #ask .row{display:flex;align-items:center;gap:8px;padding-right:4px}#ask .row #names{flex:1}
 #names{display:flex;gap:10px;margin-bottom:10px}
 #names button{flex:1;background:none;padding:0 4px 4px;min-height:88px;border-bottom:3px solid #56608f;opacity:.62}
-#names button[aria-current=true]{border-color:#ffc94d;opacity:1}
+#names button[aria-current=true]{border-color:#399fe6;opacity:1}
 #names b{display:flex;justify-content:center;align-items:center;height:64px;overflow:hidden}
-#names button[aria-current=true] b::after{content:"";display:inline-block;width:4px;height:28px;margin-left:2px;background:#ffc94d;flex:none;animation:blink 1.1s steps(2) infinite}
+#names button[aria-current=true] b::after{content:"";display:inline-block;width:4px;height:28px;margin-left:2px;background:#6cc0ff;flex:none;animation:blink 1.1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 #names span{font-size:27px;line-height:1;color:#b7bfe4}
 #keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-#keys button{min-height:42px;background:#1c2447b8;color:#c3cbff;font-size:27px;border-radius:5px}
-#keys button:active{background:#ffc94d;color:#150f26}
+#keys button{min-height:42px;background:#1c2447b8;color:#c3cbff;font-size:27px;border-radius:8px}
+#keys button:active{background:#399fe6;color:#15131c}
 #card2{position:absolute;inset:auto 0 0;margin:0 auto;max-width:430px;padding:0 20px max(26px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .5s}
 #card2 p{margin:0;font:400 34px/1.06 "Jersey 20","Jersey 15",monospace;letter-spacing:0;text-shadow:2px 2px 0 #0a0b18,-1px 0 0 #0a0b18,0 -1px 0 #0a0b18}
 #card2 .nm{display:flex;justify-content:center;min-height:62px;margin:2px 0;line-height:0;background:none}
 #card2 .both{display:flex;align-items:center;gap:10px;margin:12px 0 18px}
 #card2 .re{min-height:46px;padding:0 10px;color:#cbd4ea;background:none;text-decoration:underline;text-underline-offset:4px;text-shadow:1px 1px 0 #0a0b18}
-#card2 .nx{width:100%;min-height:58px;background:#f0862c;color:#23152e;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:inset 0 -5px 0 #c25f16,0 0 0 4px #150f26}
-#card2 .nx:active{box-shadow:inset 0 5px 0 #c25f16,0 0 0 4px #150f26}
+#card2 .nx{width:100%;min-height:58px;background:#399fe6;color:#15131c;border-radius:12px;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:inset 0 0 0 2px #86caf8}
+#card2 .nx:active{background:#2b86c8}
 @media(min-aspect-ratio:5/4){#card2{width:46%;inset:0 4% 0 auto;justify-content:center;padding-bottom:0}}@media(max-height:560px){#card2 .both{margin:6px 0 12px}}
 #acts{display:flex;gap:8px;margin-top:9px}
-#acts button{flex:1;min-height:50px;border-radius:6px;font-size:27px;background:#2d3768}
-#acts #ok{background:#ffc94d;color:#150f26}
+#acts button{flex:1;min-height:50px;padding:0 2px 2px;border-radius:12px;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;background:#a4d2f0;color:#15131c;box-shadow:inset 0 0 0 2px #cfeafb}
+#acts #dice{flex:1.3}#acts #ok{background:#399fe6;box-shadow:inset 0 0 0 2px #86caf8}
 @media(max-height:560px){#ask{max-width:760px}#keys{grid-template-columns:repeat(14,minmax(0,1fr))}#keys button{min-height:36px}#names button{min-height:58px}#names b{height:46px}#ask h3{margin-bottom:4px}#acts button{min-height:42px}#story .line{bottom:8%}}`;
 
 const FAMILIES=[
@@ -187,14 +187,14 @@ export function runIntro({ready,titleOnly,sound,saved,deliver}){return new Promi
   // ---------- before a delivery: the mailroom, then the next baby comes down out of the stars
   async function delivery(){
     title.remove();fade=fadeTo=0;let D;try{D=await deliver.load()}catch(e){console.error(e);return finish()}
-    if(dead)return;if(!D.stage&&D.read)await D.read();if(D.stage){stage=D.stage;skip.style.cssText='background:#150f26c0;color:#fff6dc';skip.hidden=false;let cut;const early=new Promise(r=>cut=r);skip.onclick=()=>{skip.hidden=true;cut()};await Promise.race([stage.done,early]);live();if(D.only)return finish();stage=null}if(D.only)return finish();
+    if(dead)return;if(!D.stage&&D.read)await D.read();if(D.stage){stage=D.stage;skip.style.cssText='background:#12111ad0;color:#fdf9ee;border-radius:10px';skip.hidden=false;let cut;const early=new Promise(r=>cut=r);skip.onclick=()=>{skip.hidden=true;cut()};await Promise.race([stage.done,early]);live();if(D.only)return finish();stage=null}if(D.only)return finish();
     skip.hidden=true;deliver.sky?.();music();veil='#05070f';fade=1;fadeTo=0;rush=1;rushTo=.55;
     const low=()=>innerWidth>innerHeight*1.25,baby=actor({frames:D.baby,fps:4,fall:2.1,x:low()?.27:.5,y:-.5,ty:-.5,glow:true,big:true});await wait(.5);dropIn(baby,low()?.48:.33);await wait(1.5);rushTo=.06;await wait(.7);
     // the card: who it is, and one button to set off
     const el=document.createElement('div');el.id='card2';el.style.opacity=0;el.innerHTML='<p>Deliver baby</p><span class="nm"></span><p>to their parents!</p><div class="both"><button type="button" class="re">Change name</button></div><button type="button" class="nx">Continue</button>';
     let name=D.name;const sex={now:D.sex},pickers=signs(sex.now,k=>{sex.now=k;blip()});el.querySelector('.both').prepend(pickers);const q=s=>el.querySelector(s),show=()=>{const n=q('.nm'),k=S/1.5;n.replaceChildren(nameArt(name,Math.round(62/k),k,(Math.min(innerWidth*(low()?.5:1),430)-30)/k,'#ffd76a'));n.setAttribute('role','img');n.setAttribute('aria-label',name)};show();redraw=show;root.append(el);requestAnimationFrame(()=>el.style.opacity=1);
     [74,79,83,86].forEach((m,i)=>!sound.quiet()&&note(m,1.2,.05,'sine',i*.13));
-    q('.re').onclick=async()=>{el.style.opacity=0;el.style.pointerEvents='none';baby.ty=.17;blip();const[n]=await ask("What is the baby's name?",[D.kind],[D.ideas],[name],10,sex);form=null;name=n;pickers.set(sex.now);show();redraw=show;baby.ty=low()?.48:.33;el.style.opacity=1;el.style.pointerEvents=''};
+    q('.re').onclick=async()=>{el.style.opacity=0;el.style.pointerEvents='none';baby.ty=low()?.34:.17;if(low())baby.tx=.11;blip();const[n]=await ask("What is the baby's name?",[D.kind],[D.ideas],[name],10,sex);form=null;name=n;pickers.set(sex.now);show();redraw=show;baby.ty=low()?.48:.33;baby.tx=low()?.27:.5;el.style.opacity=1;el.style.pointerEvents=''};
     await new Promise(r=>{q('.nx').onclick=r;q('.nx').focus({preventScroll:true})});out.name=name;out.sex=sex.now;out.go=true;blip();el.style.pointerEvents='none';el.style.opacity=0;rushTo=1;dropOut(baby);await wait(.55);finish()}
   if(deliver){delivery().catch(e=>{if(e!=='stop'){console.error(e);finish()}});return}
 

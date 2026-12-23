@@ -22,7 +22,7 @@ export const due=(log,owned)=>{const q=[];log.forEach((t,i)=>{if(log.indexOf(t)=
 const her=(id,names)=>names.sexes?.[id.replace('-home','')]==='f',spoken=(id,names)=>{const C=CARDS[id];return C.from&&her(id,names)?{...C,lines:C.lines.map(l=>l.replace('love him','love her')),alt:C.alt.replace('his parents','her parents').replace('on his head','on her head').replace('around him','around her')}:C};
 const couple=(names,k)=>{const[a,b]=names[k]||[];return[a||'Papa '+k,b||'Mama '+k]};
 const CSS=`
-#mail{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:16px;background:#23152ecc;color:#fff6dc;font:400 27px/1.1 "Jersey 15",ui-monospace,monospace;letter-spacing:1px;animation:mfade .3s steps(4) both;overflow:auto}
+#mail{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:26px;padding:16px;background:#12111ae0;color:#fdf9ee;font:400 27px/1.1 "Jersey 15",ui-monospace,monospace;letter-spacing:1px;animation:mfade .3s steps(4) both;overflow:auto}
 @keyframes mfade{from{opacity:0}}
 #mail h2{margin:0;font:400 34px/1.05 "Jersey 20",monospace;letter-spacing:0;text-align:center;text-shadow:3px 3px 0 #23152e}
 #card{--k:2;position:relative;width:calc(164px*var(--k) + 20px);height:calc(110px*var(--k) + 20px);padding:0;color:#23152e;letter-spacing:0;animation:flutter 1.15s cubic-bezier(.25,.7,.35,1) both}
@@ -45,12 +45,12 @@ const CSS=`
 #card .to i{display:block;width:100%;height:2px;background:#c9ab82}#card .to canvas{margin-bottom:-6px}
 #card .stamp{position:absolute;right:12px;top:12px}
 #card .post{position:absolute;right:62px;top:20px;opacity:.8}
-#mail .do{min-height:56px;min-width:230px;padding:0 24px;background:#f0862c;color:#23152e;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:inset 0 -5px 0 #c25f16,0 0 0 4px #23152e}
-#mail .do:active{box-shadow:inset 0 5px 0 #c25f16,0 0 0 4px #23152e}
-#tabs{display:flex;gap:10px}#tabs button{min-height:48px;padding:0 16px;background:#4b3a63;color:#d9cdea;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:0 0 0 4px #23152e}#tabs button[aria-pressed=true]{background:#fbeccb;color:#23152e}
+#mail .do{min-height:56px;min-width:230px;padding:0 24px;background:#399fe6;color:#15131c;border-radius:12px;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:inset 0 0 0 2px #86caf8}
+#mail .do:active{background:#2b86c8}
+#tabs{display:flex;gap:10px}#tabs button{min-height:48px;padding:0 16px;background:#2a2840;color:#cfcbe0;border-radius:10px;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;}#tabs button[aria-pressed=true]{background:#a4d2f0;color:#15131c}
 #board .photo{padding-bottom:16px!important}
 #board{--k:1;display:grid;grid-template-columns:repeat(2,auto);gap:14px 10px;padding:18px 12px;background-color:#c98f56;background-image:radial-gradient(#b77d47 2px,transparent 2.5px),radial-gradient(#dba66c 2px,transparent 2.5px);background-size:14px 14px,18px 18px;background-position:0 0,7px 5px;box-shadow:0 0 0 4px #23152e,0 0 0 12px #7a4520,0 0 0 16px #23152e,0 26px 0 #23152e77;margin:16px 0}
-@media(min-width:900px){#board{grid-template-columns:repeat(3,auto)}}
+@media(min-width:900px),(min-width:600px) and (max-height:560px){#board{grid-template-columns:repeat(3,auto)}}
 #board .spot{position:relative;width:154px;height:104px;display:grid;place-items:center;border:3px dashed #8f5c31;color:#8f5c31;font:400 34px/1 "Jersey 20",monospace}
 #board button.spot{border:0;background:#fffaf0;padding:5px;box-shadow:0 0 0 3px #23152e,0 6px 0 #23152e55;transform:rotate(-2deg)}
 #board button.spot img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}
