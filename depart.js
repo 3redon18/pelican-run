@@ -6,7 +6,7 @@ const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>t*t*(3-
 
 // ---------- the pelican, as pictures ----------
 let doll=null;
-export function filmPostman({renderer,chill,dresser,wearing}){
+export function filmPostman({renderer,chill,dresser,wearing,ending=false}){
   const v=(...a)=>new THREE.Vector3(...a),DOWN=v(0,-1,0),L=.37,PIV=v(.10,1.22,0);
   if(!doll){const set=new THREE.Scene(),g=new THREE.Group(),m=chill.clone(true);set.add(new THREE.HemisphereLight(0xfff2dc,0xa08470,2.6));const k=new THREE.DirectionalLight(0xffe0b0,2.4);k.position.set(1.5,6,5);set.add(k);g.add(m);set.add(g);m.position.set(0,0,0);const d=dresser.add(m,{scarf:[-.135,-.05],bow:[-.135,-.05]}),P=d.parts;
     for(const o of d.base.children)if(o.name.startsWith('patch'))o.visible=false;
@@ -22,12 +22,21 @@ export function filmPostman({renderer,chill,dresser,wearing}){
   const H1=v(-.04,.80,-.095),H2=v(-.035,.80,.10),stand=(low=0)=>{leg('001',H1,v(-.03,.065+low,-.10),0,.3);leg('',H2,v(.03,.065+low,.125),0,.35);m.position.y=-.045-low};
   const stride=a=>{const f=(n,h,z,b)=>{const s=Math.sin(b),c=Math.cos(b);leg(n,h,v(-.03+.24*s,.065+Math.max(0,c)*.13,z),c>0?-.35*c:.28*Math.max(0,s)-.30*Math.max(0,-s),.1)};f('001',H1,-.10,a);f('',H2,.11,a+Math.PI);m.position.y=-.045+.022*Math.abs(Math.cos(a))-.02};
   const fly=k=>{leg('001',H1,v(-.20,.16+.06*k,-.10),-1.0,.2);leg('',H2,v(-.06,.10+.10*k,.11),-.9,.2);m.position.y=-.045};
-  function shoot(N,ppu,rot,tilt,lean=0){const rt=new THREE.WebGLRenderTarget(N,N),c=new THREE.OrthographicCamera(-N/2/ppu,N/2/ppu,N/2/ppu,-N/2/ppu,.1,20),buf=new Uint8Array(N*N*4),cy=.98;g.rotation.set(0,rot,0);m.rotation.z=lean;neck.rotation.z=tilt;c.position.set(0,cy+1.0,8);c.lookAt(0,cy,0);set.updateMatrixWorld(true);c.updateMatrixWorld();
+  function shoot(N,ppu,rot,tilt,lean=0,cx=0,CY=.98){const rt=new THREE.WebGLRenderTarget(N,N),c=new THREE.OrthographicCamera(-N/2/ppu,N/2/ppu,N/2/ppu,-N/2/ppu,.1,20),buf=new Uint8Array(N*N*4),cy=CY;g.rotation.set(0,rot,0);m.rotation.z=lean;neck.rotation.z=tilt;c.position.set(cx,cy+1.0,8);c.lookAt(cx,cy,0);set.updateMatrixWorld(true);c.updateMatrixWorld();
     renderer.setRenderTarget(rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(set,c);renderer.readRenderTargetPixels(rt,0,0,N,N,buf);renderer.setRenderTarget(null);rt.dispose();
     const k=document.createElement('canvas');k.width=k.height=N;const x=k.getContext('2d'),im=x.createImageData(N,N),on=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&buf[((N-1-j)*N+i)*4+3]>127;
     for(let j=0;j<N;j++)for(let i=0;i<N;i++){const p=(j*N+i)*4,q=((N-1-j)*N+i)*4;if(on(i,j)){for(let n=0;n<3;n++)im.data[p+n]=Math.min(255,Math.round(255*Math.pow(buf[q+n]/255,1/2.2)/18)*18);im.data[p+3]=255}else if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1))im.data.set([35,21,46,255],p)}x.putImageData(im,0,0);
     const s=o=>{const q=o.project(c);return[Math.round((q.x*.5+.5)*N),Math.round((.5-q.y*.5)*N)]},tip=s(hold.getWorldPosition(v())),foot=s(v(0,.02,0));return{c:k,N,tip,foot,back:Math.sin(rot)>.25}}
   const N=184,U=78,SIDE=-.30,BACK=.92,one=(r,t,l)=>shoot(N,U,r,t,l),f={};
+  if(ending){   // for the last scene: the sunset behind him, cap off, sunglasses on, a walk into the light, and a nap
+    const sun=new THREE.DirectionalLight(0xff8a3c,3.4);sun.position.set(1.5,3.2,-5);set.add(sun);const w=wearing(),hats=()=>['capcrown','capband','capbadge'].map(n=>P[n]).concat(d.on.hat?.o||[]),cap=v=>hats().forEach(o=>{if(o)o.visible=v&&(!o.name.startsWith('cap')||!d.on.hat?.o)}),dress=o=>{dresser.wear({...w,...o});for(const q of['hat','extra'])if(d.on[q]?.o&&(q==='hat'||['shades','monocle'].includes(dresser.now.extra)))inner.add(d.on[q].o)};
+    stand();dress({});cap(true);f.watch=[.80,.45,.10,-.22].map(r=>one(r,.04));f.stare=[one(-.22,0),one(-.22,.10),one(-.22,-.06)];f.face=[.55,.10,-.35,-.75,-1.10].map(r=>shoot(300,205,r,0,0,.10,1.38)).concat(shoot(300,205,-1.10,-.13,0,.10,1.38));
+    cap(false);f.bare=[one(-.22,0),one(-.22,.12)];
+    {const vis=[];d.base.traverse(o=>{if(o.isMesh){vis.push([o,o.visible])}});const keep=new Set();cap(true);hats().forEach(h=>h?.traverse(o=>keep.add(o)));vis.forEach(([o])=>{if(!keep.has(o))o.visible=false});const a=one(0,0).c,x=a.getContext('2d'),q=x.getImageData(0,0,N,N).data;let b=[N,N,0,0];for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(q[(j*N+i)*4+3]){b=[Math.min(b[0],i),Math.min(b[1],j),Math.max(b[2],i),Math.max(b[3],j)]}const c=document.createElement('canvas');c.width=b[2]-b[0]+1;c.height=b[3]-b[1]+1;c.getContext('2d').drawImage(a,-b[0],-b[1]);f.cap=c;vis.forEach(([o,v])=>o.visible=v)}
+    dress({extra:'shades'});cap(false);f.cool=[one(-.22,0),one(-.75,.04)];f.go=Array.from({length:8},(_,i)=>{stride(i/8*TAU);return one(-.30,.03)});
+    f.away=[78,68,58,49].map(u=>Array.from({length:8},(_,i)=>{stride(i/8*TAU);return shoot(Math.round(2.36*u/2)*2,u,1.02,.04)}));stand();f.gone=[shoot(116,49,1.02,.12)];
+    dress({hat:'straw',extra:'shades'});stand();m.position.y=0;f.nap=[0,.03].map(q=>shoot(150,55,-.12,-.62+q,1.18,-.85,.42));
+    set.remove(sun);dress({});cap(true);dresser.wear(w);m.rotation.z=0;neck.rotation.z=0;return f}
   f.walk=Array.from({length:8},(_,i)=>{stride(i/8*TAU);return one(SIDE,.03)});
   stand();f.stand=[one(SIDE,0)];f.turn=[.05,.40,.70].map(r=>one(r,0));f.look=[0,.10,.20,.30].map(t=>one(BACK,t));
   stand(.16);f.crouch=[one(BACK,.24,.10)];stand(.07);f.dip=[one(BACK,.28,.05)];

@@ -129,7 +129,18 @@ async function mailroom(sr){const beat=60/84,o=new Float32Array(Math.round(64*be
     for(let i=0;i<8;i++)if(mel[b][i])bell(o,sr,at(i),mel[b][i]+12,1.6,i%2?.05:.085);
     await pause()}
   room(o,sr,.9);finish(o,.62);return o}
-export const SONGS={ride,savanna,tundra,jungle,beach,night,mailroom};
+// the ending: the game's own theme, slowed right down. One guitar on a beach, then strings and flutes as the stars come out
+async function finale(sr){const beat=60/74,o=new Float32Array(Math.round(128*beat*sr)),two_=c=>Array.isArray(c[0])?c:[c,c],ch=[...cA,...cA,...cB,...cA],end=[77,0,0,0,0,0,0,0],mel=[...A,end,...A,[77,0,0,0,0,72,74,76],...B,...A,end];
+  for(let q=0;q<32;q++){const at=steps(q,beat,.53),two=two_(ch[q]),same=two[0]===two[1],sec=q>>3,L=mel[q],lo=m=>m>52?m-12:m;
+    pluck(o,sr,at(0),lo(two[0][0]),same?beat*3.4:beat*1.9,.60,.09,.998);if(!same)pluck(o,sr,at(4),lo(two[1][0]),beat*1.9,.52,.09,.998);
+    [1,2,3,2,1,3,2,3].forEach((k,i)=>pluck(o,sr,at(i)+(i%2)*.007,two[i>>2][k],beat*2,i%4?.17:.22,.24,.998));
+    for(let h=0;h<2;h++)if(!h||!same)for(const m of two[h].slice(1)){const len=beat*(same?4.7:2.5);pad(o,sr,at(h*4),m,len,[.008,.020,.028,.030][sec]);if(sec>1)pad(o,sr,at(h*4),m+12,len,.011)}
+    if(sec>0){drum(o,sr,at(0),74,.16);drum(o,sr,at(4),74,.10);shake(o,sr,at(2),.020,.06);shake(o,sr,at(6),.020,.06)}if(q%8===7&&sec<3)for(let i=0;i<8;i++)shake(o,sr,at(i),.006+.005*i,.07);
+    for(let i=0;i<8;i++){const m=L[i];if(!m)continue;let n=1;while(i+n<8&&!L[i+n])n++;const t=at(i),len=Math.min(n,6)*beat/2*.96;whistle(o,sr,t,m,len,[.085,.105,.115,.115][sec]);if(sec!==1)pluck(o,sr,t,m,beat*2,.15,.2,.998);else marimba(o,sr,t,m,.10);
+      if(sec>1){const c=two[i>>2].map(x=>x%12);let h=m-3;while(!c.includes(h%12))h--;whistle(o,sr,t+.015,h,len,.055)}if(sec===3&&!(i%2))bell(o,sr,t,m+12,1.8,.022)}
+    if(q%2)await pause()}
+  room(o,sr,1.15);finish(o,.64);return o}
+export const SONGS={ride,savanna,tundra,jungle,beach,night,mailroom,finale};
 // The notes are worked out on a second thread where the browser allows it, so the ride never stutters.
 const worker=typeof document==='undefined'&&typeof self!=='undefined'&&typeof self.postMessage==='function'&&typeof window==='undefined';
 if(worker)self.onmessage=async e=>{const d=await SONGS[e.data.name](e.data.rate);self.postMessage(d,[d.buffer])};

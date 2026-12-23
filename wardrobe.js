@@ -62,7 +62,8 @@ export function makeRoom({chill,renderer,RT,inkM,quad,art3d,dresser,stand,fishPi
   function look(f){focus=f;tab=0;fx.tap?.();el.querySelector('.back').textContent='Back';shelf()}
   function shelf(){const S=SHOP[focus];view=S[tab].slot;dresser.wear(wearing());const tabs=document.createElement('div'),g=document.createElement('div');tabs.className='tabs';g.className='shelf';
     S.forEach((s,i)=>{const q=mkb(s.name,'');q.setAttribute('aria-pressed',i===tab);q.onclick=()=>{tab=i;fx.tap?.();shelf()};tabs.append(q)});
-    const slot=S[tab].slot;for(const[id,nm,cost]of S[tab].items){const on=wearing()[slot]===id,own=owns(slot,id),q=mkb('','it'+(on?' on':'')+(!own&&cost>purse()?' poor':'')),n=document.createElement('span'),p=document.createElement('span');n.className='nm';n.textContent=nm;p.className='pr';if(on)p.textContent='On';else if(own)p.textContent='Yours';else p.append(fishPic(2),document.createTextNode(cost));q.append(pic(slot,id),n,p);q.onclick=()=>choose(slot,id);g.append(q)}
+    const slot=S[tab].slot;for(const[id,nm,cost]of S[tab].items){if(id==='holiday'&&!owns(slot,id))continue;   // a present from Stork, once the story is finished
+      const on=wearing()[slot]===id,own=owns(slot,id),q=mkb('','it'+(on?' on':'')+(!own&&cost>purse()?' poor':'')),n=document.createElement('span'),p=document.createElement('span');n.className='nm';n.textContent=nm;p.className='pr';if(on)p.textContent='On';else if(own)p.textContent='Yours';else p.append(fishPic(2),document.createTextNode(cost));q.append(pic(slot,id),n,p);q.onclick=()=>choose(slot,id);g.append(q)}
     sheet(tabs,g)}
   function choose(slot,id){const[,nm,cost]=item(slot,id),own=owns(slot,id);fx.tap?.();view=slot;dresser.wear({...wearing(),[slot]:id});hop=0;
     if(wearing()[slot]===id){const ok=mkb('Good','big');ok.onclick=shelf;return ask(nm,id==='none'?'Nothing extra on right now.':focus==='bird'?`${name()} has this on already.`:'This is on the bike already.',ok)}

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export const SHOP={
   bird:[
     {slot:'hat',name:'Hats',items:[['cap','Mail cap',0],['beanie','Woolly hat',80],['straw','Straw hat',120],['party','Party hat',150],['flowers','Flower crown',200],['top','Top hat',320],['crown','Gold crown',900]]},
-    {slot:'coat',name:'Coats',items:[['blue','Mail blue',0],['green','Forest green',90],['yellow','Raincoat',140],['pink','Rose pink',140],['sailor','Sailor stripes',240],['berry','Strawberry',280],['night','Starry night',420]]},
+    {slot:'coat',name:'Coats',items:[['blue','Mail blue',0],['green','Forest green',90],['yellow','Raincoat',140],['pink','Rose pink',140],['sailor','Sailor stripes',240],['berry','Strawberry',280],['night','Starry night',420],['holiday','Holiday shirt',0]]},
     {slot:'extra',name:'Extras',items:[['none','Nothing',0],['scarf','Red scarf',90],['bow','Bow tie',110],['shades','Sunglasses',180],['monocle','Monocle',220]]}],
   bike:[
     {slot:'paint',name:'Paint',items:[['red','Mail red',0],['sky','Sky blue',90],['mint','Mint',90],['sun','Sunflower',140],['plum','Plum',140],['zebra','Zebra',320],['gold','Solid gold',900]]},
@@ -14,7 +14,7 @@ export const item=(slot,id)=>{const s=SLOTS.find(q=>q.slot===slot);return s.item
 export const BIKE=['frame','bars','grips','saddle','fenders','wheel','wheel001','crank','chain','pedal','pedal001'],BABY=['blanket','dots','cub','cubface','cubdark','straps','buckles'];
 
 // colours: main, second, pattern (0 plain, 1 stripes, 2 dots, 3 rainbow round a wheel, 4 zebra)
-const COAT={blue:[null,null,0,null],green:['#3f7a45','#3f7a45',0,'#24482a'],yellow:['#f2b92c','#f2b92c',0,'#b87a14'],pink:['#e88aa4','#e88aa4',0,'#b8506e'],sailor:['#f6f1e2','#2f5fa8',1,'#23407a'],berry:['#d8403a','#fff0d8',2,'#4d8a3f'],night:['#2b2a5e','#ffd45e',2,'#15143a']};
+const COAT={blue:[null,null,0,null],green:['#3f7a45','#3f7a45',0,'#24482a'],yellow:['#f2b92c','#f2b92c',0,'#b87a14'],pink:['#e88aa4','#e88aa4',0,'#b8506e'],sailor:['#f6f1e2','#2f5fa8',1,'#23407a'],berry:['#d8403a','#fff0d8',2,'#4d8a3f'],night:['#2b2a5e','#ffd45e',2,'#15143a'],holiday:['#e0483a','#ffe9b0',2,'#b8322a']};
 const PAINT={red:[null,null,0],sky:['#5fb0e0','#5fb0e0',0],mint:['#6fcfa4','#6fcfa4',0],sun:['#f6bd2e','#f6bd2e',0],plum:['#8a4fb0','#8a4fb0',0],zebra:['#fbf6ea','#262029',4],gold:['#f0ae28','#ffe08a',0]};
 const TIRE={black:[null,0,null],cream:['#f3e4c4',0,null],cherry:['#d8403a',0,null],blue:['#4f86d8',0,null],rainbow:['#ffffff',3,'#fff4dc']};
 const std=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.75,metalness:0,...o});

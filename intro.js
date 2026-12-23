@@ -86,10 +86,11 @@ const FAMILIES=[
   {id:'penguin',say:['These two look after the harbor, out on the ice,','sipping hot chocolate occasionally.'],ask:'What do their friends call them?',who:['Papa penguin','Mama penguin'],ideas:[['Percy','Frost','Monty','Waldo'],['Pearl','Opal','Winnie','Dot']]}];
 
 // With deliver, it plays the scene before a delivery instead: the mailroom (deliver.stage), then the baby floating down.
-export function runIntro({ready,titleOnly,sound,saved,deliver}){return new Promise(resolve=>{
+// With finale, it plays the ending.
+export function runIntro({ready,titleOnly,sound,saved,deliver,finale}){return new Promise(resolve=>{
   const root=document.createElement('div');root.id='story';root.innerHTML=`<style>${CSS}</style><canvas aria-hidden="true"></canvas>
    <div class="title"><h2 aria-label="Pelican Run"></h2><p>Loading</p></div><div class="line" aria-live="polite" style="opacity:0"></div><button class="skip" type="button" hidden>Skip</button>`;
-  document.body.append(root);if(!deliver)document.body.classList.add('title');
+  document.body.append(root);if(!deliver&&!finale)document.body.classList.add('title');
   const cv=root.querySelector('canvas'),x=cv.getContext('2d'),line=root.querySelector('.line'),title=root.querySelector('.title'),skip=root.querySelector('.skip');
   let art,bundle;
   const out={names:{...(saved?.names||{})},shout:saved?.shout||''};let touched=false,dead=false;
@@ -181,7 +182,7 @@ export function runIntro({ready,titleOnly,sound,saved,deliver}){return new Promi
     typed=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Backspace'){back();e.preventDefault()}else if(e.key==='Enter'&&document.activeElement?.tagName!=='BUTTON'){ok();e.preventDefault()}else if(/^[\p{L}\p{M}'’!-]$/u.test(e.key)){add(upper()&&!e.shiftKey?e.key.toUpperCase():e.key);e.preventDefault()}else if(e.key===' '&&document.activeElement?.tagName!=='BUTTON'){if(v[cur])add(' ');e.preventDefault()}};
     root.append(el);form=el;redraw=show;show();requestAnimationFrame(()=>el.style.opacity=1)})}
 
-  function finish(){if(dead)return;dead=true;onTap=null;clearInterval(mt);if(bus){const c=sound.ctx();bus.gain.setTargetAtTime(0,c.currentTime,.4)}removeEventListener('keydown',key);removeEventListener('resize',resized);document.body.classList.remove('title');cancelAnimationFrame(raf);
+  function finish(){if(dead)return;dead=true;out.ended=true;onTap=null;clearInterval(mt);if(bus){const c=sound.ctx();bus.gain.setTargetAtTime(0,c.currentTime,.4)}removeEventListener('keydown',key);removeEventListener('resize',resized);document.body.classList.remove('title');cancelAnimationFrame(raf);
     root.style.opacity=0;root.style.pointerEvents='none';setTimeout(()=>root.remove(),1100);resolve({...out,touched})}
   skip.onclick=finish;
   // ---------- before a delivery: the mailroom, then the next baby comes down out of the stars
@@ -196,6 +197,11 @@ export function runIntro({ready,titleOnly,sound,saved,deliver}){return new Promi
     [74,79,83,86].forEach((m,i)=>!sound.quiet()&&note(m,1.2,.05,'sine',i*.13));
     q('.re').onclick=async()=>{el.style.opacity=0;el.style.pointerEvents='none';baby.ty=low()?.34:.17;if(low())baby.tx=.11;blip();const[n]=await ask("What is the baby's name?",[D.kind],[D.ideas],[name],10,sex);form=null;name=n;pickers.set(sex.now);show();redraw=show;baby.ty=low()?.48:.33;baby.tx=low()?.27:.5;el.style.opacity=1;el.style.pointerEvents=''};
     await new Promise(r=>{q('.nx').onclick=r;q('.nx').focus({preventScroll:true})});out.name=name;out.sex=sex.now;out.go=true;blip();el.style.pointerEvents='none';el.style.opacity=0;rushTo=1;dropOut(baby);await wait(.55);finish()}
+  async function ending(){title.remove();fade=fadeTo=0;let D;try{D=await finale.load()}catch(e){console.error(e);return finish()}if(dead)return;stage=D;skip.hidden=false;skip.style.cssText='background:#12111ad0;color:#fdf9ee;border-radius:10px';
+    line.style.bottom='auto';line.style.top=innerHeight<560?'9%':'13%';
+    await D.at('text1');await say(['Far below the clouds,','the postal worker is fast asleep.'],1.6);await D.at('text2');await say(['This is Stork...','Pelican called in sick.'],2.4);
+    await D.done;live();skip.hidden=true;out.done=true;await Promise.race([new Promise(r=>onTap=r),new Promise(r=>setTimeout(r,9000))]);finish()}
+  if(finale){ending().catch(e=>{if(e!=='stop'){console.error(e);finish()}});return}
   if(deliver){delivery().catch(e=>{if(e!=='stop'){console.error(e);finish()}});return}
 
   (async()=>{
