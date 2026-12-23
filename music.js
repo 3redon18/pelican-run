@@ -104,6 +104,22 @@ async function beach(sr){const beat=60/104,o=new Float32Array(Math.round(128*bea
       if(sec===1||sec===3){const c=two[i>>2].slice(1).map(x=>x%12);let h=m-3;while(!c.includes(h%12))h--;pan(o,sr,t+.010,h,.1,.09)}if(sec===2)whistle(o,sr,t,m,Math.min(len,beat*2)*.92,.085)}
     if(q%2)await pause()}
   room(o,sr,.85);finish(o,.66);return o}
+// the night: a music box over tiptoeing strings, and somebody whistling to keep their spirits up
+async function night(sr){const beat=60/88,o=new Float32Array(Math.round(128*beat*sr)),
+  F=[41,57,60,65],D=[38,57,62,65],G=[43,58,62,67],C7=[36,58,64,67],B=[46,58,62,65],A7=[45,57,61,67],
+  a=[[77,0,81,0,84,0,81,0],[82,0,81,0,77,0,0,0],[79,0,82,0,86,0,82,0],[84,0,0,0,79,0,0,0],[77,0,81,0,84,0,89,0],[88,0,86,0,81,0,0,0],[82,0,79,0,76,0,79,0]],
+  b=[[82,0,0,86,0,0,82,0],[81,0,0,84,0,0,81,0],[79,0,0,82,0,0,79,0],[77,0,0,0,72,0,0,0],[82,0,0,86,0,0,89,0],[88,0,85,0,81,0,0,0],[86,0,0,81,0,0,77,0],[79,0,82,0,84,0,0,0]],
+  ca=[F,D,G,C7,F,D,[G,C7],F],tune=[...a,[77,0,0,0,0,0,0,0],...a,[77,0,0,0,0,0,79,81],...b,...a,[77,0,0,0,0,0,0,0]],ch=[...ca,...ca,B,F,G,F,B,A7,D,C7,...ca];
+  for(let q=0;q<32;q++){const at=steps(q,beat,.62),two=Array.isArray(ch[q][0])?ch[q]:[ch[q],ch[q]],sec=q>>3,L=tune[q];
+    for(const[i,k]of[[0,0],[4,1]]){const c=two[i>>2];pluck(o,sr,at(i),(k?c[0]+(c[0]>44?-5:7):c[0]),beat*.55,.50,.12,.994)}if(q%2)pluck(o,sr,at(7),two[1][0]+(two[1][0]>44?-2:5),beat*.35,.24,.12,.993);
+    for(const i of[2,6])two[i>>2].slice(1).forEach((m,k)=>pluck(o,sr,at(i)+k*.006,m,beat*.38,.15,.30,.990));if(sec===2)for(const i of[3,7])two[i>>2].slice(1).forEach(m=>pluck(o,sr,at(i),m,beat*.3,.07,.30,.990));
+    for(let h=0;h<2;h++)if(!h||two[0]!==two[1])for(const m of two[h].slice(1))pad(o,sr,at(h*4),m,beat*(two[0]===two[1]?4.5:2.4),sec?.017:.010);
+    for(const i of[2,3,6,7])shake(o,sr,at(i),i%2?.012:.024,.05);if(sec)for(const i of[0,4])tock(o,sr,at(i),i?640:820,.022);
+    for(let i=0;i<8;i++){const m=L[i];if(!m)continue;let n=1;while(i+n<8&&!L[i+n])n++;const t=at(i),len=Math.min(n,4)*beat/2;
+      if(sec!==2){bell(o,sr,t,m,1.5,.115);bell(o,sr,t+.004,m+12,.9,.030)}else marimba(o,sr,t,m-12,.10);if(sec===2||sec===3)whistle(o,sr,t,sec===2?m:m-12,len*.93,sec===2?.13:.07);
+      if(sec===1){const c=two[i>>2].map(x=>x%12);let h=m-3;while(!c.includes(h%12))h--;bell(o,sr,t+.010,h,1.1,.05)}}
+    if(q%2)await pause()}
+  room(o,sr,1);finish(o,.62);return o}
 async function mailroom(sr){const beat=60/84,o=new Float32Array(Math.round(64*beat*sr)),ch=[...cA,...cB],mel=[...A,[77,0,0,0,0,0,0,0],...B];
   for(let b=0;b<16;b++){const at=steps(b,beat,.56),two=Array.isArray(ch[b][0])?ch[b]:[ch[b],ch[b]];
     pluck(o,sr,at(0),two[0][0],beat*3,.6,.12,.997);pluck(o,sr,at(4),two[1][0]+(two[0]===two[1]?12:0),beat*2,.38,.12,.997);
@@ -112,7 +128,7 @@ async function mailroom(sr){const beat=60/84,o=new Float32Array(Math.round(64*be
     for(let i=0;i<8;i++)if(mel[b][i])bell(o,sr,at(i),mel[b][i]+12,1.6,i%2?.05:.085);
     await pause()}
   room(o,sr,.9);finish(o,.62);return o}
-export const SONGS={ride,savanna,tundra,jungle,beach,mailroom};
+export const SONGS={ride,savanna,tundra,jungle,beach,night,mailroom};
 // The notes are worked out on a second thread where the browser allows it, so the ride never stutters.
 const worker=typeof document==='undefined'&&typeof self!=='undefined'&&typeof self.postMessage==='function'&&typeof window==='undefined';
 if(worker)self.onmessage=async e=>{const d=await SONGS[e.data.name](e.data.rate);self.postMessage(d,[d.buffer])};
