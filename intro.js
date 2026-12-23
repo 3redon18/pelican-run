@@ -56,6 +56,13 @@ const CSS=`
 #keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 #keys button{min-height:42px;background:#1c2447b8;color:#c3cbff;font-size:27px;border-radius:5px}
 #keys button:active{background:#ffc94d;color:#150f26}
+#card2{position:absolute;inset:auto 0 0;margin:0 auto;max-width:430px;padding:0 20px max(26px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .5s}
+#card2 p{margin:0;font:400 34px/1.06 "Jersey 20","Jersey 15",monospace;letter-spacing:0;text-shadow:2px 2px 0 #0a0b18,-1px 0 0 #0a0b18,0 -1px 0 #0a0b18}
+#card2 .nm{display:flex;justify-content:center;min-height:62px;margin:2px 0;line-height:0;background:none}
+#card2 .re{min-height:46px;padding:0 14px;margin:2px 0 16px;color:#cbd4ea;background:none;text-decoration:underline;text-underline-offset:4px;text-shadow:1px 1px 0 #0a0b18}
+#card2 .nx{width:100%;min-height:58px;background:#f0862c;color:#23152e;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:inset 0 -5px 0 #c25f16,0 0 0 4px #150f26}
+#card2 .nx:active{box-shadow:inset 0 5px 0 #c25f16,0 0 0 4px #150f26}
+@media(min-aspect-ratio:5/4){#card2{width:46%;inset:0 4% 0 auto;justify-content:center;padding-bottom:0}}@media(max-height:560px){#card2 .re{margin-bottom:6px}}
 #acts{display:flex;gap:8px;margin-top:9px}
 #acts button{flex:1;min-height:50px;border-radius:6px;font-size:27px;background:#2d3768}
 #acts #ok{background:#ffc94d;color:#150f26}
@@ -66,10 +73,11 @@ const FAMILIES=[
   {id:'lion', say:['He is a retired colonel. She has seen the world.','Neither of them has ever changed a diaper.'],ask:'And who are they?',who:['Papa lion','Mama lion'],ideas:[['Leopold','Duke','Rufus','Amari'],['Zuri','Goldie','Honey','Saffron']]},
   {id:'penguin',say:['These two look after the harbor, out on the ice,','sipping hot chocolate occasionally.'],ask:'What do their friends call them?',who:['Papa penguin','Mama penguin'],ideas:[['Percy','Frost','Monty','Waldo'],['Pearl','Opal','Winnie','Dot']]}];
 
-export function runIntro({ready,titleOnly,sound,saved}){return new Promise(resolve=>{
+// With deliver, it plays the scene before a delivery instead: the mailroom (deliver.stage), then the baby floating down.
+export function runIntro({ready,titleOnly,sound,saved,deliver}){return new Promise(resolve=>{
   const root=document.createElement('div');root.id='story';root.innerHTML=`<style>${CSS}</style><canvas aria-hidden="true"></canvas>
    <div class="title"><h2 aria-label="Pelican Run"></h2><p>Loading</p></div><div class="line" aria-live="polite" style="opacity:0"></div><button class="skip" type="button" hidden>Skip</button>`;
-  document.body.append(root);document.body.classList.add('title');
+  document.body.append(root);if(!deliver)document.body.classList.add('title');
   const cv=root.querySelector('canvas'),x=cv.getContext('2d'),line=root.querySelector('.line'),title=root.querySelector('.title'),skip=root.querySelector('.skip');
   let art,bundle;
   const out={names:{...(saved?.names||{})},shout:saved?.shout||''};let touched=false,dead=false;
@@ -90,7 +98,7 @@ export function runIntro({ready,titleOnly,sound,saved}){return new Promise(resol
   Promise.all([document.fonts?.load(`40px "Lobster"`),document.fonts?.load(`40px "Courgette"`)]).then(()=>{if(!dead){drawTitle();redraw()}}).catch(()=>{});
 
   // ---------- actors: positions are fractions of the screen ----------
-  let form=null,actors=[],rush=0,rushTo=0,ground=0,groundTo=0,fade=1,fadeTo=0,scroll=0,T=0,day=0,dayTo=0,road=0,stride=0,veil='#05070f';
+  let stage=null,form=null,actors=[],rush=0,rushTo=0,ground=0,groundTo=0,fade=1,fadeTo=0,scroll=0,T=0,day=0,dayTo=0,road=0,stride=0,veil='#05070f';
   // sky colours from top to bottom, as night turns to morning; the last one matches the forest in the game
   const SKY=[[0,'#0a161d','#172338','#2c2354'],[.3,'#1d2450','#54407e','#a8588c'],[.55,'#4a6aa6','#e08f92','#ffc06e'],[1,'#8fc0cc','#c4d8bc','#e4e2b8']].map(([t,...c])=>[t,...c.map(rgb)]);
   const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),css=c=>`rgb(${c.map(v=>v|0).join()})`,tint=(a,b,c)=>{const A=rgb(a),B=rgb(b),C=rgb(c);return css(day<.5?blend(A,B,ease(day*2)):blend(B,C,ease(day*2-1)))};
@@ -99,7 +107,7 @@ export function runIntro({ready,titleOnly,sound,saved}){return new Promise(resol
     const sy=h*(1.02-.60*ease(clamp((day-.22)/.78))),sx=w*.74,r=17;x.fillStyle='#fff0bd';for(const[q,o]of[[3.4,.10],[2.3,.14],[1.5,.22]]){x.globalAlpha=o*clamp(day*2-.3);disc(sx,sy,r*q)}x.globalAlpha=clamp(day*3-.5);x.fillStyle=css(blend(rgb('#ff9a5a'),rgb('#fff6d0'),clamp(day*1.4-.4)));disc(sx,sy,r);x.globalAlpha=1}
   function disc(cx,cy,r){for(let j=-r|0;j<=r;j++){const q=Math.sqrt(Math.max(0,r*r-j*j))|0;x.fillRect(cx-q|0,cy+j|0,q*2+1,1)}}
   const actor=(o)=>{const a={x:.5,y:.4,a:0,ta:1,sp:1.4,ph:rnd(0,TAU),size:1,...o};a.tx??=a.x;a.ty??=a.y;actors.push(a);return a};
-  function draw(dt){T+=dt;rush+=(rushTo-rush)*Math.min(1,dt*1.6);ground+=(groundTo-ground)*Math.min(1,dt*.9);fade+=(fadeTo-fade)*Math.min(1,dt*1.8);scroll+=dt*(3+rush*46);day+=clamp(dayTo-day,0,dt/8.5);
+  function draw(dt){if(stage){stage.draw(x,w,h,dt);return}T+=dt;rush+=(rushTo-rush)*Math.min(1,dt*1.6);ground+=(groundTo-ground)*Math.min(1,dt*.9);fade+=(fadeTo-fade)*Math.min(1,dt*1.8);scroll+=dt*(3+rush*46);day+=clamp(dayTo-day,0,dt/8.5);
     const o=scroll*.35%256;for(let j=0;j*256<h+256;j++)for(let i=0;i*256<w;i++)x.drawImage(neb,i*256,Math.round(j*256-o));
     for(const s of stars){s.y-=dt*(4+rush*190)*s.z;if(s.y<-34){s.y=h+rnd(2,30);s.x=Math.random()*w}const tw=.55+.45*Math.sin(T*1.7+s.p),X=s.x|0,Y=s.y|0,L=calm?0:rush*26*s.z;x.globalAlpha=clamp(tw*.6+s.z*.5)*clamp(1-day*2.6);if(day>.38)continue;x.fillStyle=s.c;
       if(L>2){x.globalAlpha*=.55;x.fillRect(X,Y+2,1,L|0);x.globalAlpha=1;x.fillRect(X,Y,1,2)}else{x.fillRect(X,Y,1,1);if(s.z>.62){x.globalAlpha*=.55;const r=tw>.8?2:1;x.fillRect(X-r,Y,r*2+1,1);x.fillRect(X,Y-r,1,r*2+1)}}}
@@ -112,7 +120,7 @@ export function runIntro({ready,titleOnly,sound,saved}){return new Promise(resol
     road+=dt*(3+stride);
     for(const a of actors){if(a.tw){const q=a.tw;q.t=Math.min(1,q.t+dt/q.d);const u=ease(q.t);a.x=a.tx=q.x0+(q.x1-q.x0)*u;a.y=a.ty=q.y0+(q.y1-q.y0)*u-Math.sin(q.t*Math.PI)*q.up;if(q.t>=1)a.tw=null}const k=Math.min(1,dt*a.sp);a.x+=(a.tx-a.x)*k;if(a.pass)a.y+=a.pass*dt;else if(a.fall){a.vy=(a.vy||0)+((a.ty-a.y)*a.fall-(a.vy||0)*(calm?2.9:1.55))*dt;a.y+=a.vy*dt}else a.y+=(a.ty-a.y)*k;a.a+=(a.ta-a.a)*Math.min(1,dt*2.4);if(a.a<.02)continue;
       const im=a.frames?a.frames[Math.floor(T*(a.fps||0)+(a.off||0))%a.frames.length]:a.img;if(a.tall){const f=form?.isConnected?form.offsetTop/S:0,top=f?Math.min(1,(w-4)/im.width,(f-14)/im.height):Math.min(1,(w-4)/im.width,h*.66/im.height);a.size+=(top-a.size)*Math.min(1,dt*5);if(f&&!a.gone)a.ty=(f-im.height*top/2-9)/h}const b=calm?0:Math.sin(T*1.3+a.ph)*3*(a.still?0:1)*(a.tall&&form?.isConnected?.5:1),X=Math.round(a.x*w-im.width*a.size/2),Y=Math.round(a.y*h-im.height*a.size/2+b);
-      x.globalAlpha=a.a;if(a.glow){x.globalAlpha=a.a*.16;x.fillStyle='#ffe9ad';for(const r of[46,37]){x.beginPath();x.arc(X+im.width/2+(a.gx||0),Y+im.height/2+(a.gy||0),r+Math.sin(T*2)*1.5,0,TAU);x.fill()}x.globalAlpha=a.a}
+      x.globalAlpha=a.a;if(a.glow){x.globalAlpha=a.a*.16;x.fillStyle='#ffe9ad';for(const r of a.big?[78,64]:[46,37]){x.beginPath();x.arc(X+im.width/2+(a.gx||0),Y+im.height/2+(a.gy||0),r+Math.sin(T*2)*1.5,0,TAU);x.fill()}x.globalAlpha=a.a}
       x.drawImage(im,X,Y,Math.round(im.width*a.size),Math.round(im.height*a.size));
       if(a.sleepy&&a.a>.9)for(let n=0;n<3;n++){const u=(T*.2+n/3)%1,z=4+Math.round(u*5),zx=Math.round(X+im.width*a.size*.33+u*30+Math.sin(u*6+n)*3),zy=Math.round(Y+im.height*a.size*.17-u*34);x.globalAlpha=Math.min(1,u*5,(1-u)*3);
         for(const[c,g]of[['#150f26',1],['#eaf1ff',0]]){x.fillStyle=c;const t=z>6?2:1;x.fillRect(zx-g,zy-g,z+1+g*2,t+g*2);x.fillRect(zx-g,zy+z-g,z+1+g*2,t+g*2);for(let q=0;q<=z;q++)x.fillRect(zx+z-q-g,zy+q-g,t+g*2,1+g*2)}}
@@ -164,6 +172,19 @@ export function runIntro({ready,titleOnly,sound,saved}){return new Promise(resol
   function finish(){if(dead)return;dead=true;onTap=null;clearInterval(mt);if(bus){const c=sound.ctx();bus.gain.setTargetAtTime(0,c.currentTime,.4)}removeEventListener('keydown',key);removeEventListener('resize',resized);document.body.classList.remove('title');cancelAnimationFrame(raf);
     root.style.opacity=0;root.style.pointerEvents='none';setTimeout(()=>root.remove(),1100);resolve({...out,touched})}
   skip.onclick=finish;
+  // ---------- before a delivery: the mailroom, then the next baby comes down out of the stars
+  async function delivery(){
+    title.remove();fade=fadeTo=0;let D;try{D=await deliver.load()}catch(e){console.error(e);return finish()}
+    if(dead)return;if(D.stage){stage=D.stage;skip.style.cssText='background:#150f26c0;color:#fff6dc';skip.hidden=false;let cut;const early=new Promise(r=>cut=r);skip.onclick=()=>{skip.hidden=true;cut()};await Promise.race([stage.done,early]);live();stage=null}
+    skip.hidden=true;deliver.sky?.();music();veil='#05070f';fade=1;fadeTo=0;rush=1;rushTo=.55;
+    const low=()=>innerWidth>innerHeight*1.25,baby=actor({frames:D.baby,fps:4,fall:2.1,x:low()?.27:.5,y:-.5,ty:-.5,glow:true,big:true});await wait(.5);dropIn(baby,low()?.48:.33);await wait(1.5);rushTo=.06;await wait(.7);
+    // the card: who it is, and one button to set off
+    const el=document.createElement('div');el.id='card2';el.style.opacity=0;el.innerHTML='<p>Deliver baby</p><span class="nm"></span><p>to their parents!</p><button type="button" class="re">Change name</button><button type="button" class="nx">Next</button>';
+    let name=D.name;const q=s=>el.querySelector(s),show=()=>{const n=q('.nm'),k=S/1.5;n.replaceChildren(nameArt(name,Math.round(62/k),k,(Math.min(innerWidth*(low()?.5:1),430)-30)/k,'#ffd76a'));n.setAttribute('role','img');n.setAttribute('aria-label',name)};show();redraw=show;root.append(el);requestAnimationFrame(()=>el.style.opacity=1);
+    [74,79,83,86].forEach((m,i)=>!sound.quiet()&&note(m,1.2,.05,'sine',i*.13));
+    q('.re').onclick=async()=>{el.style.opacity=0;el.style.pointerEvents='none';baby.ty=.17;blip();const[n]=await ask("What is the baby's name?",[D.kind],[D.ideas],[name]);form=null;name=n;show();redraw=show;baby.ty=low()?.48:.33;el.style.opacity=1;el.style.pointerEvents=''};
+    await new Promise(r=>{q('.nx').onclick=r;q('.nx').focus({preventScroll:true})});out.name=name;out.go=true;blip();el.style.pointerEvents='none';el.style.opacity=0;rushTo=1;dropOut(baby);await wait(.55);finish()}
+  if(deliver){delivery().catch(e=>{if(e!=='stop'){console.error(e);finish()}});return}
 
   (async()=>{
     fadeTo=0;const hint=title.querySelector('p');let pelican,ride,day1;
