@@ -483,7 +483,7 @@ const myCards=()=>Array.isArray(story?.cards)?story.cards:[],keep=o=>{story={...
   log=()=>Array.isArray(story?.log)?story.log:story?.stars?['bears']:[],waiting=()=>due(log(),myCards()),mail=()=>waiting().length>0,purse=()=>+story?.fish||0;
 const FX={flutter(){for(let i=0;i<4;i++)whoosh(.09,.22,900+i*160,i*.24)},flip(){whoosh(.16,.14,2200)},pin(){tone(210,90,.09,'square',.12,.2)},happy(){[523,659,784,1047].forEach((f,i)=>tone(f,f,.28,'triangle',.08,i*.11))},cough(){for(const t of[.25,.62]){whoosh(.34,.13,620,t);tone(170,95,.12,'sawtooth',.05,t)}}};
 let reading=false;
-async function readMail(){if(reading)return;reading=true;const back=state;$('sign').hidden=true;closeMenu();const n=story?.names||{};
+async function readMail(){if(reading)return;reading=true;const back=state;$('sign').hidden=true;closeMenu();const n={...story?.names,sexes:story?.sexes};
   const q=waiting();for(const c of q){await openCard(c,n,FX);keep({cards:[...myCards(),c]})}await openBoard(myCards(),n,FX,q);
   reading=false;if(back==='menu')openMenu($('mCards'));else{const n=upNext();n!==trail?sign('All done!',`The ${trail} are tucked in and the mail is read. The ${PLACE[n].toLowerCase()} is next!`,'To the '+PLACE[n].toLowerCase()):READY.every(t=>log().includes(t))&&trail==='owls'?sign('Good night!',`Every last baby is home. ${bird()} can finally go back to bed. Unless you fancy another ride?`,'Ride again'):sign('All done!',`The ${trail} are tucked in and the mail is read. Fancy another ride?`,'Ride again')}}
 const purseIn=(p,t='')=>p.replaceChildren(pic(...FISHY,3),document.createTextNode(purse()+t));
@@ -633,7 +633,7 @@ pressed('mPelican',async()=>{closeMenu();$('sound').hidden=true;
 let easing;const atEase=()=>easing??=import('./pelican-chill.js').then(async m=>{const g=await unpack(m.default);g.traverse(o=>{if(!o.isMesh)return;tint(o);const src=part[o.name]||part.neck;o.material=(src.isMesh?src:src.children.find(c=>c.isMesh)).material});return g}).then(g=>chill=g).catch(()=>{easing=null;return null});
 // ---------- before each delivery: he fetches the map from the wall, then the baby floats down ----------
 const BABIES={bears:['Moss','Teddy','Bramble','Acorn'],lions:['Sunny','Biscuit','Rumble','Saffy'],penguins:['Pebble','Snowy','Waddles','Flake'],monkeys:['Coco','Bongo','Mango','Kiki'],turtles:['Sheldon','Shelly','Sandy','Bubbles'],owls:['Hoot','Dusk','Twiggy','Nibbles']};
-const DOORS={bears:[82,13],lions:[83,51],penguins:[14,21],monkeys:[83,12],turtles:[83,51],owls:[85,11]},babyName=t=>story?.babies?.[t]||BABIES[t][0];
+const DOORS={bears:[82,13],lions:[83,51],penguins:[14,21],monkeys:[83,12],turtles:[83,51],owls:[85,11]},SEX={bears:'m',lions:'f',penguins:'m',monkeys:'f',turtles:'m',owls:'f'},babyName=t=>story?.babies?.[t]||BABIES[t][0];
 let papers=null;function allPapers(){if(papers)return papers;const t0=trail,e0=endless;papers=READY.map(t=>{trail=t;useRoad(t,false);drawPaper();return{id:t,paper,home:DOORS[t],pts:Array.from({length:201},(_,i)=>mapAt(i/200)),path(u){return this.pts[Math.round(u*200)]}}});trail=t0;useRoad(t0,e0);drawPaper();return papers}
 const DFX={step(){tone(150,95,.05,'triangle',.07);whoosh(.05,.05,700)},hm(){tone(330,392,.12,'triangle',.06);tone(392,494,.16,'triangle',.06,.15)},zoom(){whoosh(.28,.16,1300)},run(){for(let i=0;i<14;i++)tone(520*2**(i/12),540*2**(i/12),.07,'triangle',.028,i*.115)},home(){[784,988,1175,1568].forEach((f,i)=>tone(f,f,.5,'sine',.07,i*.08));whoosh(.5,.06,4200)},
   leap(){tone(240,780,.32,'sine',.11);whoosh(.35,.22,1000)},tug(){for(const t of[0,.09,.18])whoosh(.07,.16,1900,t)},pop(){for(const t of[0,.07,.13])tone(900,1500,.05,'square',.04,t)},rip(){whoosh(.22,.26,2600)},land(){tone(130,55,.16,'triangle',.2);whoosh(.12,.14,500)},proud(){[523,659,784].forEach((f,i)=>tone(f,f,.16,'triangle',.08,i*.09))},clunk(){tone(170,60,.10,'square',.10);tone(1200,500,.03,'square',.03)}};
@@ -643,11 +643,11 @@ async function depart(t){if(leaving)return;if(t==='bears')return play(false,t);l
   const pics=()=>new Promise((y,n)=>{const i=new Image();i.onload=()=>y(Array.from({length:i.width/112},(_,k)=>{const c=document.createElement('canvas');c.width=c.height=112;c.getContext('2d').drawImage(i,-k*112,0);return c}));i.onerror=n;i.src=`animals/baby-${t}.png`});
   try{r=await runIntro({saved:story,sound:{ctx:()=>ac,quiet:()=>quiet,start(){}},deliver:{sky(){state='intro'},async load(){
     const[baby,,g]=await Promise.all([pics(),calm?0:wallArt().catch(()=>0),calm?null:atEase()]);let stage=null;if(g)try{stage=makeWall({film:filmPostman({renderer,chill:g,dresser,wearing}),trails:allPapers(),goal:READY.indexOf(t),done:READY.map((q,i)=>i).filter(i=>log().includes(READY[i])&&READY[i]!==t),fx:DFX});if(test)window.wall=stage}catch(e){console.error(e)}
-    return{baby,stage,name:babyName(t),kind:'Baby '+FAM[t],ideas:BABIES[t]}}}})}catch(e){console.error(e)}
-  if(r.name)keep({babies:{...story?.babies,[t]:r.name}});leaving=false;play(false,t)}
+    return{baby,stage,sex:story?.sexes?.[t]||SEX[t],name:babyName(t),kind:'Baby '+FAM[t],ideas:BABIES[t]}}}})}catch(e){console.error(e)}
+  if(r.name)keep({babies:{...story?.babies,[t]:r.name},sexes:{...story?.sexes,[t]:r.sex}});leaving=false;play(false,t)}
 async function playIntro(titleOnly=false){state='intro';$('sign').hidden=true;$('stats').hidden=true;$('side').hidden=true;closeMenu();bubble();
   const r=await runIntro({titleOnly,ready:modelReady.then(()=>{if(titleOnly)return{};if(!art){dresser.wear({});const cub=babyIs;dressBaby('bears');art=pixelPelican(art3d);dressBaby(cub);dresser.wear(wearing());if(endless)setMode(true)}return art}),saved:story,sound:{ctx:()=>ac,quiet:()=>quiet,start(){ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume?.();setTimeout(()=>juke.ready(),1500)}}});
-  story={...story,names:r.names,shout:r.shout,seen:true};try{localStorage.setItem('pelican-story',JSON.stringify(story))}catch{}
+  story={...story,names:r.names,shout:r.shout,seen:true,...(r.baby?{babies:{...story?.babies,bears:r.baby.name},sexes:{...story?.sexes,bears:r.baby.sex}}:{})};try{localStorage.setItem('pelican-story',JSON.stringify(story))}catch{}
   reset(14);snap=true;state='menu';menuSign()}
 $('replay').onclick=()=>toMenu();
 

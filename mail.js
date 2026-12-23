@@ -18,6 +18,8 @@ export const CARDS={bears:{pic:'cards/bears.png',lines:['Still feeling','unwell.
   owls:{pic:'cards/owls.png',by:'The Bears',lines:['Having a','lovely time!',"Isn't that",'your friend?'],mark:'DEC 29',alt:'A holiday photo of the bear family. The Stork, who is supposed to be ill, is in the background.'},
   'owls-home':{pic:'cards/owls-home.png',from:'owl',mark:'DEC 29',lines:['Thank you so much,','we love him!','Sincerely,'],alt:'A photo of the owls in their library at night, with a very wide-awake baby in a twig nest.'}};
 export const due=(log,owned)=>{const q=[];log.forEach((t,i)=>{if(log.indexOf(t)===i&&i<log.length-1)q.push(t+'-home')});for(const t of new Set(log))q.unshift(t);return q.filter(c=>CARDS[c]&&!owned.includes(c))};
+// a family card says him or her, whichever was picked for their baby
+const her=(id,names)=>names.sexes?.[id.replace('-home','')]==='f',spoken=(id,names)=>{const C=CARDS[id];return C.from&&her(id,names)?{...C,lines:C.lines.map(l=>l.replace('love him','love her')),alt:C.alt.replace('his parents','her parents').replace('on his head','on her head').replace('around him','around her')}:C};
 const couple=(names,k)=>{const[a,b]=names[k]||[];return[a||'Papa '+k,b||'Mama '+k]};
 const CSS=`
 #mail{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:16px;background:#23152ecc;color:#fff6dc;font:400 27px/1.1 "Jersey 15",ui-monospace,monospace;letter-spacing:1px;animation:mfade .3s steps(4) both;overflow:auto}
@@ -36,7 +38,7 @@ const CSS=`
 #card .back{display:none}#card.over .back{display:block}#card.over .front{display:none}
 #card .say{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;align-items:flex-start;gap:0}
 #card .say canvas{margin-bottom:-9px}#card .say canvas:last-child{margin-top:4px}
-#card .thanks .say{right:10px;top:12px}#card .thanks .say canvas{margin-bottom:-6px}#card .thanks .say canvas:last-child{margin-top:0}#card .thanks .rule,#card .thanks .to{display:none}#card .thanks .stamp{top:auto;bottom:12px}#card .thanks .post{right:60px;top:auto;bottom:20px}@media(min-width:620px) and (min-height:560px){#card .thanks .post{right:80px!important}}
+#card .thanks .say{right:10px;top:12px}#card .thanks .say canvas{margin-bottom:-6px}#card .thanks .say canvas:last-child{margin-top:0}#card .thanks .rule,#card .thanks .to{display:none}#card .thanks .stamp{top:37%}#card .thanks .post{right:60px;top:41%}@media(min-width:620px) and (min-height:560px){#card .thanks .post{right:80px!important}}
 #card .say.long{top:4px}#card .say.long canvas{margin-bottom:-15px}#card .say.long canvas:last-child{margin-top:0}
 #card .rule{position:absolute;left:66%;top:40%;bottom:16px;width:2px;background:#c9ab82}
 #card .to{position:absolute;left:69%;right:12px;bottom:14px;display:flex;flex-direction:column;gap:9px;align-items:flex-start}
@@ -65,7 +67,7 @@ const btn=(t,c='do')=>{const b=document.createElement('button');b.type='button';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 export async function openCard(id,names,fx={},again=false){
-  const C=CARDS[id],m=shell('A postcard from the Stork'),h=document.createElement('h2');const fam=C.from&&couple(names,C.from),who=C.from?`the ${C.from[0].toUpperCase()+C.from.slice(1)}s`:C.by?C.by.toLowerCase().replace('bears','Bears'):'the Stork';h.textContent=again?'From '+who:`A postcard from ${who}!`;if(fam||C.by)m.setAttribute('aria-label','A postcard from '+who);
+  const C=spoken(id,names),m=shell('A postcard from the Stork'),h=document.createElement('h2');const fam=C.from&&couple(names,C.from),who=C.from?`the ${C.from[0].toUpperCase()+C.from.slice(1)}s`:C.by?C.by.toLowerCase().replace('bears','Bears'):'the Stork';h.textContent=again?'From '+who:`A postcard from ${who}!`;if(fam||C.by)m.setAttribute('aria-label','A postcard from '+who);
   const card=btn('','');card.id='card';card.setAttribute('aria-label',C.alt+' Turn it over.');card.innerHTML='<span class="turn"><span class="side front"><img alt="" draggable="false"></span><span class="side back"><span class="say"></span><span class="rule"></span><span class="to"></span><span class="post"></span><span class="stamp"></span></span></span>';
   const img=card.querySelector('img');img.src=C.pic;await img.decode?.().catch(()=>{});try{await document.fonts.load('60px Courgette')}catch{}
   const k=+getComputedStyle(document.documentElement).getPropertyValue('--none')||0,big=matchMedia('(min-width:620px) and (min-height:560px)').matches,s=big?3:2,w=n=>nameArt(n,14,s,200,'#3a2a58',null),q=x=>card.querySelector(x);
@@ -84,5 +86,5 @@ export async function openBoard(owned,names,fx={},fresh=[]){
   for(;;){const m=shell('Postcards'),h=document.createElement('h2'),tabs=document.createElement('div'),b=document.createElement('div'),go=btn('Done');h.textContent='Postcards';b.id='board';tabs.id='tabs';let pick;const p=new Promise(r=>pick=r);
     const T=['Stork','Families'].map((t,i)=>{const c=btn(t,'');c.onclick=()=>{if(tab!==i){tab=i;fx.flip?.();fill()}};tabs.append(c);return c});
     const fill=()=>{T.forEach((c,i)=>c.setAttribute('aria-pressed',i===tab));b.replaceChildren(...TRAILS.map(t=>{const id=tab?t+'-home':t;if(!owned.includes(id)||!CARDS[id]){const c=document.createElement('div');c.className='spot';c.textContent='?';return c}
-      const c=btn('','spot'+(CARDS[id].from?' photo':'')+(fresh.includes(id)?' fresh':''));c.setAttribute('aria-label','Read the postcard: '+CARDS[id].lines.join(' '));const i=new Image();i.src=CARDS[id].pic;i.alt='';c.append(i);c.onclick=()=>pick(id);return c}))};
+      const c=btn('','spot'+(CARDS[id].from?' photo':'')+(fresh.includes(id)?' fresh':''));c.setAttribute('aria-label','Read the postcard: '+spoken(id,names).lines.join(' '));const i=new Image();i.src=CARDS[id].pic;i.alt='';c.append(i);c.onclick=()=>pick(id);return c}))};
     fill();go.onclick=()=>pick(null);m.append(h,tabs,b,go);if(fresh.length)fx.pin?.();go.focus({preventScroll:true});const t=await p;fresh=[];m.remove();if(!t)return;await openCard(t,names,fx,true)}}

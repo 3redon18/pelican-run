@@ -33,6 +33,12 @@ export function nameArt(text,px,scale,maxW,color,edge=DARK){
     for(let j=0;j<h;j++)for(let i=0;i<W;i++){const u=X-6+i,p=j*w+u;if(u<0||u>=w)continue;if(A(i,j)){out.data.set(ink,p*4);on[p]=1}else if(!on[p]&&(A(i-1,j)||A(i+1,j)||A(i,j-1)||A(i,j+1)))out.data.set(dk,p*4)}X+=ws[n]});
   x.putImageData(out,0,0);c.style.cssText=`position:static;inset:auto;flex:none;width:${w*scale}px;height:${h*scale}px`;c.setAttribute('aria-hidden','true');return c}
 
+// boy or girl: a blue sign and a pink one, side by side. pick is told 'm' or 'f'
+const SIGNS={m:['Boy','#4aa3f2','#1f5f9e',['......wwwww','........www','.......wwww','......ww.ww','..wwwww...w','.ww...ww...','ww.....ww..','ww.....ww..','ww.....ww..','.ww...ww...','..wwwww....']],f:['Girl','#f47fb2','#a83f70',['..wwwww..','.ww...ww.','ww.....ww','ww.....ww','.ww...ww.','..wwwww..','...www...','.wwwwwww.','.wwwwwww.','...www...','...www...']]};
+function signs(now,pick){const d=document.createElement('div');d.className='signs';d.setAttribute('role','group');d.setAttribute('aria-label','Boy or girl');
+  for(const k of['m','f']){const[t,c,e,rows]=SIGNS[k],b=document.createElement('button'),v=document.createElement('canvas');b.type='button';b.dataset.k=k;b.setAttribute('aria-label',t);b.style.setProperty('--c',c);b.style.setProperty('--e',e);v.width=rows[0].length;v.height=rows.length;const x=v.getContext('2d');rows.forEach((r,j)=>[...r].forEach((q,i)=>{if(q==='w'){x.fillStyle='#fff';x.fillRect(i,j,1,1)}}));v.style.cssText=`position:static;inset:auto;width:${v.width*3}px;height:${v.height*3}px`;b.append(v);b.onclick=()=>{set(k);pick(k)};d.append(b)}
+  const set=k=>[...d.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));set(now);d.set=set;return d}
+
 // ---------- page ----------
 const CSS=`
 #story{position:fixed;inset:0;z-index:5;background:#0c1a22;color:#fdf6e3;font:400 27px/1.15 "Jersey 15","VT323",ui-monospace,monospace;letter-spacing:1px;-webkit-font-smoothing:none;overflow:hidden;transition:opacity 1.1s}
@@ -46,6 +52,11 @@ const CSS=`
 #story .skip{position:absolute;top:14px;left:12px;min-height:46px;padding:0 16px;background:none;color:#cbd4ea;font-size:27px;text-shadow:1px 1px 0 #0a0b18}
 #ask{position:absolute;inset:auto 0 0;margin:0 auto;max-width:430px;padding:0 14px max(16px,env(safe-area-inset-bottom));transition:opacity .4s;text-align:center}
 #ask h3{margin:0 0 10px;font:inherit;color:#d9dbf2;text-shadow:2px 2px 0 #0a0b18}
+#story .signs{display:flex;gap:10px;flex:none}
+#story .signs button{width:54px;height:54px;display:grid;place-items:center;border-radius:8px;background:var(--c);box-shadow:inset 0 -5px 0 var(--e);transition:none}
+#story .signs button[aria-pressed=false]{opacity:.42}
+#story .signs button[aria-pressed=true]{box-shadow:inset 0 -5px 0 var(--e),0 0 0 4px #fff6dc}
+#ask .row{display:flex;align-items:center;gap:14px;padding-right:4px}#ask .row #names{flex:1}
 #names{display:flex;gap:10px;margin-bottom:10px}
 #names button{flex:1;background:none;padding:0 4px 4px;min-height:88px;border-bottom:3px solid #56608f;opacity:.62}
 #names button[aria-current=true]{border-color:#ffc94d;opacity:1}
@@ -59,10 +70,11 @@ const CSS=`
 #card2{position:absolute;inset:auto 0 0;margin:0 auto;max-width:430px;padding:0 20px max(26px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .5s}
 #card2 p{margin:0;font:400 34px/1.06 "Jersey 20","Jersey 15",monospace;letter-spacing:0;text-shadow:2px 2px 0 #0a0b18,-1px 0 0 #0a0b18,0 -1px 0 #0a0b18}
 #card2 .nm{display:flex;justify-content:center;min-height:62px;margin:2px 0;line-height:0;background:none}
-#card2 .re{min-height:46px;padding:0 14px;margin:2px 0 16px;color:#cbd4ea;background:none;text-decoration:underline;text-underline-offset:4px;text-shadow:1px 1px 0 #0a0b18}
+#card2 .both{display:flex;align-items:center;gap:10px;margin:12px 0 18px}
+#card2 .re{min-height:46px;padding:0 10px;color:#cbd4ea;background:none;text-decoration:underline;text-underline-offset:4px;text-shadow:1px 1px 0 #0a0b18}
 #card2 .nx{width:100%;min-height:58px;background:#f0862c;color:#23152e;font:400 34px/1 "Jersey 20",monospace;letter-spacing:0;box-shadow:inset 0 -5px 0 #c25f16,0 0 0 4px #150f26}
 #card2 .nx:active{box-shadow:inset 0 5px 0 #c25f16,0 0 0 4px #150f26}
-@media(min-aspect-ratio:5/4){#card2{width:46%;inset:0 4% 0 auto;justify-content:center;padding-bottom:0}}@media(max-height:560px){#card2 .re{margin-bottom:6px}}
+@media(min-aspect-ratio:5/4){#card2{width:46%;inset:0 4% 0 auto;justify-content:center;padding-bottom:0}}@media(max-height:560px){#card2 .both{margin:6px 0 12px}}
 #acts{display:flex;gap:8px;margin-top:9px}
 #acts button{flex:1;min-height:50px;border-radius:6px;font-size:27px;background:#2d3768}
 #acts #ok{background:#ffc94d;color:#150f26}
@@ -150,9 +162,9 @@ export function runIntro({ready,titleOnly,sound,saved,deliver}){return new Promi
     next=tap();await Promise.race([wait(hold+lines.join('').length*.035),next]);onTap=null;live();line.style.opacity=0;await wait(.45)}
   let typed=()=>{};
   // one screen, one or two names. Letters on screen for phones; a real keyboard works too.
-  function ask(q,who,ideas,start,max=10){return new Promise(done=>{const v=who.map((_,i)=>start?.[i]||'');let cur=0;const el=document.createElement('form');el.id='ask';el.style.opacity=0;
+  function ask(q,who,ideas,start,max=10,sex){return new Promise(done=>{const v=who.map((_,i)=>start?.[i]||'');let cur=0;const el=document.createElement('form');el.id='ask';el.style.opacity=0;
     el.innerHTML=`<h3></h3><div id="names"></div><div id="keys"></div><div id="acts"><button type="button" id="dice">Surprise</button><button type="submit" id="ok">OK</button></div>`;el.querySelector('h3').textContent=q;
-    const names=el.querySelector('#names'),keys=el.querySelector('#keys');if(max>12)names.dataset.long='';
+    const names=el.querySelector('#names'),keys=el.querySelector('#keys');if(max>12)names.dataset.long='';if(sex){const row=document.createElement('div');row.className='row';names.replaceWith(row);row.append(names,signs(sex.now,k=>{sex.now=k;blip()}))}
     who.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.append(document.createElement('b'),document.createElement('span'));b.lastChild.textContent=t;b.onclick=()=>{cur=i;show()};names.append(b)});
     const upper=()=>!v[cur]||(max<=12&&/[ -]$/.test(v[cur]));
     const add=c=>{if([...v[cur]].length<max){v[cur]+=c;blip();show()}},back=()=>{v[cur]=[...v[cur]].slice(0,-1).join('');show()};
@@ -179,11 +191,11 @@ export function runIntro({ready,titleOnly,sound,saved,deliver}){return new Promi
     skip.hidden=true;deliver.sky?.();music();veil='#05070f';fade=1;fadeTo=0;rush=1;rushTo=.55;
     const low=()=>innerWidth>innerHeight*1.25,baby=actor({frames:D.baby,fps:4,fall:2.1,x:low()?.27:.5,y:-.5,ty:-.5,glow:true,big:true});await wait(.5);dropIn(baby,low()?.48:.33);await wait(1.5);rushTo=.06;await wait(.7);
     // the card: who it is, and one button to set off
-    const el=document.createElement('div');el.id='card2';el.style.opacity=0;el.innerHTML='<p>Deliver baby</p><span class="nm"></span><p>to their parents!</p><button type="button" class="re">Change name</button><button type="button" class="nx">Next</button>';
-    let name=D.name;const q=s=>el.querySelector(s),show=()=>{const n=q('.nm'),k=S/1.5;n.replaceChildren(nameArt(name,Math.round(62/k),k,(Math.min(innerWidth*(low()?.5:1),430)-30)/k,'#ffd76a'));n.setAttribute('role','img');n.setAttribute('aria-label',name)};show();redraw=show;root.append(el);requestAnimationFrame(()=>el.style.opacity=1);
+    const el=document.createElement('div');el.id='card2';el.style.opacity=0;el.innerHTML='<p>Deliver baby</p><span class="nm"></span><p>to their parents!</p><div class="both"><button type="button" class="re">Change name</button></div><button type="button" class="nx">Next</button>';
+    let name=D.name;const sex={now:D.sex},pickers=signs(sex.now,k=>{sex.now=k;blip()});el.querySelector('.both').prepend(pickers);const q=s=>el.querySelector(s),show=()=>{const n=q('.nm'),k=S/1.5;n.replaceChildren(nameArt(name,Math.round(62/k),k,(Math.min(innerWidth*(low()?.5:1),430)-30)/k,'#ffd76a'));n.setAttribute('role','img');n.setAttribute('aria-label',name)};show();redraw=show;root.append(el);requestAnimationFrame(()=>el.style.opacity=1);
     [74,79,83,86].forEach((m,i)=>!sound.quiet()&&note(m,1.2,.05,'sine',i*.13));
-    q('.re').onclick=async()=>{el.style.opacity=0;el.style.pointerEvents='none';baby.ty=.17;blip();const[n]=await ask("What is the baby's name?",[D.kind],[D.ideas],[name]);form=null;name=n;show();redraw=show;baby.ty=low()?.48:.33;el.style.opacity=1;el.style.pointerEvents=''};
-    await new Promise(r=>{q('.nx').onclick=r;q('.nx').focus({preventScroll:true})});out.name=name;out.go=true;blip();el.style.pointerEvents='none';el.style.opacity=0;rushTo=1;dropOut(baby);await wait(.55);finish()}
+    q('.re').onclick=async()=>{el.style.opacity=0;el.style.pointerEvents='none';baby.ty=.17;blip();const[n]=await ask("What is the baby's name?",[D.kind],[D.ideas],[name],10,sex);form=null;name=n;pickers.set(sex.now);show();redraw=show;baby.ty=low()?.48:.33;el.style.opacity=1;el.style.pointerEvents=''};
+    await new Promise(r=>{q('.nx').onclick=r;q('.nx').focus({preventScroll:true})});out.name=name;out.sex=sex.now;out.go=true;blip();el.style.pointerEvents='none';el.style.opacity=0;rushTo=1;dropOut(baby);await wait(.55);finish()}
   if(deliver){delivery().catch(e=>{if(e!=='stop'){console.error(e);finish()}});return}
 
   (async()=>{
@@ -218,7 +230,9 @@ export function runIntro({ready,titleOnly,sound,saved,deliver}){return new Promi
     const[pa,ma]=out.names.bear,A=actor({frames:art.bear[0],fps:4,tall:true,fall:2.1,x:.25}),B=actor({frames:art.bear[1],fps:4,off:4,tall:true,fall:1.8,x:.75,y:-.6,ty:-.6}),bu=actor({frames:bundle,fps:4,fall:1.6,x:.5,y:-.6,ty:-.6,glow:true});
     dropIn(A,.50);dropIn(B,.51);await wait(1);dropIn(bu,.17);await wait(1.1);rushTo=.1;await wait(1.2);
     await say(["Tomorrow's first delivery is small and warm,",`and it belongs to ${pa} and ${ma}.`],1.6);
-    rushTo=.6;dropOut(A);dropOut(B);await wait(.4);dropOut(bu);await wait(1.5);
+    rushTo=.6;dropOut(A);dropOut(B);await wait(1);rushTo=.1;
+    const sex={now:saved?.sexes?.bears||'m'},[cub]=await ask("What is the baby's name?",['Baby bear'],[['Moss','Teddy','Bramble','Acorn']],[saved?.babies?.bears],10,sex);out.baby={name:cub,sex:sex.now};
+    rushTo=.6;dropOut(bu);await wait(1.5);
     // ---- morning: the dream sets him down at the edge of the forest
     actors=[];moon.on=false;rushTo=0;groundTo=1;dayTo=.30;await wait(1.6);
     const G=.925,at=(px)=>G-px/h,bed=actor({frames:pelican,fps:calm?0:3,x:.5,y:-.35,ty:-.35,sleepy:true,still:true});hop(bed,.5,at(58),2.6,0);await wait(2.6);bed.fps=0;bed.sleepy=false;bed.frames=[pelican[0]];hop(bed,.5,at(58),.3,.012);await wait(.5);bed.sleepy=true;
@@ -232,7 +246,7 @@ export function runIntro({ready,titleOnly,sound,saved,deliver}){return new Promi
     // baby: down from the sky, onto his back, and buckled in
     const baby=actor({frames:day1.baby,a:1,x:me.x,y:-.3,ty:-.3,still:true,glow:true,gx:-15,gy:-16});hop(baby,me.x,foot,2,0);await wait(2);me.frames=day1.loaded;actors=actors.filter(a=>a!==baby);blip();hop(me,me.x,foot,.25,-.008);await wait(.5);
     me.frames=day1.ready;click();await wait(.28);click();hop(me,me.x,foot,.22,.012);
-    await sayTop(['Baby on. Straps buckled.'],.7);
+    await sayTop([`${cub} is on. Straps buckled.`],.7);
     // a short walk to the bike, leaving the bed behind
     dayTo=1;me.frames=day1.walk;me.fps=8;me.tx=.42;me.sp=1.2;stride=34;const bike=actor({frames:day1.bike,a:1,x:1.35,y:G-41/h,still:true}),pan=34/w/.5;
     const T0=2.3;hop(bed,bed.x-1.25,bed.y,T0*1.1,0);hop(bike,.60,bike.y,T0,0);await wait(T0);stride=0;me.frames=day1.ready;me.fps=0;await wait(.35);
