@@ -33,10 +33,10 @@ export function nameArt(text,px,scale,maxW,color,edge=DARK){
     for(let j=0;j<h;j++)for(let i=0;i<W;i++){const u=X-6+i,p=j*w+u;if(u<0||u>=w)continue;if(A(i,j)){out.data.set(ink,p*4);on[p]=1}else if(!on[p]&&(A(i-1,j)||A(i+1,j)||A(i,j-1)||A(i,j+1)))out.data.set(dk,p*4)}X+=ws[n]});
   x.putImageData(out,0,0);c.style.cssText=`position:static;inset:auto;flex:none;width:${w*scale}px;height:${h*scale}px`;c.setAttribute('aria-hidden','true');return c}
 
-// boy or girl: a blue sign and a pink one, side by side. pick is told 'm' or 'f'
-const SIGNS={m:['Boy','#4aa3f2','#1f5f9e',['......wwwww','........www','.......wwww','......ww.ww','..wwwww...w','.ww...ww...','ww.....ww..','ww.....ww..','ww.....ww..','.ww...ww...','..wwwww....']],f:['Girl','#f47fb2','#a83f70',['..wwwww..','.ww...ww.','ww.....ww','ww.....ww','.ww...ww.','..wwwww..','...www...','.wwwwwww.','.wwwwwww.','...www...','...www...']]};
+// boy or girl: a small blue sign and a small pink one, with no button behind them. The chosen one is bright and underlined. pick is told 'm' or 'f'
+const SIGNS={m:['Boy','#5cb4ff',['......wwwww','........www','.......wwww','......ww.ww','..wwwww...w','.ww...ww...','ww.....ww..','ww.....ww..','ww.....ww..','.ww...ww...','..wwwww....']],f:['Girl','#ff8fc0',['..wwwww..','.ww...ww.','ww.....ww','ww.....ww','.ww...ww.','..wwwww..','...www...','.wwwwwww.','.wwwwwww.','...www...','...www...']]};
 function signs(now,pick){const d=document.createElement('div');d.className='signs';d.setAttribute('role','group');d.setAttribute('aria-label','Boy or girl');
-  for(const k of['m','f']){const[t,c,e,rows]=SIGNS[k],b=document.createElement('button'),v=document.createElement('canvas');b.type='button';b.dataset.k=k;b.setAttribute('aria-label',t);b.style.setProperty('--c',c);b.style.setProperty('--e',e);v.width=rows[0].length;v.height=rows.length;const x=v.getContext('2d');rows.forEach((r,j)=>[...r].forEach((q,i)=>{if(q==='w'){x.fillStyle='#fff';x.fillRect(i,j,1,1)}}));v.style.cssText=`position:static;inset:auto;width:${v.width*3}px;height:${v.height*3}px`;b.append(v);b.onclick=()=>{set(k);pick(k)};d.append(b)}
+  for(const k of['m','f']){const[t,c,rows]=SIGNS[k],b=document.createElement('button'),v=document.createElement('canvas');b.type='button';b.dataset.k=k;b.setAttribute('aria-label',t);b.style.setProperty('--c',c);v.width=rows[0].length+2;v.height=rows.length+2;const x=v.getContext('2d');for(const[o,n]of[[DARK,1],[c,0]]){x.fillStyle=o;rows.forEach((r,j)=>[...r].forEach((q,i)=>{if(q==='w')x.fillRect(i+1-n,j+1-n,1+n*2,1+n*2)}))}v.style.cssText=`position:static;inset:auto;width:${v.width*2}px;height:${v.height*2}px`;b.append(v);b.onclick=()=>{set(k);pick(k)};d.append(b)}
   const set=k=>[...d.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));set(now);d.set=set;return d}
 
 // ---------- page ----------
@@ -52,11 +52,11 @@ const CSS=`
 #story .skip{position:absolute;top:14px;left:12px;min-height:46px;padding:0 16px;background:none;color:#cbd4ea;font-size:27px;text-shadow:1px 1px 0 #0a0b18}
 #ask{position:absolute;inset:auto 0 0;margin:0 auto;max-width:430px;padding:0 14px max(16px,env(safe-area-inset-bottom));transition:opacity .4s;text-align:center}
 #ask h3{margin:0 0 10px;font:inherit;color:#d9dbf2;text-shadow:2px 2px 0 #0a0b18}
-#story .signs{display:flex;gap:10px;flex:none}
-#story .signs button{width:54px;height:54px;display:grid;place-items:center;border-radius:8px;background:var(--c);box-shadow:inset 0 -5px 0 var(--e);transition:none}
-#story .signs button[aria-pressed=false]{opacity:.42}
-#story .signs button[aria-pressed=true]{box-shadow:inset 0 -5px 0 var(--e),0 0 0 4px #fff6dc}
-#ask .row{display:flex;align-items:center;gap:14px;padding-right:4px}#ask .row #names{flex:1}
+#story .signs{display:flex;gap:2px;flex:none}
+#story .signs button{position:relative;width:44px;height:46px;display:grid;place-items:center;background:none}
+#story .signs button[aria-pressed=false] canvas{opacity:.55}
+#story .signs button[aria-pressed=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:3px;height:3px;background:var(--c)}
+#ask .row{display:flex;align-items:center;gap:8px;padding-right:4px}#ask .row #names{flex:1}
 #names{display:flex;gap:10px;margin-bottom:10px}
 #names button{flex:1;background:none;padding:0 4px 4px;min-height:88px;border-bottom:3px solid #56608f;opacity:.62}
 #names button[aria-current=true]{border-color:#ffc94d;opacity:1}
